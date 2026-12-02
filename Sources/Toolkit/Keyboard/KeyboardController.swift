@@ -30,7 +30,11 @@ final class KeyboardController: ObservableObject {
         didSet { if targets != oldValue { targetsLocked.value = targets } }
     }
 
+    /// Every keyboard service but the Mac's own, and the keyboards listed
+    /// among them: a keyboard can have more than one service, and keys may
+    /// come from any of them.
     private var services: [KeyboardService] = []
+    private var listed: Set<String> = []
     /// Registry IDs whose mapping we set, to give back.
     private var mapped: [UInt64: KeyboardService] = [:]
     private var tap: EventTap?
@@ -127,9 +131,10 @@ final class KeyboardController: ObservableObject {
 
     func refresh() {
         guard !isPreview else { return }
-        services = KeyboardService.all().filter(\.looksLikeKeyboard)
+        services = KeyboardService.all().filter { !$0.builtIn }
+        listed = Set(services.filter(\.looksLikeKeyboard).map(\.identity.key))
         var list: [KeyboardDevice] = []
-        for service in services where !list.contains(where: { $0.id == service.identity.key }) {
+        for service in services where listed.contains(service.identity.key) && !list.contains(where: { $0.id == service.identity.key }) {
             let identity = service.identity
             list.append(KeyboardDevice(id: identity.key, name: config.profiles[identity.key]?.label ?? service.name,
                                        transport: identity.transport, connected: true,
@@ -160,7 +165,8 @@ final class KeyboardController: ObservableObject {
             present.insert(service.registryID)
             let identity = service.identity
             let system = KeyMapping.system(vendor: identity.vendorID, product: identity.productID)
-            guard config.enabled, let profile = config.profiles[identity.key], !profile.isAllMacOS else {
+            // A device saved before it was known not to be a keyboard (a security key) is given back too.
+            guard config.enabled, listed.contains(identity.key), let profile = config.profiles[identity.key], !profile.isAllMacOS else {
                 // Only a keyboard we've changed is given back: the others are macOS's to keep.
                 if mapped.removeValue(forKey: service.registryID) != nil || config.profiles[identity.key] != nil {
                     if KeyMapping.set(system, on: service) {
@@ -382,7 +388,7 @@ final class KeyboardController: ObservableObject {
         for service in KeyboardService.all() {
             let id = service.identity
             let system = KeyMapping.system(vendor: id.vendorID, product: id.productID)
-            print("\(service.name) [\(id.transport)] keyboard=\(service.looksLikeKeyboard) builtIn=\(service.builtIn) key=\(id.key) registry=\(service.registryID) mapping=\(KeyMapping.current(service)) macOS=\(system)")
+            print("\(service.name) [\(id.transport)] keyboard=\(service.looksLikeKeyboard) lights=\(service.hasLights) builtIn=\(service.builtIn) key=\(id.key) registry=\(service.registryID) mapping=\(KeyMapping.current(service)) macOS=\(system)")
         }
         print("sender IDs readable: \(KeySender.available)")
         print("spotlight: \(spotlightShortcut().key) \(spotlightShortcut().modifiers)")

@@ -38,9 +38,18 @@ struct KeyboardService {
     let identity: MouseIdentity
     let name: String
     let builtIn: Bool
-    /// A keyboard someone types on: not the Mac's own, and not a mouse that
-    /// also reports keys (for its extra buttons).
+    /// A keyboard someone types on: not the Mac's own, not a mouse that also
+    /// reports keys (for its extra buttons), and not a security key typing its codes.
     let looksLikeKeyboard: Bool
+
+    #if TOOLKIT_DEV
+    /// Whether its descriptor has Caps Lock's light and the others, for `--list-keyboards`.
+    var hasLights: Bool {
+        let entry = IOServiceGetMatchingService(kIOMainPortDefault, IORegistryEntryIDMatching(registryID))
+        defer { IOObjectRelease(entry) }
+        return Self.hasLights(Self.descriptor(above: entry))
+    }
+    #endif
 
     // The client must outlive the services copied from it.
     private static var client: IOHIDEventSystemClient?
@@ -49,6 +58,7 @@ struct KeyboardService {
         let client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
         self.client = client
         let services = IOHIDEventSystemClientCopyServices(client) as? [IOHIDServiceClient] ?? []
+        let securityKeys = fidoLocations()
         return services.compactMap { service in
             guard IOHIDServiceClientConformsTo(service, UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Keyboard)) != 0 else { return nil }
             func prop(_ key: String) -> Any? { IOHIDServiceClientCopyProperty(service, key as CFString) }
@@ -58,11 +68,81 @@ struct KeyboardService {
             guard let identity = MouseIdentity(prop, entry: entry) else { return nil }
             let name = prop(kIOHIDProductKey) as? String ?? String(localized: "Keyboard")
             let builtIn = (prop(kIOHIDBuiltInKey) as? NSNumber)?.boolValue ?? false
+            let location = (prop(kIOHIDLocationIDKey) as? NSNumber).map { UInt32(truncatingIfNeeded: $0.int64Value) }
+            let securityKey = location.map(securityKeys.contains) ?? false
+            // Many mice report a keyboard too, and some keyboards a mouse, all
+            // in the same few collections. What only a keyboard has is lights
+            // for Caps Lock and the rest: the mice's keyboards declare none.
             let pointing = IOHIDServiceClientConformsTo(service, UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Mouse)) != 0
                 || IOHIDServiceClientConformsTo(service, UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Pointer)) != 0
+            let keyboard = !pointing || HID.nameLooksLikeKeyboard(name) || hasLights(descriptor(above: entry))
             return KeyboardService(client: service, registryID: registryID, identity: identity, name: name, builtIn: builtIn,
-                                   looksLikeKeyboard: !builtIn && (!pointing || HID.nameLooksLikeKeyboard(name)))
+                                   looksLikeKeyboard: !builtIn && !securityKey && keyboard)
         }
+    }
+
+    /// Where the security keys are: one also offers FIDO, which no keyboard
+    /// does, and types its one-time codes as a keyboard.
+    private static func fidoLocations() -> Set<UInt32> {
+        guard let matching = IOServiceMatching(kIOHIDDeviceKey) as NSMutableDictionary? else { return [] }
+        matching[kIOHIDPrimaryUsagePageKey] = 0xF1D0
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else { return [] }
+        defer { IOObjectRelease(iterator) }
+        var locations: Set<UInt32> = []
+        while case let entry = IOIteratorNext(iterator), entry != 0 {
+            if let id = IORegistryEntryCreateCFProperty(entry, kIOHIDLocationIDKey as CFString, nil, 0)?.takeRetainedValue() as? NSNumber {
+                locations.insert(UInt32(truncatingIfNeeded: id.int64Value))
+            }
+            IOObjectRelease(entry)
+        }
+        return locations
+    }
+
+    /// The report descriptor of the HID device a service belongs to.
+    static func descriptor(above entry: io_registry_entry_t) -> Data? {
+        guard entry != 0 else { return nil }
+        var current = entry
+        IOObjectRetain(current)
+        defer { IOObjectRelease(current) }
+        for _ in 0..<4 {
+            if let data = IORegistryEntryCreateCFProperty(current, kIOHIDReportDescriptorKey as CFString, nil, 0)?.takeRetainedValue() as? Data {
+                return data
+            }
+            var parent: io_registry_entry_t = 0
+            guard IORegistryEntryGetParentEntry(current, kIOServicePlane, &parent) == KERN_SUCCESS else { return nil }
+            IOObjectRelease(current)
+            current = parent
+        }
+        return nil
+    }
+
+    /// Whether a report descriptor has an output on the LED page: the lights
+    /// for Caps Lock, Num Lock and the others.
+    static func hasLights(_ descriptor: Data?) -> Bool {
+        guard let bytes = descriptor.map(Array.init) else { return false }
+        var page: UInt32 = 0
+        var i = 0
+        while i < bytes.count {
+            let prefix = bytes[i]
+            // A long item: its size is in the next byte.
+            if prefix == 0xFE {
+                guard i + 1 < bytes.count else { break }
+                i += 3 + Int(bytes[i + 1])
+                continue
+            }
+            let size = [0, 1, 2, 4][Int(prefix & 0x03)]
+            guard i + size < bytes.count else { break }
+            var value: UInt32 = 0
+            for k in 0..<size { value |= UInt32(bytes[i + 1 + k]) << (8 * k) }
+            switch prefix & 0xFC {
+            case 0x04: page = value                   // Usage Page
+            case 0x90: if page == 0x08 { return true } // Output, on the LED page
+            default: break
+            }
+            i += 1 + size
+        }
+        return false
     }
 }
 

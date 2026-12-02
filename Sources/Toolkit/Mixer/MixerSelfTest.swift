@@ -8,6 +8,14 @@ extension MixerController {
     /// volumes from before 0.19 read onto the even scale: each should sound
     /// as it did.
     static func volumeTest() {
+        // The volume keys' tap reads each key from the event itself, on its own
+        // thread: the same as NSEvent reads it here, on the main one.
+        for (subtype, data1, want) in [(8, 0x0A00, "0 a00"), (8, 0x7_0B00, "7 b00"), (8, 0x1_0A01, "1 a01"), (7, 0x4_0A00, "nil")] {
+            let ns = NSEvent.otherEvent(with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                                        context: nil, subtype: Int16(subtype), data1: data1, data2: -1)
+            let got = ns?.cgEvent.flatMap(VolumeKeys.read).map { "\($0.code) \(String($0.state, radix: 16))" } ?? "nil"
+            print("\(got == want ? "ok  " : "DIFF") volume key read from the event: subtype \(subtype), data1 \(String(data1, radix: 16)): \(got)")
+        }
         func walk(_ size: Double, from start: Double, _ key: VolumeKey, presses: Int) -> String {
             var volume = start, muted = false, out: [String] = []
             for _ in 0..<presses {

@@ -51,6 +51,21 @@ final class VolumeKeys {
         }
     }
 
+    /// Where a system-defined event keeps its subtype and its data1, as
+    /// `NSEvent` reads them; unnamed in the headers. Read as 0 if they move,
+    /// and the keys are then left to macOS.
+    private static let subtypeField = CGEventField(rawValue: 99)!
+    private static let data1Field = CGEventField(rawValue: 149)!
+
+    /// A media key's code and state, from a system-defined event; nil for
+    /// any other kind (Caps Lock's, the brightness keys').
+    static func read(_ event: CGEvent) -> (code: Int, state: Int)? {
+        guard event.getIntegerValueField(subtypeField) == 8 else { return nil }
+        // data1 holds the key in the high half and its state in the low half.
+        let data1 = Int(event.getIntegerValueField(data1Field))
+        return ((data1 & 0xFFFF_0000) >> 16, data1 & 0xFFFF)
+    }
+
     private func install() -> Bool {
         tap = EventTap(name: "volume-keys", events: [CGEventType(rawValue: Self.systemDefined)!]) { [weak self] type, event in
             // nil means "take the event": `??` here would pass it on after all.
@@ -69,13 +84,10 @@ final class VolumeKeys {
     /// the bar to the main thread.
     private func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         let pass = Unmanaged.passUnretained(event)
-        guard type.rawValue == Self.systemDefined, catching.value,
-              let ns = NSEvent(cgEvent: event), ns.type == .systemDefined, ns.subtype.rawValue == 8
-        else { return pass }
-
-        // data1 holds the key in the high half and its state in the low half.
-        let code = (ns.data1 & 0xFFFF_0000) >> 16
-        let state = ns.data1 & 0xFFFF
+        // Read from the event itself: `NSEvent(cgEvent:)` here, off the main
+        // thread, asked the input source about a Caps Lock press, which only
+        // the main thread may, and the toolkit crashed on every Caps Lock.
+        guard type.rawValue == Self.systemDefined, catching.value, let (code, state) = Self.read(event) else { return pass }
         let key: VolumeKey
         switch code {
         case 0: key = .up
