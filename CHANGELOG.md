@@ -3,6 +3,13 @@
 What each version adds, changes and fixes, newest first. The version at the top is the one being
 worked on; it gets its date when it's released.
 
+## 0.29.1 (2026-12-02)
+
+### Fixed
+
+- **Keyboard:** Portuguese – PC works again after updating from a release candidate. The toolkit wrote the
+  layout's file again each time it looked for it, and macOS then wouldn't switch to it.
+
 ## 0.29.0 (2026-12-02)
 
 ### Added
