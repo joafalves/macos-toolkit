@@ -285,7 +285,7 @@ private struct KeyboardProfileEditor: View {
 
         Card(title: "Typing") {
             SettingRow(title: "Typing layout",
-                       caption: "macOS switches to it as you type on this keyboard, and back as you type on another. Portuguese – Windows types the symbols where a Windows keyboard prints them, AltGr+7 for { among them.") {
+                       caption: "macOS switches to it as you type on this keyboard, and back as you type on another. Layouts named “– PC” type the symbols where a Windows keyboard prints them; Portuguese – PC, the toolkit's own, has AltGr+7 for { among them.") {
                 Picker("Typing layout", selection: Binding(get: { profile.wrappedValue.typingLayout ?? "" },
                                                            set: { profile.wrappedValue.typingLayout = $0 }).afterUpdate) {
                     Text("Don't change").tag("")

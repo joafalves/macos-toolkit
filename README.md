@@ -124,7 +124,7 @@ section in the sidebar and (where it makes sense) an entry in the menu bar.
 | 🪟 **[Window Switcher](#window-switcher)** | ⌘Tab lists *windows*, not apps, across all Spaces. |
 | 🔲 **[Window Layout](#window-layout)** | Shortcuts for halves, quarters and thirds, a grid you place windows on with two keys, a finer grid of dots to line any window up on, snapping by dragging, and stacks of windows sharing a slot (a preview). |
 | 🖱️ **[Mouse](#mouse)** | Pointer, scrolling and buttons per mouse: a scroll distance that's the same in most apps, autoscroll on the wheel button, an action for any button (even one the mouse keeps to itself), plus battery level. |
-| ⌨️ **[Keyboard](#keyboard)** | Makes a keyboard work as it does on Windows: Ctrl for shortcuts, Alt+Tab for windows (with the Window Switcher), the Windows key, Print Screen, and a typing layout of its own (with a Portuguese – Windows one). Caps Lock, ⌥/⌘ and key repeat for each keyboard. |
+| ⌨️ **[Keyboard](#keyboard)** | Makes a keyboard work as it does on Windows: Ctrl for shortcuts, Alt+Tab for windows (with the Window Switcher), the Windows key, Print Screen, and a typing layout of its own (with a Portuguese – PC one). Caps Lock, ⌥/⌘ and key repeat for each keyboard. |
 | 📁 **[Finder](#finder)** | ⌘X to cut files, two-finger swipes back and forward, and New Text File and Open in Terminal in the right-click menu. |
 | 📸 **[Screen Capture](#screen-capture)** | ⇧⌘3/4/5 screenshots and screen recordings, with window backdrops and small H.264 files, and ⇧⌘2 to copy the text on screen. |
 | 📊 **[System Stats](#system-stats)** | CPU, memory, network, disk, GPU, power and AI usage in the menu bar, with a memory figure that leaves out what macOS only caches, and a map of what takes space on the disk. |
@@ -690,8 +690,8 @@ the Windows key and Alt+Tab go to the other computer.
 **Typing layout** switches macOS to an input source as you type on that keyboard, and back to yours as
 you type on another, the Mac's own included. The first key after a switch waits for it, so it comes out
 in the new layout. Turning a keyboard into a Windows one picks the Windows version of the layout you use,
-where there's one: macOS's own "– PC" layouts, or **Portuguese – Windows**, which the toolkit brings,
-since macOS has none. It types what a Windows Portuguese keyboard prints, AltGr+7 for `{`, `« »` and `< >`
+where there's one: macOS's own "– PC" layouts, or **Portuguese – PC**, which the toolkit brings,
+since macOS has none (Apple names its layouts for Windows keyboards "– PC"; this one follows suit). It types what a Windows Portuguese keyboard prints, AltGr+7 for `{`, `« »` and `< >`
 where they are, with its accents. The toolkit writes it to `~/Library/Keyboard Layouts` while a keyboard
 uses it, with no password and no logout. macOS asks once to allow it; it then stays in the input menu,
 across quits and updates, until no keyboard uses it or the tool is turned off. On quit the toolkit only

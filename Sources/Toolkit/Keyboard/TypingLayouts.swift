@@ -12,12 +12,17 @@ enum BundledLayout: String, CaseIterable {
         allCases.first { $0.token == token }
     }
 
-    /// As the input menu shows it, in every language: a layout's name is its own.
+    /// As the input menu shows it, in every language: a layout's name is its
+    /// own. "– PC", as macOS names its own layouts for Windows keyboards.
     var name: String {
         switch self {
-        case .portugueseWindows: return "Portuguese – Windows"
+        case .portugueseWindows: return "Portuguese – PC"
         }
     }
+
+    /// What it was called before, so a copy macOS still lists by that name
+    /// until the next login isn't offered as a layout of its own.
+    static let formerNames: Set<String> = ["Portuguese – Windows"]
 
     var fileName: String { "MacOS Toolkit \(rawValue).keylayout" }
 
@@ -326,7 +331,7 @@ enum TypingLayouts {
             guard let value = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages) else { return [] }
             return (Unmanaged<CFArray>.fromOpaque(value).takeUnretainedValue() as? [String]) ?? []
         }
-        let bundledNames = Set(BundledLayout.allCases.map(\.name))
+        let bundledNames = Set(BundledLayout.allCases.map(\.name)).union(BundledLayout.formerNames)
         let installed = sources(enabledOnly: false).filter {
             string($0, kTISPropertyInputSourceType) == kTISTypeKeyboardLayout as String
                 && !bundledNames.contains(string($0, kTISPropertyLocalizedName) ?? "")

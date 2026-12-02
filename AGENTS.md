@@ -94,7 +94,7 @@ tool; keep it in step with the code.
   QWERTY key codes; other tools' shortcuts and macOS's screenshot keys go by key code, as macOS matches them.
   A Windows key that belongs to another tool sends that tool's own shortcut (`KeyTargets`), so the tools
   stay as they are. Typing layouts switch the input source as each keyboard is typed on, holding the keys
-  in batches until the main thread has; the bundled Portuguese – Windows layout is generated in
+  in batches until the main thread has; the bundled Portuguese – PC layout is generated in
   `TypingLayouts.swift` (`--test-keyboard-layout`) and numbers the keys left of 1 and beside the left ⇧ per
   keyboard type, as macOS swaps them on ISO ones.
 - The Floating Dock (`Sources/Toolkit/Dock`): a ring of apps at the pointer, opened by the right ⌘, a
@@ -511,7 +511,7 @@ swift build                                  # compile check
 ./scripts/driver.sh install|remove           # the last build's driver on this Mac, for development: asks for your password, restarts coreaudiod
 .build/debug/Toolkit --test-volume           # the volume keys' steps, and saved software volumes on the even scale
 .build/debug/Toolkit --test-keyboard         # a Windows keyboard's keys through the translator, on made-up events, and its cost per key
-.build/debug/Toolkit --test-keyboard-layout [keep]   # Portuguese – Windows installed in ~/Library/Keyboard Layouts, typed through, removed (keep leaves it)
+.build/debug/Toolkit --test-keyboard-layout [keep]   # Portuguese – PC installed in ~/Library/Keyboard Layouts, typed through, removed (keep leaves it)
 .build/debug/Toolkit --list-keyboards        # the keyboards the Keyboard tool sees, which count as keyboards, their key mapping
 .build/debug/Toolkit --log-keys <file> [s]   # every key event with the keyboard it came from, key codes only (build.sh --dev; open -n the bundle)
 build/MacOS\ Toolkit.app/Contents/MacOS/Toolkit --measure-headroom <folder>   # each curve on the music in a folder: how far it lifts peaks, and the limiter's work (build.sh --dev, release speed)

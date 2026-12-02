@@ -1781,7 +1781,7 @@
 "macOS settings that System Settings doesn't show, as they're set on this Mac now. What you change here stays changed without the toolkit." = "Definições do macOS que as Definições do Sistema não mostram, como estão definidas agora neste Mac. O que alterar aqui fica alterado sem o toolkit.";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:55 */
-"macOS switches to it as you type on this keyboard, and back as you type on another. Portuguese – Windows types the symbols where a Windows keyboard prints them, AltGr+7 for { among them." = "O macOS muda para esta disposição quando escreve neste teclado, e volta atrás quando escreve noutro. Portuguese – Windows escreve os símbolos onde um teclado Windows os tem impressos, entre eles AltGr+7 para {.";
+"macOS switches to it as you type on this keyboard, and back as you type on another. Layouts named “– PC” type the symbols where a Windows keyboard prints them; Portuguese – PC, the toolkit's own, has AltGr+7 for { among them." = "O macOS muda para esta disposição quando escreve neste teclado, e volta atrás quando escreve noutro. As disposições com “– PC” no nome escrevem os símbolos onde um teclado Windows os tem impressos; Portuguese – PC, a do toolkit, tem AltGr+7 para {, entre outros.";
 
 /* Sources/Toolkit/App/AboutView.swift:24 */
 "MacOS Toolkit" = "MacOS Toolkit";

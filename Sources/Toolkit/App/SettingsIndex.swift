@@ -52,7 +52,7 @@ extension SettingsIndex {
         SettingsEntry(.mouse, "Buttons", name: "Mouse button settings", perMouse: true, tab: "buttons"),
         SettingsEntry(.keyboard, "Windows Keyboards in Other Apps", caption: "For keyboards set to work like a Windows keyboard. Add an app while it's open."),
         SettingsEntry(.keyboard, "Typing", perMouse: true),
-        SettingsEntry(.keyboard, "Typing layout", caption: "macOS switches to it as you type on this keyboard, and back as you type on another. Portuguese – Windows types the symbols where a Windows keyboard prints them, AltGr+7 for { among them.", perMouse: true),
+        SettingsEntry(.keyboard, "Typing layout", caption: "macOS switches to it as you type on this keyboard, and back as you type on another. Layouts named “– PC” type the symbols where a Windows keyboard prints them; Portuguese – PC, the toolkit's own, has AltGr+7 for { among them.", perMouse: true),
         SettingsEntry(.keyboard, "Keys", perMouse: true),
         SettingsEntry(.keyboard, "Caps Lock", caption: "What the key does on this keyboard.", perMouse: true),
         SettingsEntry(.keyboard, "Swap ⌥ and ⌘", perMouse: true),
