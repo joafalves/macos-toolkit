@@ -525,6 +525,11 @@ enum Snapshot {
         writePanel(MousePanelView(mouse: .preview()), to: path, light: light)
     }
 
+    /// The Keyboard panel, with the made-up keyboards.
+    static func writeKeyboardPanel(to path: String, light: Bool) {
+        writePanel(KeyboardPanelView(keyboard: .preview()), to: path, light: light)
+    }
+
     /// Copy Settings for the first made-up mouse, with one of the others ticked.
     static func writeMouseCopy(to path: String, light: Bool) {
         let mouse = MouseController.preview()

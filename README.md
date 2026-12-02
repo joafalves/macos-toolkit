@@ -663,7 +663,8 @@ mouse's buttons should leave that one alone.
 
 The page lists every keyboard but the Mac's own: those connected, with their charge, then those the
 toolkit keeps settings for while they're away. Click one for its own page; its **…** menu renames,
-resets or forgets it. Settings are per keyboard, by its Bluetooth address or serial number, so two of
+resets or forgets it. While the tool is on, the toolkit panel has a Keyboard button too: a panel with each
+connected keyboard, its charge and its Windows switch, and a click on one opens its page. Settings are per keyboard, by its Bluetooth address or serial number, so two of
 the same model each have their own. Nothing changes for a keyboard until you turn something on for it.
 
 **Works like a Windows keyboard** makes its Ctrl work as ⌘ and its Windows key as ⌃ (once Accessibility lets the toolkit put right what that swap gets wrong), so Ctrl+C,
@@ -1150,7 +1151,7 @@ each puts it in the menu bar or takes it out; a tool that's off opens its page i
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/toolkit-panel-dark.png">
-    <img src="docs/images/toolkit-panel-light.png" width="300" alt="The toolkit panel: Screen Capture, Audio Mixer, Keep Awake, Mouse and Window Layout as icons at the top, then every tool with a switch, two of them off, then Quit, About and Settings">
+    <img src="docs/images/toolkit-panel-light.png" width="300" alt="The toolkit panel: Screen Capture, Audio Mixer, Keep Awake, Mouse, Keyboard and Window Layout as icons at the top, then every tool with a switch, two of them off, then Quit, About and Settings">
   </picture>
 </p>
 

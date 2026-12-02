@@ -70,6 +70,10 @@ if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), CommandLine.ar
                                  claudeOnly: rest.contains("claude"))
         exit(0)
     }
+    if rest.contains("keyboard-panel") {
+        Snapshot.writeKeyboardPanel(to: rest[0], light: rest.contains("light"))
+        exit(0)
+    }
     if rest.contains("mouse-panel") {
         Snapshot.writeMousePanel(to: rest[0], light: rest.contains("light"))
         exit(0)

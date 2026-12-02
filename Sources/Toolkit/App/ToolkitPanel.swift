@@ -12,6 +12,8 @@ struct ToolkitPanelActions {
     /// The Mouse and Window Layout panels, as their own parts open them.
     var openMouse: () -> Void = {}
     var openLayout: () -> Void = {}
+    /// The Keyboard panel: its keyboards, their charge and Windows switch.
+    var openKeyboard: () -> Void = {}
     /// A tool turned on with its switch here.
     var turnedOn: (AppSection) -> Void = { _ in }
 }
@@ -176,6 +178,13 @@ struct ToolkitPanelView: View {
             let levels = mouse.devices.filter(\.connected).compactMap { mouse.battery(for: $0) }
             modules.append(Module(id: "mouse", symbol: AppSection.mouse.symbol, title: AppSection.mouse.title, detail: levels.min().map { "\($0)%" },
                                   tint: AppSection.mouse.color, lit: false, action: actions.openMouse))
+        }
+        if keyboard.config.enabled {
+            // No part of its own in the menu bar: always here while it's on.
+            let levels = keyboard.devices.filter(\.connected).compactMap { keyboard.battery(for: $0) }
+            modules.append(Module(id: "keyboard", symbol: AppSection.keyboard.symbol, title: AppSection.keyboard.title,
+                                  detail: levels.min().map { "\($0)%" }, tint: AppSection.keyboard.color, lit: false,
+                                  action: actions.openKeyboard))
         }
         if layout.config.enabled, !layout.config.menuBarIcon {
             modules.append(Module(id: "layout", symbol: AppSection.layout.symbol, title: AppSection.layout.title, detail: nil,

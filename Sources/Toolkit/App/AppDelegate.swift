@@ -388,6 +388,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         }
     }
 
+    private func showKeyboard(from kind: MenuBarSegment.Kind) {
+        keyboard.refresh()
+        panel.show(from: kind) {
+            KeyboardPanelView(keyboard: keyboard, open: { [weak self] device in
+                self?.panel.close()
+                self?.keyboard.openID = device.id
+                self?.show(.keyboard)
+            }) { [weak self] in
+                self?.panel.close()
+                self?.keyboard.openID = nil
+                self?.show(.keyboard)
+            }
+        }
+    }
+
     /// For the app in front as the panel opens: the panel doesn't take the
     /// focus, so its window is still the one acted on once it closes.
     private func showLayout(from kind: MenuBarSegment.Kind) {
@@ -434,6 +449,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             openAwake: { [weak self] in self?.showAwake(from: .toolkit) },
             openMouse: { [weak self] in self?.showMouse(from: .toolkit) },
             openLayout: { [weak self] in self?.showLayout(from: .toolkit) },
+            openKeyboard: { [weak self] in self?.showKeyboard(from: .toolkit) },
             turnedOn: { [weak self] section in
                 // Its page, with the sheet over it, for what it's missing.
                 guard let self, !model.missingPermissions(section).isEmpty || model.restartNeeded(section) else { return }
