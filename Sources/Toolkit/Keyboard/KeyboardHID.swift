@@ -168,6 +168,11 @@ enum KeyMapping {
     static let rightControl = usage(0xE4), rightAlt = usage(0xE6), rightGUI = usage(0xE7)
     static let capsLock = usage(0x39), escape = usage(0x29)
 
+    /// Every modifier and Caps Lock to F18, which no one uses: for the Mac's
+    /// own keyboard while it's turned off.
+    static let mutedModifiers: [UInt64: UInt64] = Dictionary(uniqueKeysWithValues:
+        [leftControl, leftShift, leftAlt, leftGUI, rightControl, usage(0xE5), rightAlt, rightGUI, capsLock].map { ($0, usage(0x6D)) })
+
     /// What the profile maps, key to key. `swap`: the Windows keyboard's Ctrl
     /// and Windows key too, which waits for the tap when the profile needs it.
     static func pairs(for profile: KeyboardProfile, swap: Bool = true) -> [UInt64: UInt64] {

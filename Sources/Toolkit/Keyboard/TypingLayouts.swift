@@ -285,6 +285,29 @@ enum TypingLayouts {
         return pc[id]
     }
 
+    /// The input sources in the input menu. macOS counts some input modes as
+    /// enabled that aren't in it (Japanese, Ainu): a mode counts only when
+    /// the menu lists it.
+    static func menuSources() -> [TISInputSource] {
+        let menuModes = Set((CFPreferencesCopyAppValue("AppleEnabledInputSources" as CFString, "com.apple.HIToolbox" as CFString)
+            as? [[String: Any]] ?? []).compactMap { $0["Input Mode"] as? String })
+        return sources(enabledOnly: true).filter { source in
+            guard bool(source, kTISPropertyInputSourceIsSelectCapable) else { return false }
+            guard string(source, kTISPropertyInputSourceType) == kTISTypeKeyboardInputMode as String else { return true }
+            return string(source, kTISPropertyInputModeID).map(menuModes.contains) ?? false
+        }
+    }
+
+    /// One the toolkit brought, or put in the input menu itself.
+    static func isToolkits(_ id: String) -> Bool {
+        bundledToken(id) != nil || (UserDefaults.standard.stringArray(forKey: enabledKey) ?? []).contains(id)
+    }
+
+    /// The token of a bundled layout, by the ID macOS gave it.
+    static func bundledToken(_ id: String) -> String? {
+        BundledLayout.allCases.first { layout in installed(layout).flatMap { string($0, kTISPropertyInputSourceID) } == id }?.token
+    }
+
     /// What the picker offers, by ID (or token) with their names. Suggested:
     /// the layouts in the input menu, their Windows versions, and the other
     /// layouts for the same languages. Then every keyboard layout macOS has.
@@ -299,16 +322,7 @@ enum TypingLayouts {
             string($0, kTISPropertyInputSourceType) == kTISTypeKeyboardLayout as String
                 && !bundledNames.contains(string($0, kTISPropertyLocalizedName) ?? "")
         }
-        // macOS counts some input modes as enabled that aren't in the input
-        // menu (Japanese, Ainu): a mode counts only when the menu lists it.
-        let menuModes = Set((CFPreferencesCopyAppValue("AppleEnabledInputSources" as CFString, "com.apple.HIToolbox" as CFString)
-            as? [[String: Any]] ?? []).compactMap { $0["Input Mode"] as? String })
-        let enabled = sources(enabledOnly: true).filter { source in
-            guard bool(source, kTISPropertyInputSourceIsSelectCapable),
-                  !bundledNames.contains(string(source, kTISPropertyLocalizedName) ?? "") else { return false }
-            guard string(source, kTISPropertyInputSourceType) == kTISTypeKeyboardInputMode as String else { return true }
-            return string(source, kTISPropertyInputModeID).map(menuModes.contains) ?? false
-        }
+        let enabled = menuSources().filter { !bundledNames.contains(string($0, kTISPropertyLocalizedName) ?? "") }
         // The language each is for, by its first: a layout's main one.
         let used = Set(enabled.compactMap { languages($0).first.map(base) })
 

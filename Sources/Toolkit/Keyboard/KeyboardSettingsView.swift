@@ -215,7 +215,10 @@ private struct KeyboardPage: View {
                    button: "Restart") { Relaunch.now() }
         }
 
-        KeyboardProfileEditor(keyboard: keyboard, device: device)
+        // Locked until Accessibility is granted, as a tool's page is.
+        WhenEnabled(enabled: permissions.ready(keyboard.permissionNeeds)) {
+            KeyboardProfileEditor(keyboard: keyboard, device: device)
+        }
     }
 
     private var header: some View {

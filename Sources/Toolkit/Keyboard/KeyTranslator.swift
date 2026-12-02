@@ -54,6 +54,8 @@ struct KeyTranslator {
         var app: KeyApp
         var textFocus: Bool
         var targets: KeyTargets
+        /// Which key types which letter in the input source in use.
+        var letters = KeyLetters.qwerty
     }
 
     /// Alt+Tab going on: Alt stands for the switcher's modifiers until let go.
@@ -161,6 +163,11 @@ struct KeyTranslator {
                      flags: Self.keyFlags(Self.with(flags, Self.cgFlags(shortcut.flags).union(extra)), from: code, to: shortcut.keyCode))
         }
         let key = Int(code)
+        // Shortcuts are matched and sent by the letter, as apps match their
+        // menus: on AZERTY the Y and Z keys aren't where QWERTY has them, and
+        // on QWERTZ Z is where QWERTY has Y.
+        let letter = context.letters.letter(key)
+        func letterKey(_ letter: Character, _ fallback: Int) -> Int { context.letters.code(letter) ?? fallback }
 
         if alt, profile.altKeys {
             switch key {
@@ -180,13 +187,15 @@ struct KeyTranslator {
         if win, profile.windowsKey {
             let targets = context.targets
             switch key {
-            case kVK_ANSI_D where shift.isEmpty: return targets.showDesktop.map { to($0) } ?? .action(.showDesktop)
-            case kVK_ANSI_E where shift.isEmpty: return .action(.finderWindow)
-            case kVK_ANSI_L where shift.isEmpty: return to(kVK_ANSI_Q, [.maskControl, .maskCommand])
+            case _ where letter == "d" && shift.isEmpty: return targets.showDesktop.map { to($0) } ?? .action(.showDesktop)
+            case _ where letter == "e" && shift.isEmpty: return .action(.finderWindow)
+            // Lock Screen is a menu item: matched by its letter.
+            case _ where letter == "l" && shift.isEmpty: return to(letterKey("q", kVK_ANSI_Q), [.maskControl, .maskCommand])
             case kVK_Tab where shift.isEmpty: return .action(.missionControl)
-            case kVK_ANSI_S where !shift.isEmpty:
+            // macOS's screenshot keys are by key, wherever the layout puts its letters.
+            case _ where letter == "s" && !shift.isEmpty:
                 return targets.captureArea.map { to($0) } ?? to(kVK_ANSI_4, [.maskControl, .maskShift, .maskCommand])
-            case kVK_ANSI_Period where shift.isEmpty: return to(kVK_Space, [.maskControl, .maskCommand])
+            case _ where letter == "." && shift.isEmpty: return to(kVK_Space, [.maskControl, .maskCommand])
             case kVK_LeftArrow where shift.isEmpty: return targets.leftHalf.map { to($0) } ?? .pass
             case kVK_RightArrow where shift.isEmpty: return targets.rightHalf.map { to($0) } ?? .pass
             case kVK_UpArrow where shift.isEmpty: return targets.maximize.map { to($0) } ?? .pass
@@ -217,13 +226,13 @@ struct KeyTranslator {
             }
             if key == kVK_Tab, profile.ctrlShortcuts { return to(kVK_Tab, CGEventFlags.maskControl.union(shift)) }
             if context.app == .terminal, profile.terminalCtrl, !navigationKeys.contains(key), key != kVK_Tab {
-                if !shift.isEmpty, key == kVK_ANSI_C || key == kVK_ANSI_V { return to(key, .maskCommand) }
+                if !shift.isEmpty, letter == "c" || letter == "v" { return to(key, .maskCommand) }
                 return to(key, CGEventFlags.maskControl.union(shift))
             }
             if profile.ctrlShortcuts {
                 switch key {
-                case kVK_ANSI_Y where shift.isEmpty: return to(kVK_ANSI_Z, [.maskCommand, .maskShift])
-                case kVK_F4 where shift.isEmpty: return to(kVK_ANSI_W, .maskCommand)
+                case _ where letter == "y" && shift.isEmpty: return to(letterKey("z", kVK_ANSI_Z), [.maskCommand, .maskShift])
+                case kVK_F4 where shift.isEmpty: return to(letterKey("w", kVK_ANSI_W), .maskCommand)
                 default: return .pass
                 }
             }
@@ -325,6 +334,31 @@ struct KeyTranslator {
     }
 }
 
+/// Which key types which letter (and full stop) in an input source, both
+/// ways, for shortcuts that go by the letter.
+struct KeyLetters: Equatable {
+    private var byCode: [Int: Character] = [:]
+    private var byLetter: [Character: Int] = [:]
+
+    func letter(_ code: Int) -> Character? { byCode[code] }
+    func code(_ letter: Character) -> Int? { byLetter[letter] }
+
+    init(_ pairs: [(Int, Character)]) {
+        for (code, letter) in pairs where byLetter[letter] == nil {
+            byCode[code] = letter
+            byLetter[letter] = code
+        }
+    }
+
+    static let qwerty = KeyLetters([
+        (kVK_ANSI_A, "a"), (kVK_ANSI_B, "b"), (kVK_ANSI_C, "c"), (kVK_ANSI_D, "d"), (kVK_ANSI_E, "e"), (kVK_ANSI_F, "f"),
+        (kVK_ANSI_G, "g"), (kVK_ANSI_H, "h"), (kVK_ANSI_I, "i"), (kVK_ANSI_J, "j"), (kVK_ANSI_K, "k"), (kVK_ANSI_L, "l"),
+        (kVK_ANSI_M, "m"), (kVK_ANSI_N, "n"), (kVK_ANSI_O, "o"), (kVK_ANSI_P, "p"), (kVK_ANSI_Q, "q"), (kVK_ANSI_R, "r"),
+        (kVK_ANSI_S, "s"), (kVK_ANSI_T, "t"), (kVK_ANSI_U, "u"), (kVK_ANSI_V, "v"), (kVK_ANSI_W, "w"), (kVK_ANSI_X, "x"),
+        (kVK_ANSI_Y, "y"), (kVK_ANSI_Z, "z"), (kVK_ANSI_Period, "."),
+    ])
+}
+
 /// The characters a rewritten key types, with its new modifiers, through the
 /// input source in use: an app reads these, not only the key code. The
 /// layout is copied on the main thread (Text Input Sources are its alone) and
@@ -345,11 +379,33 @@ enum KeyCharacters {
     /// for it are sent again.
     static func refresh() { read() }
 
+    /// Which key types which letter in the input source in use, for the tap.
+    static let letters = Locked(KeyLetters.qwerty)
+
     private static func read() {
         let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue()
         let data = source.flatMap { TISGetInputSourceProperty($0, kTISPropertyUnicodeKeyLayoutData) }
             .map { Unmanaged<CFData>.fromOpaque($0).takeUnretainedValue() as Data }
         layout.value = data
+        letters.value = data.map(lettersOf) ?? .qwerty
+    }
+
+    /// The letters each key types with nothing held, by the ⌘ map apps read
+    /// shortcuts from; QWERTY where a layout has no Latin letters.
+    private static func lettersOf(_ data: Data) -> KeyLetters {
+        var pairs: [(Int, Character)] = []
+        data.withUnsafeBytes { raw in
+            guard let base = raw.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return }
+            for code in 0..<128 {
+                var chars = [UniChar](repeating: 0, count: 4), length = 0, dead: UInt32 = 0
+                UCKeyTranslate(base, UInt16(code), UInt16(kUCKeyActionDown), UInt32(cmdKey >> 8), UInt32(LMGetKbdType()),
+                               OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, 4, &length, &chars)
+                guard length == 1, let letter = String(utf16CodeUnits: chars, count: 1).lowercased().first,
+                      letter.isASCII, letter.isLetter || letter == "." else { continue }
+                pairs.append((code, letter))
+            }
+        }
+        return pairs.count >= 26 ? KeyLetters(pairs) : .qwerty
     }
 
     private static let special: [Int: UInt16] = [
@@ -359,9 +415,12 @@ enum KeyCharacters {
         kVK_F2: 0xF705, kVK_F4: 0xF707, kVK_F11: 0xF70E,
     ]
 
-    static func set(on event: CGEvent, code: Int64, flags: CGEventFlags) {
+    /// `deadKeys`: an accent key types nothing yet, as a real press of it does,
+    /// rather than the accent alone.
+    static func set(on event: CGEvent, code: Int64, flags: CGEventFlags, deadKeys: Bool = false) {
         var chars = [UniChar](repeating: 0, count: 4)
         var length = 0
+        var dead: UInt32 = 0
         if let special = special[Int(code)] {
             chars[0] = special
             length = 1
@@ -371,13 +430,16 @@ enum KeyCharacters {
             if flags.contains(.maskAlternate) { mods |= UInt32(optionKey) }
             if flags.contains(.maskControl) { mods |= UInt32(controlKey) }
             if flags.contains(.maskCommand) { mods |= UInt32(cmdKey) }
-            var dead: UInt32 = 0
             let type = UInt32(event.getIntegerValueField(.keyboardEventKeyboardType))
             data.withUnsafeBytes { raw in
                 guard let base = raw.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return }
                 UCKeyTranslate(base, UInt16(code), UInt16(kUCKeyActionDown), (mods >> 8) & 0xFF, type,
-                               OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, 4, &length, &chars)
+                               deadKeys ? 0 : OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, 4, &length, &chars)
             }
+        }
+        if deadKeys, length == 0, dead != 0 {
+            event.keyboardSetUnicodeString(stringLength: 0, unicodeString: chars)
+            return
         }
         guard length > 0 else { return }
         event.keyboardSetUnicodeString(stringLength: length, unicodeString: chars)

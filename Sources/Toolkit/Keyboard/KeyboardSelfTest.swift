@@ -170,6 +170,21 @@ enum KeyboardSelfTest {
               plain(t.translate(.flagsChanged, code: Int64(kVK_Command), flags: leftCmd, isRepeat: false, now: 0, rawContext)),
               .rewrite(code: Int64(kVK_Control), flags: .maskControl))
 
+        // AZERTY puts A and Q, Z and W where QWERTY swaps them; QWERTZ swaps Y and Z.
+        var azerty = KeyLetters.qwerty
+        azerty = KeyLetters([(kVK_ANSI_Q, "a"), (kVK_ANSI_A, "q"), (kVK_ANSI_W, "z"), (kVK_ANSI_Z, "w"), (kVK_ANSI_Y, "y"), (kVK_ANSI_L, "l")])
+        let qwertz = KeyLetters([(kVK_ANSI_Y, "z"), (kVK_ANSI_Z, "y"), (kVK_ANSI_W, "w"), (kVK_ANSI_Q, "q"), (kVK_ANSI_L, "l")])
+        func on(_ letters: KeyLetters, _ code: Int, _ flags: CGEventFlags) -> KeyOutput {
+            var u = KeyTranslator()
+            return plain(u.translate(.keyDown, code: Int64(code), flags: flags, isRepeat: false, now: 0,
+                                     KeyTranslator.Context(profile: profile, app: .other, textFocus: false, targets: KeyTargets(), letters: letters)))
+        }
+        check("AZERTY: Ctrl+F4 is ⌘ and the W key", on(azerty, kVK_F4, cmd), .rewrite(code: Int64(kVK_ANSI_Z), flags: .maskCommand))
+        check("AZERTY: Ctrl+Y is ⇧⌘ and the Z key", on(azerty, kVK_ANSI_Y, cmd), .rewrite(code: Int64(kVK_ANSI_W), flags: [.maskShift, .maskCommand]))
+        check("AZERTY: Win+L is ⌃⌘ and the Q key", on(azerty, kVK_ANSI_L, ctrl), .rewrite(code: Int64(kVK_ANSI_A), flags: [.maskControl, .maskCommand]))
+        check("QWERTZ: Ctrl+Z (the key QWERTY has Y on) stays ⌘Z", on(qwertz, kVK_ANSI_Y, cmd), .pass)
+        check("QWERTZ: Ctrl+Y redoes with the Z key", on(qwertz, kVK_ANSI_Z, cmd), .rewrite(code: Int64(kVK_ANSI_Y), flags: [.maskShift, .maskCommand]))
+
         var off = profile
         off.windows = false
         check("Windows keyboard off: nothing", key(kVK_Tab, cmd, profile: off, &t), .pass)
