@@ -255,8 +255,11 @@ final class KeyboardController: ObservableObject {
         active.value = [:]
         heldBack.value = []
         Self.windowsCtrlDown.value = false
-        // Back to the input source the other keyboards type in, and anything
-        // the toolkit put in the input menu taken out.
+        // Back to the input source the other keyboards type in. What the
+        // toolkit put in the input menu stays while a keyboard uses it: macOS
+        // asks the user each time a layout from outside Apple is turned on,
+        // so taking it out on quit asked again at every launch and update. It
+        // goes when no keyboard uses it, or the tool is turned off.
         let state = layouts.value
         if let home = state.home, let current = state.current, current != home,
            Set(state.bySender.values).contains(current) {
@@ -264,7 +267,6 @@ final class KeyboardController: ObservableObject {
             TypingLayouts.select(home)
         }
         layouts.update { $0.bySender = [:] }
-        TypingLayouts.tidy(keeping: [])
         tap?.stop()
         tap = nil
         focus.stop()

@@ -288,7 +288,9 @@ tool; keep it in step with the code.
   `/usr/bin/log show --predicate 'subsystem == "dev.jalves.macos-toolkit"' --info --last 30m`.
 - **Memory and CPU:** the settings window is released when it closes. Background work runs on
   change or on a slow timer, not on a fast poll; check with `--measure-idle` and `footprint`.
-- Clean up after yourself (except Tweaks, which are macOS's settings set on purpose): anything the app changes outside itself (Cmd-Tab, the screenshot keys,
+- Clean up after yourself (except Tweaks, which are macOS's settings set on purpose, and the Keyboard tool's
+  typing layouts, which stay in the input menu while a keyboard uses them: macOS asks the user again each time
+  a layout from outside Apple is turned on, so taking one out on quit asked at every launch): anything the app changes outside itself (Cmd-Tab, the screenshot keys,
   macOS's window tiling, device properties, Core Audio taps) is restored on quit, on `kill`, and at the next launch if the
   app crashed.
 - **Languages:** English (the code's own text, no table) and Portuguese (Portugal), `pt-PT`. The app

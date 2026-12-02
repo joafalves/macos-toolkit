@@ -233,8 +233,10 @@ enum TypingLayouts {
     /// registered, so it can be picked at once, without logging out.
     @discardableResult
     static func install(_ layout: BundledLayout) -> TISInputSource? {
-        if let found = installed(layout) { return found }
         let url = folder.appendingPathComponent(layout.fileName)
+        // Left as it is when it's this version's: rewriting it can make macOS
+        // ask to allow it again.
+        if let found = installed(layout), (try? String(contentsOf: url, encoding: .utf8)) == layout.keylayout { return found }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try layout.keylayout.write(to: url, atomically: true, encoding: .utf8)

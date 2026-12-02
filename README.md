@@ -693,8 +693,9 @@ in the new layout. Turning a keyboard into a Windows one picks the Windows versi
 where there's one: macOS's own "– PC" layouts, or **Portuguese – Windows**, which the toolkit brings,
 since macOS has none. It types what a Windows Portuguese keyboard prints, AltGr+7 for `{`, `« »` and `< >`
 where they are, with its accents. The toolkit writes it to `~/Library/Keyboard Layouts` while a keyboard
-uses it, with no password and no logout, and takes it out of the input menu again when none does or it
-quits. A keyboard macOS sees as ANSI numbers the key left of 1 and the one beside the left ⇧ the other
+uses it, with no password and no logout. macOS asks once to allow it; it then stays in the input menu,
+across quits and updates, until no keyboard uses it or the tool is turned off. On quit the toolkit only
+switches back to your own layout. A keyboard macOS sees as ANSI numbers the key left of 1 and the one beside the left ⇧ the other
 way round from an ISO one; the layout follows each.
 
 Each keyboard can also have:
