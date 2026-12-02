@@ -4,6 +4,9 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:403 */
 "%@ (in use)" = "%@ (em uso)";
 
+/* Sources/Toolkit/Keyboard/KeyboardController.swift:575 */
+"%@ (not on this Mac)" = "%@ (não está neste Mac)";
+
 /* Sources/Toolkit/App/Updater.swift:264 */
 "%@ can't be written to, so the update can't be put there. Install it from the release page." = "Não é possível escrever em %@, por isso a atualização não pode ser posta lá. Instale-a a partir da página da versão.";
 
@@ -889,7 +892,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:753 */
 "Does nothing, in every app." = "Não faz nada, em todas as aplicações.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:281 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:288 */
 "Don't change" = "Não alterar";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:43 */
@@ -1156,7 +1159,7 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:63 */
 "For a keyboard laid over the laptop's, so the keys underneath aren't pressed. It types again as soon as this one disconnects." = "Para um teclado pousado sobre o do portátil, para que as teclas por baixo não sejam premidas. Volta a escrever assim que este se desliga.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:301 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:308 */
 "For a Windows keyboard used the Mac way: ⌘ goes next to the space bar, where a Mac has it." = "Para um teclado Windows usado à maneira do Mac: a ⌘ fica junto à barra de espaço, onde o Mac a tem.";
 
 /* Sources/Toolkit/App/Permissions.swift:299 */
@@ -1759,6 +1762,9 @@
 /* Sources/Toolkit/System/TweaksKeeper.swift:82 */
 "macOS had changed some of them. A background task that's running stops at the next restart." = "O macOS tinha alterado alguns. Uma tarefa em segundo plano que esteja a correr para no próximo reinício.";
 
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:277 */
+"macOS hasn't let the toolkit switch to %@ yet. Allow it if macOS asks, or add it in Keyboard settings, under Input Sources: the keyboard types in it as soon as it's selected." = "O macOS ainda não deixou o toolkit mudar para %@. Permita-o se o macOS perguntar, ou adicione-o nas definições de Teclado, em Tipos de teclado: o teclado passa a escrever com ele assim que estiver selecionado.";
+
 /* Sources/Toolkit/Stats/DiskMap.swift:89 */
 "macOS itself, local Time Machine snapshots, and folders that couldn't be read" = "O próprio macOS, instantâneos locais do Time Machine e pastas que não foi possível ler";
 
@@ -2032,7 +2038,7 @@
 /* Sources/Toolkit/Dock/DockRingPanel.swift:725 */
 "Not open" = "Fechada";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:300 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:307 */
 "Not while it works like a Windows keyboard, which gives these keys their Windows jobs." = "Não enquanto funciona como um teclado Windows, que dá a estas teclas as funções do Windows.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:457 */
@@ -2157,6 +2163,9 @@
 
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:66 */
 "Open in %@" = "Abrir no %@";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:278 */
+"Open Keyboard Settings…" = "Abrir definições de Teclado…";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:87 */
 "Open on the previous window" = "Abrir na janela anterior";
@@ -3496,7 +3505,7 @@
 /* Sources/Toolkit/App/Permissions.swift:305 */
 "To take screenshots and recordings." = "Para fazer capturas e gravações do ecrã.";
 
-/* Sources/Toolkit/Keyboard/KeyboardController.swift:567 */
+/* Sources/Toolkit/Keyboard/KeyboardController.swift:614 */
 "To tell keyboards apart and turn their keys into the Mac's." = "Para distinguir os teclados e transformar as teclas nas do Mac.";
 
 /* Sources/Toolkit/App/PermissionsSheet.swift:26 */
@@ -3772,7 +3781,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:751 */
 "What the mouse does with it on its own." = "O que o rato faz com ele sozinho.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:359 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:366 */
 "What Windows does differently, each with its own switch:" = "O que o Windows faz de outra forma, cada um com o seu interruptor:";
 
 /* Sources/Toolkit/App/AboutView.swift:86 */

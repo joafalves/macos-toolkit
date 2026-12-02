@@ -273,6 +273,13 @@ private struct KeyboardProfileEditor: View {
     var body: some View {
         WindowsIsland(profile: profile)
 
+        if keyboard.refusedLayout(for: device) != nil, let choice = profile.wrappedValue.layout {
+            Banner(text: "macOS hasn't let the toolkit switch to \(KeyboardController.layoutName(choice)) yet. Allow it if macOS asks, or add it in Keyboard settings, under Input Sources: the keyboard types in it as soon as it's selected.",
+                   button: "Open Keyboard Settings…") {
+                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!)
+            }
+        }
+
         Card(title: "Typing") {
             SettingRow(title: "Typing layout",
                        caption: "macOS switches to it as you type on this keyboard, and back as you type on another. Portuguese – Windows types the symbols where a Windows keyboard prints them, AltGr+7 for { among them.") {
@@ -330,7 +337,7 @@ private struct KeyboardProfileEditor: View {
     private var layoutChoices: [(id: String, name: String)] {
         var list = keyboard.isPreview ? BundledLayout.allCases.map { ($0.token, $0.name) } : layouts.value
         if let current = profile.wrappedValue.layout, !list.contains(where: { $0.id == current }) {
-            list.append((current, BundledLayout.from(token: current)?.name ?? current))
+            list.append((current, KeyboardController.layoutName(current)))
         }
         return list
     }

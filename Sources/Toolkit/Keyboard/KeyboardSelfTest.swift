@@ -123,6 +123,23 @@ enum KeyboardSelfTest {
         t.interrupted()
         check("Win+click: nothing", event(.flagsChanged, kVK_Control, [], now: 6.1), .pass)
 
+        // A key turned into another takes the new key's Fn and keypad marks, as macOS gives them.
+        let fn = CGEventFlags.maskSecondaryFn, pad = CGEventFlags.maskNumericPad
+        func full(_ out: KeyOutput) -> KeyOutput {
+            guard case .rewrite(let code, let flags) = out else { return out }
+            return .rewrite(code: code, flags: flags.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift, .maskSecondaryFn, .maskNumericPad]))
+        }
+        targets.captureToolbar = nil
+        check("Print Screen (F13, with Fn) is ⇧⌘5 with no Fn", full(key(kVK_F13, fn, &t)), .rewrite(code: Int64(kVK_ANSI_5), flags: [.maskShift, .maskCommand]))
+        check("Home (Fn) in a text field is ⌘← with Fn and keypad", full(key(kVK_Home, fn, text: true, &t)),
+              .rewrite(code: Int64(kVK_LeftArrow), flags: [.maskCommand, .maskSecondaryFn, .maskNumericPad]))
+        check("Ctrl+← (Fn, keypad) keeps them as ⌥←", full(key(kVK_LeftArrow, cmd.union(fn).union(pad), &t)),
+              .rewrite(code: Int64(kVK_LeftArrow), flags: [.maskAlternate, .maskSecondaryFn, .maskNumericPad]))
+        check("Ctrl+Home (Fn) is ⌘↑ with Fn and keypad", full(key(kVK_Home, cmd.union(fn), &t)),
+              .rewrite(code: Int64(kVK_UpArrow), flags: [.maskCommand, .maskSecondaryFn, .maskNumericPad]))
+        check("Win+L takes no Fn", full(key(kVK_ANSI_L, ctrl, &t)), .rewrite(code: Int64(kVK_ANSI_Q), flags: [.maskControl, .maskCommand]))
+        check("Ctrl+F4 (Fn) is ⌘W with no Fn", full(key(kVK_F4, cmd.union(fn), &t)), .rewrite(code: Int64(kVK_ANSI_W), flags: .maskCommand))
+
         // Print Screen and the menu key.
         targets.captureToolbar = nil
         check("Print Screen, Capture off: ⇧⌘5", plain(key(kVK_F13, [], &t)), .rewrite(code: Int64(kVK_ANSI_5), flags: [.maskShift, .maskCommand]))

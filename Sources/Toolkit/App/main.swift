@@ -139,6 +139,7 @@ if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), CommandLine.ar
     MixerController.previewDriver = rest.first { $0.hasPrefix("driver=") }.map { String($0.dropFirst(7)) }
     MouseController.previewOpen = rest.contains("device")
     KeyboardController.previewOpen = rest.contains("device")
+    KeyboardController.previewRefused = rest.contains("refused")
     MouseController.previewTab = rest.compactMap(MouseTab.init).first
     MainView.previewSearch = rest.first { $0.hasPrefix("search=") }.map { String($0.dropFirst(7)) } ?? ""
     LayoutController.previewPage = rest.contains("tabs") ? .tabs : rest.contains("keyboard") ? .keyboard : nil

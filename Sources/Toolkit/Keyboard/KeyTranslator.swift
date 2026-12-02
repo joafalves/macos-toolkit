@@ -153,9 +153,12 @@ struct KeyTranslator {
         // AltGr types, as it does on Windows: only the left Alt is Alt.
         let alt = held.subtracting(.maskShift) == .maskAlternate && flags.rawValue & Self.rightAlt == 0
         let none = held.subtracting(.maskShift).isEmpty
-        func to(_ key: Int, _ mods: CGEventFlags) -> KeyOutput { .rewrite(code: Int64(key), flags: Self.with(flags, mods)) }
+        func to(_ key: Int, _ mods: CGEventFlags) -> KeyOutput {
+            .rewrite(code: Int64(key), flags: Self.keyFlags(Self.with(flags, mods), from: code, to: key))
+        }
         func to(_ shortcut: Shortcut, plus extra: CGEventFlags = []) -> KeyOutput {
-            .rewrite(code: Int64(shortcut.keyCode), flags: Self.with(flags, Self.cgFlags(shortcut.flags).union(extra)))
+            .rewrite(code: Int64(shortcut.keyCode),
+                     flags: Self.keyFlags(Self.with(flags, Self.cgFlags(shortcut.flags).union(extra)), from: code, to: shortcut.keyCode))
         }
         let key = Int(code)
 
@@ -245,6 +248,27 @@ struct KeyTranslator {
         }
         return .pass
     }
+
+    /// macOS marks the function keys (F1–F20, Home, End and the rest) with
+    /// Fn, and the arrows with Fn and the keypad too. A key turned into another
+    /// takes the new key's marks, not the old one's: Print Screen (F13) as ⇧⌘5
+    /// kept its Fn, and ⇧⌘Fn5 is no one's shortcut.
+    static func keyFlags(_ flags: CGEventFlags, from old: Int64, to new: Int) -> CGEventFlags {
+        guard Int(old) != new else { return flags }
+        var out = flags.subtracting([.maskSecondaryFn, .maskNumericPad])
+        if arrowKeys.contains(new) {
+            out.insert([.maskSecondaryFn, .maskNumericPad])
+        } else if functionKeys.contains(new) {
+            out.insert(.maskSecondaryFn)
+        }
+        return out
+    }
+    private static let arrowKeys: Set<Int> = [kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow]
+    private static let functionKeys: Set<Int> = [
+        kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F5, kVK_F6, kVK_F7, kVK_F8, kVK_F9, kVK_F10, kVK_F11, kVK_F12,
+        kVK_F13, kVK_F14, kVK_F15, kVK_F16, kVK_F17, kVK_F18, kVK_F19, kVK_F20,
+        kVK_Home, kVK_End, kVK_PageUp, kVK_PageDown, kVK_ForwardDelete, kVK_Help,
+    ]
 
     /// A PC keyboard's menu key (≣), as the Mac numbers it.
     static let menuKey = 110

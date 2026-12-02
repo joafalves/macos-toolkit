@@ -299,12 +299,15 @@ enum TypingLayouts {
     @discardableResult
     static func select(_ choice: String) -> String? {
         guard let source = resolve(choice) else { return nil }
+        let id = string(source, kTISPropertyInputSourceID)
         if !bool(source, kTISPropertyInputSourceIsEnabled) {
-            TISEnableInputSource(source)
-            remember(enabled: string(source, kTISPropertyInputSourceID))
+            let status = TISEnableInputSource(source)
+            Log.keyboard.notice("input source \(id ?? "?", privacy: .public) enabled: \(status)")
+            remember(enabled: id)
         }
-        TISSelectInputSource(source)
-        return string(source, kTISPropertyInputSourceID)
+        let status = TISSelectInputSource(source)
+        if status != noErr { Log.keyboard.error("input source \(id ?? "?", privacy: .public) not selected: \(status)") }
+        return id
     }
 
     // The input sources the toolkit put in the input menu, so it takes them

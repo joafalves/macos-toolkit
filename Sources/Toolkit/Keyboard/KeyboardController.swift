@@ -22,6 +22,10 @@ final class KeyboardController: ObservableObject {
     /// The keyboard whose page is open in the settings window; nil for the list.
     @Published var openID: String?
     @Published private(set) var batteries: [String: Int] = [:]
+    /// Input sources macOS didn't switch to when asked, by ID: one from
+    /// outside Apple waits for the user to allow it. Not asked for again
+    /// until it's selected (allowed), or the settings or keyboards change.
+    @Published private(set) var refusedLayouts: Set<String> = []
     /// The Mac has a keyboard of its own (a laptop), which one can turn off.
     @Published private(set) var hasBuiltIn = false
     /// Accessibility is granted but macOS still refused the tap, as when the
@@ -70,6 +74,8 @@ final class KeyboardController: ObservableObject {
 
     private(set) var isPreview = false
     static var previewOpen = false
+    /// For `--snapshot keyboard device refused`: its layout not allowed by macOS yet.
+    static var previewRefused = false
     /// The one the app runs, for the settings export.
     static private(set) weak var shared: KeyboardController?
 
@@ -90,6 +96,10 @@ final class KeyboardController: ObservableObject {
         keyboard.batteries = ["00:00:00:00:00:11": 64]
         keyboard.hasBuiltIn = true
         keyboard.config.profiles[id]?.typingLayout = BundledLayout.portugueseWindows.token
+        if previewRefused {
+            keyboard.resolved[BundledLayout.portugueseWindows.token] = "toolkit.preview"
+            keyboard.refusedLayouts = ["toolkit.preview"]
+        }
         if previewOpen { keyboard.openID = id }
         return keyboard
     }
@@ -158,6 +168,9 @@ final class KeyboardController: ObservableObject {
     func refresh() {
         guard !isPreview else { return }
         resolved = [:]
+        // Settings or keyboards changed: worth asking macOS again.
+        layouts.update { $0.refused = [] }
+        if !refusedLayouts.isEmpty { refusedLayouts = [] }
         let all = KeyboardService.all()
         builtIn = all.filter(\.builtIn).map(\.registryID)
         if hasBuiltIn == builtIn.isEmpty { hasBuiltIn = !builtIn.isEmpty }
@@ -342,7 +355,8 @@ final class KeyboardController: ObservableObject {
         }
         // The user picked another input source while typing on this keyboard: theirs, until another is typed on.
         if state.manual == sender { return pass }
-        guard let wanted = state.bySender[sender] ?? state.home, wanted != state.current, let copy = event.copy() else { return pass }
+        guard let wanted = state.bySender[sender] ?? state.home, wanted != state.current, !state.refused.contains(wanted),
+              let copy = event.copy() else { return pass }
         held.update { $0 = HeldKeys(pending: true, since: now, events: [copy]) }
         DispatchQueue.main.async { [weak self] in self?.switchLayout(to: wanted) }
         return nil
@@ -387,9 +401,18 @@ final class KeyboardController: ObservableObject {
 
     private func switchLayout(to id: String) {
         selecting = id
-        if TypingLayouts.select(id) == nil { selecting = nil }
+        TypingLayouts.select(id)
         KeyCharacters.refresh()
-        layouts.update { $0.current = TypingLayouts.currentID }
+        let current = TypingLayouts.currentID
+        layouts.update { $0.current = current }
+        if current != id {
+            // Not allowed yet (macOS asks before a layout from outside Apple is
+            // used), or gone: noted, so the keys aren't held for it again.
+            selecting = nil
+            layouts.update { $0.refused.insert(id) }
+            refusedLayouts.insert(id)
+            Log.keyboard.notice("input source \(id, privacy: .public) wasn't switched to")
+        }
         // A moment for the app in front to take the change before the keys.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in self?.sendHeldKeys() }
     }
@@ -420,6 +443,12 @@ final class KeyboardController: ObservableObject {
             return
         }
         guard let id else { return }
+        // Allowed after all, and in use: carry on with it.
+        if state.refused.contains(id) {
+            layouts.update { $0.refused.remove(id) }
+            refusedLayouts.remove(id)
+            return
+        }
         if let last = state.lastSender, state.bySender[last] != nil {
             layouts.update { $0.manual = last }
         } else if !Set(state.bySender.values).contains(id) {
@@ -537,6 +566,21 @@ final class KeyboardController: ObservableObject {
         return profile
     }
 
+    /// The keyboard's typing layout, if macOS hasn't let the toolkit switch to it.
+    func refusedLayout(for device: KeyboardDevice) -> String? {
+        guard let choice = config.profiles[device.id]?.layout, let id = resolved[choice], refusedLayouts.contains(id) else { return nil }
+        return id
+    }
+
+    /// The name a typing layout choice shows: a bundled one's, an input
+    /// source's on this Mac, or that it isn't on this Mac.
+    static func layoutName(_ choice: String) -> String {
+        if let bundled = BundledLayout.from(token: choice) { return bundled.name }
+        if let source = TypingLayouts.source(id: choice), let name = TypingLayouts.string(source, kTISPropertyLocalizedName) { return name }
+        let short = choice.split(separator: ".").last.map(String.init) ?? choice
+        return String(localized: "\(short) (not on this Mac)")
+    }
+
     func reset(_ device: KeyboardDevice) {
         config.profiles[device.id]?.resetToMacOS()
     }
@@ -611,6 +655,7 @@ private struct LayoutState {
     var lastSender: UInt64?
     /// A keyboard the user picked another input source on, by hand.
     var manual: UInt64?
+    var refused: Set<String> = []
 }
 
 private struct HeldKeys {
