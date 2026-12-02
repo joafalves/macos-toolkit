@@ -20,6 +20,9 @@ enum BundledLayout: String, CaseIterable {
         }
     }
 
+    /// The ID macOS gives it, as a layout file in the user's own folder.
+    var expectedID: String { "org.unknown.keylayout." + name.replacingOccurrences(of: " ", with: "") }
+
     /// What it was called before, so a copy macOS still lists by that name
     /// until the next login isn't offered as a layout of its own.
     static let formerNames: Set<String> = ["Portuguese – Windows"]
@@ -248,24 +251,31 @@ enum TypingLayouts {
     @discardableResult
     static func install(_ layout: BundledLayout) -> TISInputSource? {
         let url = folder.appendingPathComponent(layout.fileName)
-        // Left as it is when it's this version's: rewriting it can make macOS
-        // ask to allow it again.
-        if let found = installed(layout), (try? String(contentsOf: url, encoding: .utf8)) == layout.keylayout { return found }
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try layout.keylayout.write(to: url, atomically: true, encoding: .utf8)
-        } catch {
-            Log.keyboard.error("layout not written: \(error.localizedDescription, privacy: .public)")
-            return nil
+        // Never rewritten when it's this version's already, whatever macOS's
+        // list says: a file that changes isn't kept allowed, so macOS turned it
+        // off and refused to switch to it (-50) on every write.
+        let current = (try? String(contentsOf: url, encoding: .utf8)) == layout.keylayout
+        if current, let found = installed(layout) { return found }
+        if !current {
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try layout.keylayout.write(to: url, atomically: true, encoding: .utf8)
+            } catch {
+                Log.keyboard.error("layout not written: \(error.localizedDescription, privacy: .public)")
+                return nil
+            }
         }
         let status = TISRegisterInputSource(url as CFURL)
-        Log.keyboard.notice("layout \(layout.rawValue, privacy: .public) registered: \(status)")
+        Log.keyboard.notice("layout \(layout.rawValue, privacy: .public) registered: \(status), file \(current ? "as it was" : "written", privacy: .public)")
         return installed(layout)
     }
 
-    /// The bundled layout as macOS has registered it, found by its name.
+    /// The bundled layout as macOS has registered it: by the ID macOS gives a
+    /// layout file of the user's own (its name without spaces), which a stale
+    /// entry under an older name doesn't share; by its name otherwise.
     static func installed(_ layout: BundledLayout) -> TISInputSource? {
         guard FileManager.default.fileExists(atPath: folder.appendingPathComponent(layout.fileName).path) else { return nil }
+        if let byID = source(id: layout.expectedID) { return byID }
         return sources(enabledOnly: false).first { string($0, kTISPropertyLocalizedName) == layout.name }
     }
 
