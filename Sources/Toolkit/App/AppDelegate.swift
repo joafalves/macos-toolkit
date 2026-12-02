@@ -180,6 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         targets.maximize = snaps?.shortcut(.maximize).active
         targets.restore = snaps?.shortcut(.restore).active
         targets.captureArea = capture.config.enabled ? capture.config.areaShortcut.active : nil
+        targets.captureToolbar = capture.config.enabled ? capture.config.toolbarShortcut.active : nil
         keyboard.targets = targets
     }
 

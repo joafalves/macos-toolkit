@@ -16,15 +16,20 @@ struct KeyTargets: Equatable {
     var restore: Shortcut?
     /// Screen Capture's area; nil for macOS's to the clipboard.
     var captureArea: Shortcut?
+    /// Screen Capture's toolbar, for Print Screen; nil for macOS's ⇧⌘5.
+    var captureToolbar: Shortcut?
 }
 
-/// What kind of app is in front, for the keys that depend on it.
-enum KeyApp: Equatable { case other, finder, terminal }
+/// What kind of app is in front, for the keys that depend on it. `raw`: a
+/// virtual machine or remote desktop, which gets the keyboard as it is.
+enum KeyApp: Equatable { case other, finder, terminal, raw }
 
 /// Done on the main thread in place of a key, which is taken.
 enum KeyAction: Equatable {
     case showDesktop, missionControl, finderWindow, closeWindow, back, forward
     case spotlight, menuBar
+    /// The menu key: the right-click menu of what has the focus.
+    case contextMenu
 }
 
 /// What becomes of a key event.
@@ -81,6 +86,13 @@ struct KeyTranslator {
             switching = nil
             lone = nil
             return .pass
+        }
+        // A virtual machine or remote desktop: the key mapping's swap undone,
+        // so its own system gets Ctrl, the Windows key and Alt+Tab as they are.
+        if context.app == .raw {
+            switching = nil
+            lone = nil
+            return Self.unswapped(type, code: code, flags: flags)
         }
 
         if let switching {
@@ -205,6 +217,15 @@ struct KeyTranslator {
             return .pass
         }
 
+        if none, profile.extraKeys {
+            switch key {
+            // A PC keyboard's Print Screen reaches the Mac as F13, its menu key as 110.
+            case kVK_F13: return to(context.targets.captureToolbar ?? Shortcut(keyCode: kVK_ANSI_5, flags: [.shift, .command]))
+            case Self.menuKey: return .action(.contextMenu)
+            default: break
+            }
+        }
+
         if none {
             if profile.navigation, context.textFocus, context.app != .terminal {
                 switch key {
@@ -223,6 +244,34 @@ struct KeyTranslator {
             }
         }
         return .pass
+    }
+
+    /// A PC keyboard's menu key (≣), as the Mac numbers it.
+    static let menuKey = 110
+
+    /// The key mapping's swap undone: the keyboard's Ctrl (⌘ by then) back to
+    /// ⌃, its Windows key (the left ⌃) back to ⌘. Caps Lock as the right ⌃ stays.
+    static func unswapped(_ type: CGEventType, code: Int64, flags: CGEventFlags) -> KeyOutput {
+        let raw = flags.rawValue
+        let ctrlKey = flags.contains(.maskCommand)
+        let winKey = flags.contains(.maskControl) && raw & 0x01 != 0
+        let capsAsControl = flags.contains(.maskControl) && raw & 0x2000 != 0
+        guard ctrlKey || winKey || type == .flagsChanged else { return .pass }
+        var out = flags.subtracting([.maskCommand, .maskControl]).rawValue & ~(0x01 | 0x08 | 0x10 | 0x2000)
+        if ctrlKey { out |= CGEventFlags.maskControl.rawValue | (raw & 0x08 != 0 ? 0x01 : 0) | (raw & 0x10 != 0 ? 0x2000 : 0) }
+        if capsAsControl { out |= CGEventFlags.maskControl.rawValue | 0x2000 }
+        if winKey { out |= CGEventFlags.maskCommand.rawValue | 0x08 }
+        var key = code
+        if type == .flagsChanged {
+            switch Int(code) {
+            case kVK_Command: key = Int64(kVK_Control)
+            case kVK_RightCommand: key = Int64(kVK_RightControl)
+            case kVK_Control: key = Int64(kVK_Command)
+            default: break
+            }
+        }
+        let rewritten = CGEventFlags(rawValue: out)
+        return rewritten == flags && key == code ? .pass : .rewrite(code: key, flags: rewritten)
     }
 
     /// The left ⌃, which the key mapping makes of the Windows key. Caps Lock
@@ -264,6 +313,10 @@ enum KeyCharacters {
         observer = DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main) { _ in read() }
     }
+
+    /// At once, as after switching the input source, before the keys held
+    /// for it are sent again.
+    static func refresh() { read() }
 
     private static func read() {
         let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue()

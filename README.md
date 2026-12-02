@@ -677,15 +677,37 @@ differently from that is listed under it, each with a switch:
 | Alt keys | Alt+Tab goes between windows, through the Window Switcher if it's on and macOS's ⌘Tab otherwise; Alt+Shift+Tab goes back, Esc cancels. Alt+F4 closes the window, and quits the app with its last one (not Finder). Alt+← and → go back and forward. Alt alone goes to the menu bar, as macOS's ⌃F2 does. AltGr still types |
 | Windows key | Alone it opens Spotlight. Win+D shows the desktop, Win+E opens a Finder window, Win+L locks the Mac, Win+Tab opens Mission Control, Win+Shift+S captures an area, Win+. opens the emoji, and with Window Layout on Win+← → ↑ ↓ snap the window left, right, maximized and back. Win with any other key is ⌃ |
 | Home, End and Ctrl with the arrows | Home and End go to the start and end of the line in a text field. Ctrl+← and → move by word, Ctrl+Backspace and Delete delete one, Ctrl+Home and End go to the top and bottom |
+| Print Screen and the menu key | Print Screen opens Screen Capture's toolbar, as its ⇧⌘5 does, or macOS's with Screen Capture off. The menu key (≣) opens the right-click menu of what has the focus, or of what's under the pointer where an app has none to offer |
 | Finder keys | Enter opens, F2 renames, Delete moves to the Bin |
 | Except in terminals | In the apps under **Apps where Ctrl stays Ctrl** (the known terminals to start with), Ctrl+C stops what's running and Ctrl+Shift+C and V copy and paste. A terminal with **Secure Keyboard Entry** on hides its keys from the toolkit, so Ctrl+C copies there; the Windows key with C stops what's running |
 
 A Windows key that belongs to another tool sends that tool's own shortcut, as you've set it (the Window
-Switcher's, Window Layout's Show the desktop and halves, Screen Capture's area), so the other tools stay as
-they are; with the tool off, macOS's own is used.
+Switcher's, Window Layout's Show the desktop and halves, Screen Capture's area and toolbar), so the other
+tools stay as they are; with the tool off, macOS's own is used. Apps under **Apps that get the keys as they
+are** (virtual machines and remote desktops, added from those open) get the keyboard as it is: Ctrl,
+the Windows key and Alt+Tab go to the other computer.
+
+**Typing layout** switches macOS to an input source as you type on that keyboard, and back to yours as
+you type on another, the Mac's own included. The first key after a switch waits for it, so it comes out
+in the new layout. Turning a keyboard into a Windows one picks the Windows version of the layout you use,
+where there's one: macOS's own "– PC" layouts, or **Portuguese – Windows**, which the toolkit brings,
+since macOS has none. It types what a Windows Portuguese keyboard prints, AltGr+7 for `{`, `« »` and `< >`
+where they are, with its accents. The toolkit writes it to `~/Library/Keyboard Layouts` while a keyboard
+uses it, with no password and no logout, and takes it out of the input menu again when none does or it
+quits. A keyboard macOS sees as ANSI numbers the key left of 1 and the one beside the left ⇧ the other
+way round from an ISO one; the layout follows each.
+
+Each keyboard can also have:
+
+| Setting | What it does |
+| --- | --- |
+| Caps Lock | Caps Lock, ⌃, ⎋, ⌥ or ⌘ |
+| Swap ⌥ and ⌘ | ⌘ next to the space bar, for a Windows keyboard used the Mac way (not with Works like a Windows keyboard) |
+| Key repeat | A repeat speed and a delay of its own; macOS's are for every keyboard |
+| Turn off the Mac's own keyboard | While this one is connected, for a keyboard laid over a laptop's. It types again as soon as this one disconnects |
 
 It works in two layers. The keyboard's own key mapping, where macOS's **Modifier Keys** setting goes,
-makes its Ctrl ⌘ and its Windows key ⌃, and **Caps Lock** another key: only that keyboard, below every
+makes its Ctrl ⌘ and its Windows key ⌃, **Caps Lock** another key, and holds its key repeat: only that keyboard, below every
 app, so Ctrl+V also pastes into a password field. Any Modifier Keys setting macOS has for the model is kept
 under it, and given back when the tool is off or the toolkit quits. An event tap then puts right what
 Windows does differently, for keys from that keyboard alone: each key event says which keyboard sent it.

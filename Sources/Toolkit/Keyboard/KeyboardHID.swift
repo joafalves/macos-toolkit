@@ -54,6 +54,13 @@ struct KeyboardService {
     // The client must outlive the services copied from it.
     private static var client: IOHIDEventSystemClient?
 
+    /// A value macOS sets for every keyboard, as the event system has it.
+    static func systemValue(_ key: String) -> NSNumber? {
+        let client = client ?? IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
+        self.client = client
+        return IOHIDEventSystemClientCopyProperty(client, key as CFString) as? NSNumber
+    }
+
     static func all() -> [KeyboardService] {
         let client = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
         self.client = client
@@ -174,6 +181,12 @@ enum KeyMapping {
             pairs[leftGUI] = leftControl
             pairs[rightGUI] = leftControl
         }
+        if profile.swapOptionCommand, !profile.windows {
+            pairs[leftAlt] = leftGUI
+            pairs[leftGUI] = leftAlt
+            pairs[rightAlt] = rightGUI
+            pairs[rightGUI] = rightAlt
+        }
         switch profile.capsLock {
         case .capsLock: break
         // The right ⌃, so pressing it alone isn't taken for the Windows key.
@@ -206,6 +219,17 @@ enum KeyMapping {
 
     static func current(_ service: KeyboardService) -> [UInt64: UInt64] {
         decode(IOHIDServiceClientCopyProperty(service.client, property))
+    }
+
+    /// Key repeat, which each keyboard's service keeps (in nanoseconds), so one
+    /// keyboard can repeat apart from the others. nil puts back macOS's, which
+    /// the event system holds for every keyboard.
+    static func setRepeat(interval: Int?, delay: Int?, on service: KeyboardService) {
+        for (key, ms) in [("HIDKeyRepeat", interval), ("HIDInitialKeyRepeat", delay)] {
+            let wanted = ms.map { NSNumber(value: Int64($0) * 1_000_000) } ?? KeyboardService.systemValue(key)
+            guard let wanted, (IOHIDServiceClientCopyProperty(service.client, key as CFString) as? NSNumber) != wanted else { continue }
+            IOHIDServiceClientSetProperty(service.client, key as CFString, wanted)
+        }
     }
 
     /// Sets it, if it isn't already.

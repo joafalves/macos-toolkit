@@ -40,8 +40,23 @@ struct KeyboardProfile: Codable, Equatable {
     var finderKeys = true
     /// In terminals Ctrl stays Ctrl, and Ctrl+Shift+C and V copy and paste.
     var terminalCtrl = true
+    /// Print Screen opens Screen Capture's toolbar, the menu key the
+    /// right-click menu.
+    var extraKeys = true
+    /// The input source to type in on this keyboard, by its ID: nil until one
+    /// is picked (turning on `windows` picks the Windows version of the one in
+    /// use), "" for leaving macOS's as it is.
+    var typingLayout: String?
 
     var capsLock = CapsLockAction.capsLock
+    /// ⌘ next to the space bar on a Windows keyboard used the Mac way. Not
+    /// with `windows`, which gives those keys other jobs.
+    var swapOptionCommand = false
+    /// Milliseconds between repeats, and before the first; nil for macOS's.
+    var repeatInterval: Int?
+    var repeatDelay: Int?
+    /// The Mac's own keyboard types nothing while this one is connected.
+    var turnsOffBuiltIn = false
 
     init(name: String) { self.name = name }
 
@@ -58,14 +73,32 @@ struct KeyboardProfile: Codable, Equatable {
         navigation = (try? c.decodeIfPresent(Bool.self, forKey: .navigation)) ?? true
         finderKeys = (try? c.decodeIfPresent(Bool.self, forKey: .finderKeys)) ?? true
         terminalCtrl = (try? c.decodeIfPresent(Bool.self, forKey: .terminalCtrl)) ?? true
+        extraKeys = (try? c.decodeIfPresent(Bool.self, forKey: .extraKeys)) ?? true
+        typingLayout = try? c.decodeIfPresent(String.self, forKey: .typingLayout)
         capsLock = (try? c.decodeIfPresent(CapsLockAction.self, forKey: .capsLock)) ?? .capsLock
+        swapOptionCommand = (try? c.decodeIfPresent(Bool.self, forKey: .swapOptionCommand)) ?? false
+        repeatInterval = try? c.decodeIfPresent(Int.self, forKey: .repeatInterval)
+        repeatDelay = try? c.decodeIfPresent(Int.self, forKey: .repeatDelay)
+        turnsOffBuiltIn = (try? c.decodeIfPresent(Bool.self, forKey: .turnsOffBuiltIn)) ?? false
     }
 
-    /// Nothing changed from how macOS has the keyboard.
-    var isAllMacOS: Bool { !windows && capsLock == .capsLock }
+    /// The input source to switch to, if any.
+    var layout: String? { typingLayout.flatMap { $0.isEmpty ? nil : $0 } }
 
-    /// Needs the event tap, not only the key mapping.
-    var needsTap: Bool { windows && (ctrlShortcuts || altKeys || windowsKey || navigation || finderKeys || terminalCtrl) }
+    /// Nothing changed from how macOS has the keyboard.
+    var isAllMacOS: Bool {
+        !windows && capsLock == .capsLock && !swapOptionCommand && repeatInterval == nil && repeatDelay == nil
+            && !turnsOffBuiltIn && layout == nil
+    }
+
+    /// The Windows keys that need the event tap, not only the key mapping.
+    var windowsNeedsTap: Bool {
+        windows && (ctrlShortcuts || altKeys || windowsKey || navigation || finderKeys || terminalCtrl || extraKeys)
+    }
+
+    /// Needs the event tap: the Windows keys, a typing layout to switch to
+    /// as it's typed on, or the Mac's own keyboard to hold back.
+    var needsTap: Bool { windowsNeedsTap || layout != nil || turnsOffBuiltIn }
 
     mutating func resetToMacOS() {
         let reset = KeyboardProfile(name: name)
@@ -76,7 +109,13 @@ struct KeyboardProfile: Codable, Equatable {
         navigation = reset.navigation
         finderKeys = reset.finderKeys
         terminalCtrl = reset.terminalCtrl
+        extraKeys = reset.extraKeys
+        typingLayout = reset.typingLayout
         capsLock = reset.capsLock
+        swapOptionCommand = reset.swapOptionCommand
+        repeatInterval = reset.repeatInterval
+        repeatDelay = reset.repeatDelay
+        turnsOffBuiltIn = reset.turnsOffBuiltIn
     }
 }
 
@@ -88,6 +127,9 @@ struct KeyboardConfig: Codable, Equatable {
     /// Where Ctrl stays Ctrl, by bundle ID with their names; the known
     /// terminals to start with.
     var terminals: [String: String] = Self.defaultTerminals
+    /// Where a Windows keyboard is left as it is, Ctrl, Windows key and Alt+Tab
+    /// alike: virtual machines and remote desktops, whose own system wants them.
+    var rawApps: [String: String] = [:]
 
     static var defaultTerminals: [String: String] {
         Dictionary(Terminals.known.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
@@ -100,6 +142,7 @@ struct KeyboardConfig: Codable, Equatable {
         enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? false
         profiles = (try? c.decodeIfPresent([String: KeyboardProfile].self, forKey: .profiles)) ?? [:]
         terminals = (try? c.decodeIfPresent([String: String].self, forKey: .terminals)) ?? Self.defaultTerminals
+        rawApps = (try? c.decodeIfPresent([String: String].self, forKey: .rawApps)) ?? [:]
     }
 
     static var fileURL: URL {

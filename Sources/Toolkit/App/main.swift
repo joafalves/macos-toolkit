@@ -316,6 +316,10 @@ if CommandLine.arguments.contains("--test-keyboard") {
     KeyboardSelfTest.run()
     exit(0)
 }
+if CommandLine.arguments.contains("--test-keyboard-layout") {
+    TypingLayouts.selfTest(keep: CommandLine.arguments.contains("keep"))
+    exit(0)
+}
 if CommandLine.arguments.contains("--list-keyboards") {
     KeyboardController.dumpKeyboards()
     exit(0)

@@ -10,7 +10,13 @@ worked on; it gets its date when it's released.
 - **Keyboard:** a new tool, with a page for each keyboard. **Works like a Windows keyboard** makes one
   work as it does on Windows: Ctrl+C, Ctrl+V and the rest, Alt+Tab through the Window Switcher, Alt+F4,
   the Windows key for Spotlight and with D, E, L and Tab, Home and End, and Ctrl staying Ctrl in
-  terminals, each group with a switch. Caps Lock can be another key, keyboard by keyboard.
+  terminals, each group with a switch. Print Screen opens Screen Capture's toolbar and the menu key the
+  right-click menu, and virtual machines and remote desktops can be given the keys as they are.
+- **Keyboard:** a typing layout for each keyboard, which macOS switches to as you type on it. A Windows
+  keyboard gets the Windows version of your layout, including **Portuguese – Windows**, which the toolkit
+  brings: AltGr+7 for `{` and the rest where the keys print them.
+- **Keyboard:** for each keyboard, Caps Lock as another key, ⌥ and ⌘ swapped, a key repeat of its own, and
+  the Mac's own keyboard turned off while it's connected.
 
 ### Changed
 

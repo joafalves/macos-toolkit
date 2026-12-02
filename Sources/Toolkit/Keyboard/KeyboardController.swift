@@ -13,6 +13,7 @@ final class KeyboardController: ObservableObject {
             guard config != oldValue, !isPreview else { return }
             config.save()
             terminals.value = Set(config.terminals.keys)
+            rawApps.value = Set(config.rawApps.keys)
             refresh()
         }
     }
@@ -21,6 +22,8 @@ final class KeyboardController: ObservableObject {
     /// The keyboard whose page is open in the settings window; nil for the list.
     @Published var openID: String?
     @Published private(set) var batteries: [String: Int] = [:]
+    /// The Mac has a keyboard of its own (a laptop), which one can turn off.
+    @Published private(set) var hasBuiltIn = false
     /// Accessibility is granted but macOS still refused the tap, as when the
     /// grant came after the app started.
     @Published private(set) var tapFailed = false
@@ -35,6 +38,7 @@ final class KeyboardController: ObservableObject {
     /// come from any of them.
     private var services: [KeyboardService] = []
     private var listed: Set<String> = []
+    private var builtIn: [UInt64] = []
     /// Registry IDs whose mapping we set, to give back.
     private var mapped: [UInt64: KeyboardService] = [:]
     private var tap: EventTap?
@@ -46,6 +50,19 @@ final class KeyboardController: ObservableObject {
     // Read on the tap's thread.
     private let active = Locked<[UInt64: KeyboardProfile]>([:])
     private let terminals = Locked<Set<String>>([])
+    private let rawApps = Locked<Set<String>>([])
+    /// The Mac's own keyboard's services while a keyboard that turns it off
+    /// is connected: their keys are dropped.
+    private let heldBack = Locked<Set<UInt64>>([])
+    /// Which input source each keyboard types in, and the one for the rest.
+    private let layouts = Locked(LayoutState())
+    /// Keys held while the input source changes, sent again after it.
+    private let held = Locked(HeldKeys())
+    /// What each stored layout choice is as macOS names it, found once.
+    private var resolved: [String: String] = [:]
+    /// The input source the toolkit just picked, so its notice isn't taken for one the user picked.
+    private var selecting: String?
+    private var sourceObserver: NSObjectProtocol?
     private let targetsLocked = Locked(KeyTargets())
 
     /// Marks the keys we post, which the tap lets through as they are.
@@ -71,6 +88,8 @@ final class KeyboardController: ObservableObject {
             KeyboardDevice(id: "unit:00:00:00:00:00:13", name: "Travel Keyboard", transport: "Bluetooth", connected: false, shortUnit: "00:13"),
         ]
         keyboard.batteries = ["00:00:00:00:00:11": 64]
+        keyboard.hasBuiltIn = true
+        keyboard.config.profiles[id]?.typingLayout = BundledLayout.portugueseWindows.token
         if previewOpen { keyboard.openID = id }
         return keyboard
     }
@@ -84,8 +103,14 @@ final class KeyboardController: ObservableObject {
         config = KeyboardConfig.load()
         Self.shared = self
         terminals.value = Set(config.terminals.keys)
+        rawApps.value = Set(config.rawApps.keys)
         KeyCharacters.start()
         targetsLocked.value = targets
+        layouts.update { $0.current = TypingLayouts.currentID; $0.home = $0.current }
+        sourceObserver = DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main) { [weak self] _ in
+            self?.sourceChanged()
+        }
         watch()
         // The mapping goes back to macOS's on a reconnect, and an app or
         // System Settings can set its own; seen to, slowly.
@@ -132,7 +157,11 @@ final class KeyboardController: ObservableObject {
 
     func refresh() {
         guard !isPreview else { return }
-        services = KeyboardService.all().filter { !$0.builtIn }
+        resolved = [:]
+        let all = KeyboardService.all()
+        builtIn = all.filter(\.builtIn).map(\.registryID)
+        if hasBuiltIn == builtIn.isEmpty { hasBuiltIn = !builtIn.isEmpty }
+        services = all.filter { !$0.builtIn }
         listed = Set(services.filter(\.looksLikeKeyboard).map(\.identity.key))
         var list: [KeyboardDevice] = []
         for service in services where listed.contains(service.identity.key) && !list.contains(where: { $0.id == service.identity.key }) {
@@ -172,23 +201,29 @@ final class KeyboardController: ObservableObject {
             guard config.enabled, listed.contains(identity.key), let profile = config.profiles[identity.key], !profile.isAllMacOS else {
                 // Only a keyboard we've changed is given back: the others are macOS's to keep.
                 if mapped.removeValue(forKey: service.registryID) != nil || config.profiles[identity.key] != nil {
+                    KeyMapping.setRepeat(interval: nil, delay: nil, on: service)
                     if KeyMapping.set(system, on: service) {
                         Log.keyboard.notice("mapping given back to macOS for \(identity.key, privacy: .public)")
                     }
                 }
                 continue
             }
-            let swap = !profile.needsTap || tap != nil
+            let swap = !profile.windowsNeedsTap || tap != nil
             let wanted = system.merging(KeyMapping.pairs(for: profile, swap: swap)) { _, ours in ours }
             if KeyMapping.set(wanted, on: service) {
                 Log.keyboard.notice("mapping set for \(identity.key, privacy: .public): \(wanted.count) keys")
             }
+            KeyMapping.setRepeat(interval: profile.repeatInterval, delay: profile.repeatDelay, on: service)
             mapped[service.registryID] = service
             if profile.needsTap { profiles[service.registryID] = profile }
         }
         // Gone with the keyboard: its next connection starts from macOS's.
         for id in mapped.keys where !present.contains(id) { mapped[id] = nil }
         active.value = profiles
+        updateLayouts(profiles)
+        // Only while that keyboard is here: gone, and the Mac's own types again.
+        let holdBack = profiles.values.contains(where: \.turnsOffBuiltIn)
+        heldBack.value = holdBack ? Set(builtIn) : []
     }
 
     /// Every changed keyboard back to macOS's mapping: on quit, and when the tool goes off.
@@ -196,9 +231,21 @@ final class KeyboardController: ObservableObject {
         for service in mapped.values {
             let system = KeyMapping.system(vendor: service.identity.vendorID, product: service.identity.productID)
             KeyMapping.set(system, on: service)
+            KeyMapping.setRepeat(interval: nil, delay: nil, on: service)
         }
         mapped = [:]
         active.value = [:]
+        heldBack.value = []
+        // Back to the input source the other keyboards type in, and anything
+        // the toolkit put in the input menu taken out.
+        let state = layouts.value
+        if let home = state.home, let current = state.current, current != home,
+           Set(state.bySender.values).contains(current) {
+            selecting = home
+            TypingLayouts.select(home)
+        }
+        layouts.update { $0.bySender = [:] }
+        TypingLayouts.tidy(keeping: [])
         tap?.stop()
         tap = nil
         focus.stop()
@@ -244,32 +291,139 @@ final class KeyboardController: ObservableObject {
         guard event.getIntegerValueField(.eventSourceUserData) != Self.marker else { return pass }
         // A shortcut is being typed into the settings: as pressed, as the other tools' taps let it be.
         if ShortcutRecording.active { return pass }
-        guard let sender = KeySender.id(of: event), let profile = active.value[sender] else {
-            // A key on another keyboard: Alt or Win alone no longer is.
-            if type == .keyDown { tapState.translator.interrupted() }
-            return pass
-        }
-        let id = FrontApp.bundleID ?? ""
-        let app: KeyApp = id == "com.apple.finder" ? .finder : terminals.value.contains(id) ? .terminal : .other
-        let context = KeyTranslator.Context(profile: profile, app: app, textFocus: focus.isText.value, targets: targetsLocked.value)
-        let code = event.getIntegerValueField(.keyboardEventKeycode)
+        guard let sender = KeySender.id(of: event) else { return pass }
+        if heldBack.value.contains(sender) { return nil }
         let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
-        let out = tapState.translator.translate(type, code: code, flags: event.flags, isRepeat: isRepeat,
-                                                now: ProcessInfo.processInfo.systemUptime, context)
-        switch out {
-        case .pass:
-            return pass
-        case .passThen(let action):
-            DispatchQueue.main.async { [weak self] in self?.perform(action) }
-            return pass
-        case .action(let action):
-            if type == .keyDown, !isRepeat { DispatchQueue.main.async { [weak self] in self?.perform(action) } }
-            return nil
-        case .rewrite(let newCode, let flags):
-            event.setIntegerValueField(.keyboardEventKeycode, value: newCode)
-            event.flags = flags
-            if type != .flagsChanged { KeyCharacters.set(on: event, code: newCode, flags: flags) }
-            return pass
+        if let profile = active.value[sender] {
+            let id = FrontApp.bundleID ?? ""
+            let app: KeyApp = rawApps.value.contains(id) ? .raw : id == "com.apple.finder" ? .finder : terminals.value.contains(id) ? .terminal : .other
+            let context = KeyTranslator.Context(profile: profile, app: app, textFocus: focus.isText.value, targets: targetsLocked.value)
+            let code = event.getIntegerValueField(.keyboardEventKeycode)
+            let out = tapState.translator.translate(type, code: code, flags: event.flags, isRepeat: isRepeat,
+                                                    now: ProcessInfo.processInfo.systemUptime, context)
+            switch out {
+            case .pass:
+                break
+            case .passThen(let action):
+                DispatchQueue.main.async { [weak self] in self?.perform(action) }
+            case .action(let action):
+                if type == .keyDown, !isRepeat { DispatchQueue.main.async { [weak self] in self?.perform(action) } }
+                return nil
+            case .rewrite(let newCode, let flags):
+                event.setIntegerValueField(.keyboardEventKeycode, value: newCode)
+                event.flags = flags
+                if type != .flagsChanged { KeyCharacters.set(on: event, code: newCode, flags: flags) }
+            }
+        } else if type == .keyDown {
+            // A key on another keyboard: Alt or Win alone no longer is.
+            tapState.translator.interrupted()
+        }
+        return typed(type, event, sender: sender, isRepeat: isRepeat)
+    }
+
+    /// The input source for the keyboard typing: a key from one that types in
+    /// another than macOS has now is held, and the ones behind it, until the
+    /// main thread has switched; then they're sent again, in order.
+    private func typed(_ type: CGEventType, _ event: CGEvent, sender: UInt64, isRepeat: Bool) -> Unmanaged<CGEvent>? {
+        let pass = Unmanaged.passUnretained(event)
+        let state = layouts.value
+        guard !state.bySender.isEmpty else { return pass }
+        let now = ProcessInfo.processInfo.systemUptime
+        if held.update({ held in
+            // Never more than a moment: a switch that hasn't come lets the keys through.
+            guard held.pending, now - held.since < 1, let copy = event.copy() else { return false }
+            held.events.append(copy)
+            return true
+        }) { return nil }
+        guard type == .keyDown, !isRepeat else { return pass }
+        if tapState.lastSender != sender {
+            tapState.lastSender = sender
+            layouts.update { $0.lastSender = sender; if $0.manual != sender { $0.manual = nil } }
+        }
+        // The user picked another input source while typing on this keyboard: theirs, until another is typed on.
+        if state.manual == sender { return pass }
+        guard let wanted = state.bySender[sender] ?? state.home, wanted != state.current, let copy = event.copy() else { return pass }
+        held.update { $0 = HeldKeys(pending: true, since: now, events: [copy]) }
+        DispatchQueue.main.async { [weak self] in self?.switchLayout(to: wanted) }
+        return nil
+    }
+
+    // MARK: - Typing layouts
+
+    /// Which input source each connected keyboard types in, from the profiles in use.
+    private func updateLayouts(_ profiles: [UInt64: KeyboardProfile]) {
+        var bySender: [UInt64: String] = [:]
+        for (sender, profile) in profiles {
+            guard let choice = profile.layout else { continue }
+            if resolved[choice] == nil, let source = TypingLayouts.resolve(choice) {
+                resolved[choice] = TypingLayouts.string(source, kTISPropertyInputSourceID)
+            }
+            if let id = resolved[choice] { bySender[sender] = id }
+        }
+        if layouts.value.bySender != bySender {
+            let targets = Set(bySender.values)
+            // A layout one of them types in isn't the one to go back to (the
+            // toolkit restarted with it selected): the first other in the input menu is.
+            let home = layouts.value.home.flatMap { targets.contains($0) ? nil : $0 } ?? TypingLayouts.sources(enabledOnly: true)
+                .filter { TypingLayouts.bool($0, kTISPropertyInputSourceIsSelectCapable) }
+                .compactMap { TypingLayouts.string($0, kTISPropertyInputSourceID) }
+                .first { !targets.contains($0) }
+            let was = layouts.value
+            layouts.update { $0.bySender = bySender; $0.home = home }
+            // No keyboard types in the one selected any more (the tool went off, or the
+            // layout was changed): back to the user's own, rather than left in it.
+            if let current = was.current, Set(was.bySender.values).contains(current), !targets.contains(current), let home {
+                selecting = home
+                TypingLayouts.select(home)
+            }
+        }
+        let inUse = config.enabled ? Set(config.profiles.values.compactMap(\.layout)) : []
+        if inUse != tidiedFor {
+            tidiedFor = inUse
+            TypingLayouts.tidy(keeping: inUse)
+        }
+    }
+    private var tidiedFor: Set<String>?
+
+    private func switchLayout(to id: String) {
+        selecting = id
+        if TypingLayouts.select(id) == nil { selecting = nil }
+        KeyCharacters.refresh()
+        layouts.update { $0.current = TypingLayouts.currentID }
+        // A moment for the app in front to take the change before the keys.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in self?.sendHeldKeys() }
+    }
+
+    private func sendHeldKeys() {
+        let events = held.update { held -> [CGEvent] in
+            defer { held = HeldKeys() }
+            return held.events
+        }
+        for event in events {
+            event.setIntegerValueField(.eventSourceUserData, value: Self.marker)
+            if event.type == .keyDown || event.type == .keyUp {
+                KeyCharacters.set(on: event, code: event.getIntegerValueField(.keyboardEventKeycode), flags: event.flags)
+            }
+            event.post(tap: .cghidEventTap)
+        }
+    }
+
+    /// The input source changed: by the toolkit, or by the user, whose pick
+    /// is the one to go back to when typed on the Mac's own keyboard, or
+    /// holds on a keyboard with its own until another is typed on.
+    private func sourceChanged() {
+        let id = TypingLayouts.currentID
+        let state = layouts.value
+        layouts.update { $0.current = id }
+        if let selecting, selecting == id {
+            self.selecting = nil
+            return
+        }
+        guard let id else { return }
+        if let last = state.lastSender, state.bySender[last] != nil {
+            layouts.update { $0.manual = last }
+        } else if !Set(state.bySender.values).contains(id) {
+            layouts.update { $0.home = id }
         }
     }
 
@@ -292,6 +446,31 @@ final class KeyboardController: ObservableObject {
         case .menuBar:
             // macOS's "Move focus to the menu bar".
             Self.post(code: kVK_F2, flags: .maskControl)
+        case .contextMenu: showContextMenu()
+        }
+    }
+
+    /// The menu key: the right-click menu of what has the focus, through
+    /// Accessibility's own action for it, or a right-click at the pointer
+    /// where there's nothing to ask.
+    private func showContextMenu() {
+        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return }
+        let pointer = CGEvent(source: nil)?.location
+        DispatchQueue.global(qos: .userInitiated).async {
+            let app = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(app, 0.3)
+            var focused: CFTypeRef?
+            if AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+               let focused, CFGetTypeID(focused) == AXUIElementGetTypeID(),
+               AXUIElementPerformAction(focused as! AXUIElement, kAXShowMenuAction as CFString) == .success {
+                return
+            }
+            guard let pointer else { return }
+            for type in [CGEventType.rightMouseDown, .rightMouseUp] {
+                let click = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: pointer, mouseButton: .right)
+                click?.setIntegerValueField(.eventSourceUserData, value: Self.marker)
+                click?.post(tap: .cghidEventTap)
+            }
         }
     }
 
@@ -342,6 +521,12 @@ final class KeyboardController: ObservableObject {
     }
 
     func setProfile(_ profile: KeyboardProfile, for device: KeyboardDevice) {
+        var profile = profile
+        // Turned into a Windows keyboard for the first time: it types in the
+        // Windows version of the layout in use, where there's one.
+        if profile.windows, config.profiles[device.id]?.windows != true, profile.typingLayout == nil {
+            profile.typingLayout = TypingLayouts.currentID.flatMap(TypingLayouts.windowsVersion) ?? ""
+        }
         config.profiles[device.id] = profile
     }
 
@@ -414,6 +599,24 @@ final class KeyboardController: ObservableObject {
 /// The tap thread's own: never touched from the main thread.
 private final class TapState {
     var translator = KeyTranslator()
+    var lastSender: UInt64?
+}
+
+/// Which input source each keyboard types in, kept by the main thread for the tap's.
+private struct LayoutState {
+    var bySender: [UInt64: String] = [:]
+    /// What the other keyboards type in: the user's own pick.
+    var home: String?
+    var current: String?
+    var lastSender: UInt64?
+    /// A keyboard the user picked another input source on, by hand.
+    var manual: UInt64?
+}
+
+private struct HeldKeys {
+    var pending = false
+    var since: TimeInterval = 0
+    var events: [CGEvent] = []
 }
 
 /// Whether what has the keyboard focus in the front app takes text, for Home

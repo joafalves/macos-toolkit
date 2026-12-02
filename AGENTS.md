@@ -496,6 +496,10 @@ swift build                                  # compile check
 .build/debug/Toolkit --test-driver-crash <report>  # the toolkit killed and frozen with the driver the default output: how soon sound moves back (as above)
 ./scripts/driver.sh install|remove           # the last build's driver on this Mac, for development: asks for your password, restarts coreaudiod
 .build/debug/Toolkit --test-volume           # the volume keys' steps, and saved software volumes on the even scale
+.build/debug/Toolkit --test-keyboard         # a Windows keyboard's keys through the translator, on made-up events, and its cost per key
+.build/debug/Toolkit --test-keyboard-layout [keep]   # Portuguese – Windows installed in ~/Library/Keyboard Layouts, typed through, removed (keep leaves it)
+.build/debug/Toolkit --list-keyboards        # the keyboards the Keyboard tool sees, which count as keyboards, their key mapping
+.build/debug/Toolkit --log-keys <file> [s]   # every key event with the keyboard it came from, key codes only (build.sh --dev; open -n the bundle)
 build/MacOS\ Toolkit.app/Contents/MacOS/Toolkit --measure-headroom <folder>   # each curve on the music in a folder: how far it lifts peaks, and the limiter's work (build.sh --dev, release speed)
 .build/debug/Toolkit --test-equalizer        # each preset's curve against its sliders, tones through the filters, the limiter at full scale, a preset change mid-tone, five-band equalizers read into ten
 .build/debug/Toolkit --show-hud              # the volume bar, for a few seconds

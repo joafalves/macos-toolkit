@@ -123,6 +123,28 @@ enum KeyboardSelfTest {
         t.interrupted()
         check("Win+click: nothing", event(.flagsChanged, kVK_Control, [], now: 6.1), .pass)
 
+        // Print Screen and the menu key.
+        targets.captureToolbar = nil
+        check("Print Screen, Capture off: ⇧⌘5", plain(key(kVK_F13, [], &t)), .rewrite(code: Int64(kVK_ANSI_5), flags: [.maskShift, .maskCommand]))
+        targets.captureToolbar = Shortcut(keyCode: kVK_ANSI_6, flags: [.shift, .command])
+        check("Print Screen, Capture on: its toolbar", plain(key(kVK_F13, [], &t)), .rewrite(code: Int64(kVK_ANSI_6), flags: [.maskShift, .maskCommand]))
+        check("the menu key", key(KeyTranslator.menuKey, [], &t), .action(.contextMenu))
+        var noExtras = profile
+        noExtras.extraKeys = false
+        check("Print Screen, its switch off: F13", key(kVK_F13, [], profile: noExtras, &t), .pass)
+
+        // A virtual machine or remote desktop: the keys as the keyboard has them.
+        let leftCmd = CGEventFlags(rawValue: CGEventFlags.maskCommand.rawValue | 0x08)
+        check("VM: Ctrl+C is ⌃C", plain(key(kVK_ANSI_C, leftCmd, app: .raw, &t)), .rewrite(code: Int64(kVK_ANSI_C), flags: .maskControl))
+        check("VM: Win+D is ⌘D", plain(key(kVK_ANSI_D, ctrl, app: .raw, &t)), .rewrite(code: Int64(kVK_ANSI_D), flags: .maskCommand))
+        check("VM: Alt+Tab stays", key(kVK_Tab, alt, app: .raw, &t), .pass)
+        check("VM: a letter stays", key(kVK_ANSI_A, [], app: .raw, &t), .pass)
+        check("VM: Caps Lock as ⌃ stays ⌃", key(kVK_ANSI_A, capsAsCtrl, app: .raw, &t), .pass)
+        let rawContext = KeyTranslator.Context(profile: profile, app: .raw, textFocus: false, targets: targets)
+        check("VM: Ctrl going down is ⌃'s key",
+              plain(t.translate(.flagsChanged, code: Int64(kVK_Command), flags: leftCmd, isRepeat: false, now: 0, rawContext)),
+              .rewrite(code: Int64(kVK_Control), flags: .maskControl))
+
         var off = profile
         off.windows = false
         check("Windows keyboard off: nothing", key(kVK_Tab, cmd, profile: off, &t), .pass)
