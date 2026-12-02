@@ -1,0 +1,133 @@
+#if TOOLKIT_DEV
+import Carbon.HIToolbox
+import CoreGraphics
+import Foundation
+
+/// `--test-keyboard`: the Windows keyboard's keys through the translator, as
+/// they arrive after its key mapping (Ctrl as ⌘, the Windows key as the left
+/// ⌃), against what should come out. Posts nothing, changes nothing.
+enum KeyboardSelfTest {
+    static func run() {
+        var failures = 0
+        var profile = KeyboardProfile(name: "Test")
+        profile.windows = true
+        var targets = KeyTargets()
+        let cmd = CGEventFlags.maskCommand, ctrl = CGEventFlags(rawValue: CGEventFlags.maskControl.rawValue | 0x01)
+        let alt = CGEventFlags(rawValue: CGEventFlags.maskAlternate.rawValue | KeyTranslator.leftAlt)
+        let altGr = CGEventFlags(rawValue: CGEventFlags.maskAlternate.rawValue | KeyTranslator.rightAlt)
+        let shift = CGEventFlags.maskShift
+
+        func check(_ name: String, _ got: KeyOutput, _ want: KeyOutput) {
+            let ok = got == want
+            if !ok { failures += 1 }
+            print("\(ok ? "ok  " : "FAIL") \(name)" + (ok ? "" : ": got \(got), want \(want)"))
+        }
+        func key(_ code: Int, _ flags: CGEventFlags, app: KeyApp = .other, text: Bool = false,
+                 profile p: KeyboardProfile? = nil, _ t: inout KeyTranslator) -> KeyOutput {
+            let context = KeyTranslator.Context(profile: p ?? profile, app: app, textFocus: text, targets: targets)
+            let out = t.translate(.keyDown, code: Int64(code), flags: flags, isRepeat: false, now: 0, context)
+            _ = t.translate(.keyUp, code: Int64(code), flags: flags, isRepeat: false, now: 0, context)
+            return out
+        }
+        func plain(_ out: KeyOutput) -> KeyOutput {
+            // Side bits aside: what an app reads is ⌘ ⌥ ⌃ ⇧.
+            guard case .rewrite(let code, let flags) = out else { return out }
+            return .rewrite(code: code, flags: flags.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift]))
+        }
+        var t = KeyTranslator()
+
+        check("Ctrl+C stays ⌘C", key(kVK_ANSI_C, cmd, &t), .pass)
+        check("Ctrl+Tab is ⌃Tab", plain(key(kVK_Tab, cmd, &t)), .rewrite(code: Int64(kVK_Tab), flags: .maskControl))
+        check("Ctrl+Shift+Tab is ⌃⇧Tab", plain(key(kVK_Tab, cmd.union(shift), &t)), .rewrite(code: Int64(kVK_Tab), flags: [.maskControl, .maskShift]))
+        check("Ctrl+Y redoes", plain(key(kVK_ANSI_Y, cmd, &t)), .rewrite(code: Int64(kVK_ANSI_Z), flags: [.maskCommand, .maskShift]))
+        check("Ctrl+F4 closes the tab", plain(key(kVK_F4, cmd, &t)), .rewrite(code: Int64(kVK_ANSI_W), flags: .maskCommand))
+        check("Ctrl+← by word", plain(key(kVK_LeftArrow, cmd, &t)), .rewrite(code: Int64(kVK_LeftArrow), flags: .maskAlternate))
+        check("Ctrl+Shift+→ selects a word", plain(key(kVK_RightArrow, cmd.union(shift), &t)), .rewrite(code: Int64(kVK_RightArrow), flags: [.maskAlternate, .maskShift]))
+        check("Ctrl+Backspace a word", plain(key(kVK_Delete, cmd, &t)), .rewrite(code: Int64(kVK_Delete), flags: .maskAlternate))
+        check("Ctrl+Home to the top", plain(key(kVK_Home, cmd, &t)), .rewrite(code: Int64(kVK_UpArrow), flags: .maskCommand))
+        check("Home in a text field", plain(key(kVK_Home, [], text: true, &t)), .rewrite(code: Int64(kVK_LeftArrow), flags: .maskCommand))
+        check("Shift+End in a text field", plain(key(kVK_End, shift, text: true, &t)), .rewrite(code: Int64(kVK_RightArrow), flags: [.maskCommand, .maskShift]))
+        check("Home elsewhere stays", key(kVK_Home, [], &t), .pass)
+        check("Home in a terminal stays", key(kVK_Home, [], app: .terminal, text: true, &t), .pass)
+
+        check("terminal: Ctrl+C is ⌃C", plain(key(kVK_ANSI_C, cmd, app: .terminal, &t)), .rewrite(code: Int64(kVK_ANSI_C), flags: .maskControl))
+        check("terminal: Ctrl+Shift+C copies", plain(key(kVK_ANSI_C, cmd.union(shift), app: .terminal, &t)), .rewrite(code: Int64(kVK_ANSI_C), flags: .maskCommand))
+        check("terminal: Ctrl+Shift+V pastes", plain(key(kVK_ANSI_V, cmd.union(shift), app: .terminal, &t)), .rewrite(code: Int64(kVK_ANSI_V), flags: .maskCommand))
+        check("terminal: Ctrl+← by word", plain(key(kVK_LeftArrow, cmd, app: .terminal, &t)), .rewrite(code: Int64(kVK_LeftArrow), flags: .maskAlternate))
+        var keepCtrl = profile
+        keepCtrl.terminalCtrl = false
+        check("terminal, switch off: Ctrl+C copies", key(kVK_ANSI_C, cmd, app: .terminal, profile: keepCtrl, &t), .pass)
+
+        check("Finder: Enter opens", plain(key(kVK_Return, [], app: .finder, &t)), .rewrite(code: Int64(kVK_DownArrow), flags: .maskCommand))
+        check("Finder: F2 renames", plain(key(kVK_F2, [], app: .finder, &t)), .rewrite(code: Int64(kVK_Return), flags: []))
+        check("Finder: Delete to the Bin", plain(key(kVK_ForwardDelete, [], app: .finder, &t)), .rewrite(code: Int64(kVK_Delete), flags: .maskCommand))
+        check("Finder renaming: Enter stays", key(kVK_Return, [], app: .finder, text: true, &t), .pass)
+
+        check("Win+D, Layout off", key(kVK_ANSI_D, ctrl, &t), .action(.showDesktop))
+        targets.showDesktop = LayoutAction.showDesktop.defaultShortcut
+        check("Win+D, Layout on", plain(key(kVK_ANSI_D, ctrl, &t)), .rewrite(code: Int64(kVK_ANSI_D), flags: [.maskControl, .maskAlternate, .maskCommand]))
+        check("Win+E", key(kVK_ANSI_E, ctrl, &t), .action(.finderWindow))
+        check("Win+L locks", plain(key(kVK_ANSI_L, ctrl, &t)), .rewrite(code: Int64(kVK_ANSI_Q), flags: [.maskControl, .maskCommand]))
+        check("Win+Tab", key(kVK_Tab, ctrl, &t), .action(.missionControl))
+        check("Win+Shift+S, Capture off", plain(key(kVK_ANSI_S, ctrl.union(shift), &t)), .rewrite(code: Int64(kVK_ANSI_4), flags: [.maskControl, .maskShift, .maskCommand]))
+        check("Win+← with Layout off stays ⌃←", key(kVK_LeftArrow, ctrl, &t), .pass)
+        targets.leftHalf = LayoutAction.leftHalf.defaultShortcut
+        check("Win+← with Layout on", plain(key(kVK_LeftArrow, ctrl, &t)), .rewrite(code: Int64(kVK_LeftArrow), flags: [.maskControl, .maskAlternate]))
+        check("Win+Space stays ⌃Space", key(kVK_Space, ctrl, &t), .pass)
+        let capsAsCtrl = CGEventFlags(rawValue: CGEventFlags.maskControl.rawValue | 0x2000)
+        check("Caps Lock as ⌃ isn't the Windows key", key(kVK_ANSI_D, capsAsCtrl, &t), .pass)
+
+        check("Alt+F4", key(kVK_F4, alt, &t), .action(.closeWindow))
+        check("Alt+←", key(kVK_LeftArrow, alt, &t), .action(.back))
+        check("AltGr+2 types", key(kVK_ANSI_2, altGr, &t), .pass)
+        check("Alt+letter types", key(kVK_ANSI_E, alt, &t), .pass)
+
+        // Alt+Tab through the switcher, Alt held all along.
+        let context = KeyTranslator.Context(profile: profile, app: .other, textFocus: false, targets: targets)
+        func event(_ type: CGEventType, _ code: Int, _ flags: CGEventFlags, now: TimeInterval = 0) -> KeyOutput {
+            plain(t.translate(type, code: Int64(code), flags: flags, isRepeat: false, now: now, context))
+        }
+        check("Alt down passes", event(.flagsChanged, kVK_Option, alt), .pass)
+        check("Alt+Tab is ⌘Tab", event(.keyDown, kVK_Tab, alt), .rewrite(code: Int64(kVK_Tab), flags: .maskCommand))
+        check("its Tab up", event(.keyUp, kVK_Tab, alt), .rewrite(code: Int64(kVK_Tab), flags: .maskCommand))
+        check("Shift while switching is ⌘⇧", event(.flagsChanged, kVK_Shift, alt.union(shift)), .rewrite(code: Int64(kVK_Command), flags: [.maskCommand, .maskShift]))
+        check("Alt+Shift+Tab backwards", event(.keyDown, kVK_Tab, alt.union(shift)), .rewrite(code: Int64(kVK_Tab), flags: [.maskCommand, .maskShift]))
+        _ = event(.keyUp, kVK_Tab, alt.union(shift))
+        check("Shift up", event(.flagsChanged, kVK_Shift, alt), .rewrite(code: Int64(kVK_Command), flags: .maskCommand))
+        check("Esc while switching", event(.keyDown, kVK_Escape, alt), .rewrite(code: Int64(kVK_Escape), flags: .maskCommand))
+        _ = event(.keyUp, kVK_Escape, alt)
+        check("Alt up lets ⌘ go", event(.flagsChanged, kVK_Option, []), .rewrite(code: Int64(kVK_Command), flags: []))
+        check("then Alt+letter types again", event(.keyDown, kVK_ANSI_E, alt), .pass)
+        _ = event(.keyUp, kVK_ANSI_E, alt)
+
+        var otherSwitcher = context
+        otherSwitcher.targets.switcher = Shortcut(keyCode: kVK_Tab, flags: [.control, .option])
+        _ = t.translate(.flagsChanged, code: Int64(kVK_Option), flags: alt, isRepeat: false, now: 0, otherSwitcher)
+        check("Alt+Tab follows the switcher's own shortcut",
+              plain(t.translate(.keyDown, code: Int64(kVK_Tab), flags: alt, isRepeat: false, now: 0, otherSwitcher)),
+              .rewrite(code: Int64(kVK_Tab), flags: [.maskControl, .maskAlternate]))
+        _ = t.translate(.flagsChanged, code: Int64(kVK_Option), flags: [], isRepeat: false, now: 0, otherSwitcher)
+
+        // Alone: Win for Spotlight, Alt for the menu bar; not after a key, not held long.
+        check("Win down", event(.flagsChanged, kVK_Control, ctrl, now: 1), .pass)
+        check("Win up alone: Spotlight", event(.flagsChanged, kVK_Control, [], now: 1.2), .passThen(.spotlight))
+        _ = event(.flagsChanged, kVK_Option, alt, now: 2)
+        check("Alt up alone: menu bar", event(.flagsChanged, kVK_Option, [], now: 2.1), .passThen(.menuBar))
+        _ = event(.flagsChanged, kVK_Control, ctrl, now: 3)
+        _ = event(.keyDown, kVK_ANSI_E, ctrl, now: 3.1)
+        _ = event(.keyUp, kVK_ANSI_E, ctrl, now: 3.1)
+        check("Win up after Win+E: nothing", event(.flagsChanged, kVK_Control, [], now: 3.2), .pass)
+        _ = event(.flagsChanged, kVK_Control, ctrl, now: 4)
+        check("Win held a while: nothing", event(.flagsChanged, kVK_Control, [], now: 5), .pass)
+        _ = event(.flagsChanged, kVK_Control, ctrl, now: 6)
+        t.interrupted()
+        check("Win+click: nothing", event(.flagsChanged, kVK_Control, [], now: 6.1), .pass)
+
+        var off = profile
+        off.windows = false
+        check("Windows keyboard off: nothing", key(kVK_Tab, cmd, profile: off, &t), .pass)
+
+        print(failures == 0 ? "ok: every key as on Windows" : "FAIL: \(failures)")
+    }
+}
+#endif

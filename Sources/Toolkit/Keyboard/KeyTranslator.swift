@@ -1,0 +1,303 @@
+import AppKit
+import Carbon.HIToolbox
+import CoreGraphics
+
+/// The other tools' shortcuts a Windows key turns into, so each tool does its
+/// own thing as if its own keys were pressed. Nil where the tool is off or has
+/// none, and macOS's own is used instead. Kept current by the main thread.
+struct KeyTargets: Equatable {
+    /// The Window Switcher's; nil for macOS's ⌘Tab.
+    var switcher: Shortcut?
+    /// Window Layout's, for Win+D and Win+arrows.
+    var showDesktop: Shortcut?
+    var leftHalf: Shortcut?
+    var rightHalf: Shortcut?
+    var maximize: Shortcut?
+    var restore: Shortcut?
+    /// Screen Capture's area; nil for macOS's to the clipboard.
+    var captureArea: Shortcut?
+    /// macOS's Spotlight shortcut, as set in System Settings.
+    var spotlight = Shortcut(keyCode: kVK_Space, flags: [.command])
+}
+
+/// What kind of app is in front, for the keys that depend on it.
+enum KeyApp: Equatable { case other, finder, terminal }
+
+/// Done on the main thread in place of a key, which is taken.
+enum KeyAction: Equatable {
+    case showDesktop, missionControl, finderWindow, closeWindow, back, forward
+    case spotlight, menuBar
+}
+
+/// What becomes of a key event.
+enum KeyOutput: Equatable {
+    case pass
+    /// The same event with another key and modifiers.
+    case rewrite(code: Int64, flags: CGEventFlags)
+    /// Taken, and `action` done on its way down.
+    case action(KeyAction)
+    /// Passed, and `action` done: a modifier pressed alone, let go.
+    case passThen(KeyAction)
+}
+
+/// The Windows keyboard's keys turned into the Mac's, one event at a time, on
+/// the tap's thread. By then the keyboard's own key mapping has made its
+/// Ctrl ⌘ and its Windows key ⌃ (`KeyMapping`), so Ctrl+C is already ⌘C,
+/// even in a password field, where no tap sees the keys. This only puts right
+/// what Windows does differently. Its state is the tap thread's alone.
+struct KeyTranslator {
+    struct Context {
+        var profile: KeyboardProfile
+        var app: KeyApp
+        var textFocus: Bool
+        var targets: KeyTargets
+    }
+
+    /// Alt+Tab going on: Alt stands for the switcher's modifiers until let go.
+    private var switching: (held: CGEventFlags, code: Int64)?
+    /// What each key down became, so its key up matches.
+    private var downs: [Int64: KeyOutput] = [:]
+    /// Alt or the Windows key pressed with nothing else since, and when.
+    private var lone: (key: KeyAction, since: TimeInterval)?
+
+    // Device-dependent bits, which say which side a modifier is on.
+    static let leftAlt: UInt64 = 0x20
+    static let rightAlt: UInt64 = 0x40
+    private static let sideBits: UInt64 = 0x01 | 0x08 | 0x10 | 0x20 | 0x40 | 0x2000
+    private static let modifiers: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate, .maskShift]
+
+    /// Anything else happened (a click): Alt or Win pressed alone no longer is.
+    mutating func interrupted() { lone = nil }
+
+    /// Forgets what's held, as when the tap was turned off for a while.
+    mutating func reset() {
+        switching = nil
+        downs = [:]
+        lone = nil
+    }
+
+    mutating func translate(_ type: CGEventType, code: Int64, flags: CGEventFlags, isRepeat: Bool,
+                            now: TimeInterval, _ context: Context) -> KeyOutput {
+        let profile = context.profile
+        guard profile.windows else { return .pass }
+
+        if let switching {
+            if flags.contains(.maskAlternate) {
+                var out = Self.with(flags, flags.subtracting(.maskAlternate).intersection(.maskShift).union(switching.held))
+                if type == .flagsChanged { return .rewrite(code: Int64(kVK_Command), flags: out) }
+                // Tab again moves on; ⇧, Esc and the arrows go to the switcher as they are.
+                let key = code == Int64(kVK_Tab) ? switching.code : code
+                if type == .keyUp { out = Self.with(flags, switching.held) }
+                return .rewrite(code: key, flags: out)
+            }
+            self.switching = nil
+            // Alt let go: the switcher's modifiers go up with it.
+            if type == .flagsChanged { return .rewrite(code: Int64(kVK_Command), flags: Self.with(flags, flags.intersection(.maskShift))) }
+        }
+
+        switch type {
+        case .flagsChanged:
+            return modifiersChanged(flags: flags, now: now, profile)
+        case .keyUp:
+            // An action's key up is taken too.
+            return downs.removeValue(forKey: code) ?? .pass
+        default:
+            lone = nil
+            if isRepeat, let down = downs[code], case .action = down { return down }
+            let out = keyDown(code: code, flags: flags, context)
+            if out == .pass { downs[code] = nil } else { downs[code] = out }
+            return out
+        }
+    }
+
+    private mutating func modifiersChanged(flags: CGEventFlags, now: TimeInterval, _ profile: KeyboardProfile) -> KeyOutput {
+        let held = flags.intersection(Self.modifiers)
+        let leftAltOnly = held == .maskAlternate && flags.rawValue & Self.rightAlt == 0
+        if held.isEmpty {
+            if let lone, now - lone.since < 0.6 {
+                self.lone = nil
+                return .passThen(lone.key)
+            }
+            lone = nil
+        } else if lone == nil, held == .maskControl, Self.isWindowsKey(flags), profile.windowsKey {
+            lone = (.spotlight, now)
+        } else if lone == nil, leftAltOnly, profile.altKeys {
+            lone = (.menuBar, now)
+        } else {
+            lone = nil
+        }
+        return .pass
+    }
+
+    private mutating func keyDown(code: Int64, flags: CGEventFlags, _ context: Context) -> KeyOutput {
+        let profile = context.profile
+        let held = flags.intersection(Self.modifiers)
+        let shift = flags.intersection(.maskShift)
+        // After the key mapping: ⌘ is the keyboard's Ctrl, ⌃ its Windows key.
+        let ctrl = held.subtracting(.maskShift) == .maskCommand
+        let win = held.subtracting(.maskShift) == .maskControl && Self.isWindowsKey(flags)
+        // AltGr types, as it does on Windows: only the left Alt is Alt.
+        let alt = held.subtracting(.maskShift) == .maskAlternate && flags.rawValue & Self.rightAlt == 0
+        let none = held.subtracting(.maskShift).isEmpty
+        func to(_ key: Int, _ mods: CGEventFlags) -> KeyOutput { .rewrite(code: Int64(key), flags: Self.with(flags, mods)) }
+        func to(_ shortcut: Shortcut, plus extra: CGEventFlags = []) -> KeyOutput {
+            .rewrite(code: Int64(shortcut.keyCode), flags: Self.with(flags, Self.cgFlags(shortcut.flags).union(extra)))
+        }
+        let key = Int(code)
+
+        if alt, profile.altKeys {
+            switch key {
+            case kVK_Tab:
+                let target = context.targets.switcher ?? .commandTab
+                let mods = Self.cgFlags(target.flags)
+                // ⇧ goes backwards, as Alt+Shift+Tab does.
+                switching = (mods.subtracting(.maskShift), Int64(target.keyCode))
+                return to(target, plus: shift)
+            case kVK_F4: return .action(.closeWindow)
+            case kVK_LeftArrow where shift.isEmpty: return .action(.back)
+            case kVK_RightArrow where shift.isEmpty: return .action(.forward)
+            default: return .pass
+            }
+        }
+
+        if win, profile.windowsKey {
+            let targets = context.targets
+            switch key {
+            case kVK_ANSI_D where shift.isEmpty: return targets.showDesktop.map { to($0) } ?? .action(.showDesktop)
+            case kVK_ANSI_E where shift.isEmpty: return .action(.finderWindow)
+            case kVK_ANSI_L where shift.isEmpty: return to(kVK_ANSI_Q, [.maskControl, .maskCommand])
+            case kVK_Tab where shift.isEmpty: return .action(.missionControl)
+            case kVK_ANSI_S where !shift.isEmpty:
+                return targets.captureArea.map { to($0) } ?? to(kVK_ANSI_4, [.maskControl, .maskShift, .maskCommand])
+            case kVK_ANSI_Period where shift.isEmpty: return to(kVK_Space, [.maskControl, .maskCommand])
+            case kVK_LeftArrow where shift.isEmpty: return targets.leftHalf.map { to($0) } ?? .pass
+            case kVK_RightArrow where shift.isEmpty: return targets.rightHalf.map { to($0) } ?? .pass
+            case kVK_UpArrow where shift.isEmpty: return targets.maximize.map { to($0) } ?? .pass
+            case kVK_DownArrow where shift.isEmpty: return targets.restore.map { to($0) } ?? .pass
+            default: return .pass
+            }
+        }
+
+        if ctrl {
+            let navigationKeys = [kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow, kVK_Delete, kVK_ForwardDelete, kVK_Home, kVK_End]
+            if profile.navigation, navigationKeys.contains(key) {
+                switch key {
+                case kVK_Home: return to(kVK_UpArrow, CGEventFlags.maskCommand.union(shift))
+                case kVK_End: return to(kVK_DownArrow, CGEventFlags.maskCommand.union(shift))
+                // In a terminal ⌥ moves by word too, as its shell is set to.
+                default: return to(key, CGEventFlags.maskAlternate.union(shift))
+                }
+            }
+            if key == kVK_Tab, profile.ctrlShortcuts { return to(kVK_Tab, CGEventFlags.maskControl.union(shift)) }
+            if context.app == .terminal, profile.terminalCtrl, !navigationKeys.contains(key), key != kVK_Tab {
+                if !shift.isEmpty, key == kVK_ANSI_C || key == kVK_ANSI_V { return to(key, .maskCommand) }
+                return to(key, CGEventFlags.maskControl.union(shift))
+            }
+            if profile.ctrlShortcuts {
+                switch key {
+                case kVK_ANSI_Y where shift.isEmpty: return to(kVK_ANSI_Z, [.maskCommand, .maskShift])
+                case kVK_F4 where shift.isEmpty: return to(kVK_ANSI_W, .maskCommand)
+                default: return .pass
+                }
+            }
+            return .pass
+        }
+
+        if none {
+            if profile.navigation, context.textFocus, context.app != .terminal {
+                switch key {
+                case kVK_Home: return to(kVK_LeftArrow, CGEventFlags.maskCommand.union(shift))
+                case kVK_End: return to(kVK_RightArrow, CGEventFlags.maskCommand.union(shift))
+                default: break
+                }
+            }
+            if profile.finderKeys, context.app == .finder, !context.textFocus, shift.isEmpty {
+                switch key {
+                case kVK_Return: return to(kVK_DownArrow, .maskCommand)
+                case kVK_F2: return to(kVK_Return, [])
+                case kVK_ForwardDelete: return to(kVK_Delete, .maskCommand)
+                default: break
+                }
+            }
+        }
+        return .pass
+    }
+
+    /// The left ⌃, which the key mapping makes of the Windows key. Caps Lock
+    /// as ⌃ is made the right one, so pressing it alone isn't the Windows key.
+    static func isWindowsKey(_ flags: CGEventFlags) -> Bool {
+        flags.rawValue & 0x2000 == 0
+    }
+
+    /// `flags` with its ⌘ ⌥ ⌃ ⇧ replaced by `mods`, and the side bits of the
+    /// ones that changed dropped; the rest (fn, the keypad) kept.
+    static func with(_ flags: CGEventFlags, _ mods: CGEventFlags) -> CGEventFlags {
+        let kept = flags.subtracting(modifiers)
+        let sides = flags.intersection(modifiers) == mods ? flags.rawValue & sideBits : 0
+        return CGEventFlags(rawValue: (kept.rawValue & ~sideBits) | sides).union(mods)
+    }
+
+    static func cgFlags(_ flags: NSEvent.ModifierFlags) -> CGEventFlags {
+        var out: CGEventFlags = []
+        if flags.contains(.command) { out.insert(.maskCommand) }
+        if flags.contains(.option) { out.insert(.maskAlternate) }
+        if flags.contains(.control) { out.insert(.maskControl) }
+        if flags.contains(.shift) { out.insert(.maskShift) }
+        return out
+    }
+}
+
+/// The characters a rewritten key types, with its new modifiers, through the
+/// input source in use: an app reads these, not only the key code. The
+/// layout is copied on the main thread (Text Input Sources are its alone) and
+/// read on the tap's.
+enum KeyCharacters {
+    private static let layout = Locked<Data?>(nil)
+    private static var observer: NSObjectProtocol?
+
+    /// On the main thread.
+    static func start() {
+        guard observer == nil else { return }
+        read()
+        observer = DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main) { _ in read() }
+    }
+
+    private static func read() {
+        let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue()
+        let data = source.flatMap { TISGetInputSourceProperty($0, kTISPropertyUnicodeKeyLayoutData) }
+            .map { Unmanaged<CFData>.fromOpaque($0).takeUnretainedValue() as Data }
+        layout.value = data
+    }
+
+    private static let special: [Int: UInt16] = [
+        kVK_LeftArrow: 0xF702, kVK_RightArrow: 0xF703, kVK_UpArrow: 0xF700, kVK_DownArrow: 0xF701,
+        kVK_Home: 0xF729, kVK_End: 0xF72B, kVK_ForwardDelete: 0xF728, kVK_Delete: 0x7F,
+        kVK_Return: 0x0D, kVK_Tab: 0x09, kVK_Space: 0x20, kVK_Escape: 0x1B,
+        kVK_F2: 0xF705, kVK_F4: 0xF707, kVK_F11: 0xF70E,
+    ]
+
+    static func set(on event: CGEvent, code: Int64, flags: CGEventFlags) {
+        var chars = [UniChar](repeating: 0, count: 4)
+        var length = 0
+        if let special = special[Int(code)] {
+            chars[0] = special
+            length = 1
+        } else if let data = layout.value {
+            var mods: UInt32 = 0
+            if flags.contains(.maskShift) { mods |= UInt32(shiftKey) }
+            if flags.contains(.maskAlternate) { mods |= UInt32(optionKey) }
+            if flags.contains(.maskControl) { mods |= UInt32(controlKey) }
+            if flags.contains(.maskCommand) { mods |= UInt32(cmdKey) }
+            var dead: UInt32 = 0
+            let type = UInt32(event.getIntegerValueField(.keyboardEventKeyboardType))
+            data.withUnsafeBytes { raw in
+                guard let base = raw.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return }
+                UCKeyTranslate(base, UInt16(code), UInt16(kUCKeyActionDown), (mods >> 8) & 0xFF, type,
+                               OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, 4, &length, &chars)
+            }
+        }
+        guard length > 0 else { return }
+        event.keyboardSetUnicodeString(stringLength: length, unicodeString: chars)
+    }
+}

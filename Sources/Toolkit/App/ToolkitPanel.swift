@@ -22,6 +22,7 @@ struct ToolkitPanelActions {
 /// open its settings; then Quit, About and Settings.
 struct ToolkitPanelView: View {
     @ObservedObject var mouse: MouseController
+    @ObservedObject var keyboard: KeyboardController
     @ObservedObject var switcher: SwitcherController
     @ObservedObject var layout: LayoutController
     @ObservedObject var mixer: MixerController
@@ -131,6 +132,7 @@ struct ToolkitPanelView: View {
     private func isOn(_ section: AppSection) -> Binding<Bool> {
         switch section {
         case .mouse: return $mouse.config.enabled
+        case .keyboard: return $keyboard.config.enabled
         case .switcher: return $switcher.config.enabled
         case .layout: return $layout.config.enabled
         case .mixer: return $mixer.config.enabled

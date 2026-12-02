@@ -23,14 +23,16 @@ final class EventTap {
     private(set) var runLoop: CFRunLoop?
 
     /// Nil when macOS refuses the tap, which it does without Accessibility.
-    init?(name: String, events: [CGEventType], place: CGEventTapPlacement = .headInsertEventTap,
-          listenOnly: Bool = false, handler: @escaping Handler) {
+    /// `location`: `.cghidEventTap` to be ahead of every session tap and of
+    /// macOS's own shortcuts, so what it rewrites is what they all see.
+    init?(name: String, events: [CGEventType], location: CGEventTapLocation = .cgSessionEventTap,
+          place: CGEventTapPlacement = .headInsertEventTap, listenOnly: Bool = false, handler: @escaping Handler) {
         self.handler = handler
         let mask = events.reduce(CGEventMask(0)) { $0 | 1 << CGEventMask($1.rawValue) }
         // Retained by the tap's thread, which outlives every callback.
         let box = Unmanaged.passUnretained(self).toOpaque()
         guard let port = CGEvent.tapCreate(
-            tap: .cgSessionEventTap, place: place, options: listenOnly ? .listenOnly : .defaultTap,
+            tap: location, place: place, options: listenOnly ? .listenOnly : .defaultTap,
             eventsOfInterest: mask,
             callback: { _, type, event, refcon in
                 Unmanaged<EventTap>.fromOpaque(refcon!).takeUnretainedValue().handle(type, event)

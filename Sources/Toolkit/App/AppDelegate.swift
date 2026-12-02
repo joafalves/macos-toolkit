@@ -5,6 +5,7 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverDelegate {
     private let model = AppModel()
     private var mouse: MouseController!
+    private var keyboard: KeyboardController!
     private var switcher: SwitcherController!
     private var layout: LayoutController!
     private var mixer: MixerController!
@@ -33,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         // Before the tools: their taps read it from their own threads.
         FrontApp.start()
         mouse = MouseController()
+        keyboard = KeyboardController()
         switcher = SwitcherController()
         switcher.start()
         layout = LayoutController()
@@ -61,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         model.permissionNeeds = { [unowned self] section in
             switch section {
             case .mouse: return mouse.permissionNeeds
+            case .keyboard: return keyboard.permissionNeeds
             case .switcher: return switcher.permissionNeeds
             case .layout: return layout.permissionNeeds
             case .mixer: return mixer.permissionNeeds
@@ -75,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         model.restartNeeded = { [unowned self] section in
             switch section {
             case .mouse: return mouse.wheelTapFailed
+            case .keyboard: return keyboard.tapFailed
             case .switcher: return switcher.tapFailed
             case .layout: return layout.tapFailed
             case .finder: return finder.tapFailed
@@ -102,6 +106,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             awake.$minute.sink { _ in redraw() },
             stats.$config.sink { _ in redraw() },
             mouse.$config.sink { _ in redraw() },
+            // What the Windows keyboard's keys turn into: the tools' own shortcuts.
+            switcher.$config.sink { [weak self] _ in DispatchQueue.main.async { self?.updateKeyTargets() } },
+            layout.$config.sink { [weak self] _ in DispatchQueue.main.async { self?.updateKeyTargets() } },
+            capture.$config.sink { [weak self] _ in DispatchQueue.main.async { self?.updateKeyTargets() } },
             layout.$config.sink { _ in redraw() },
             stats.live.$tick.sink { _ in redraw() },
             // The AI usage stat is read apart from the others' timer.
@@ -160,6 +168,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         }
     }
 
+    /// The other tools' shortcuts, as they're set now, for the Keyboard tool:
+    /// a Windows key does what that tool's own keys do, or macOS's when it's off.
+    private func updateKeyTargets() {
+        var targets = keyboard.targets
+        targets.switcher = switcher.config.enabled ? switcher.config.shortcut.active : nil
+        let snaps = layout.config.enabled ? layout.config : nil
+        targets.showDesktop = snaps?.shortcut(.showDesktop).active
+        targets.leftHalf = snaps?.shortcut(.leftHalf).active
+        targets.rightHalf = snaps?.shortcut(.rightHalf).active
+        targets.maximize = snaps?.shortcut(.maximize).active
+        targets.restore = snaps?.shortcut(.restore).active
+        targets.captureArea = capture.config.enabled ? capture.config.areaShortcut.active : nil
+        keyboard.targets = targets
+    }
+
     /// Actions from the Finder extension's right-click menu.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls where url.scheme == "macos-toolkit" { finder.handle(url) }
@@ -192,6 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         termSource?.cancel()
         if mouse.config.restoreOnQuit { mouse.restoreAll() }
         mouse.stop()
+        keyboard.stop()
         switcher.stop()
         layout.stop()
         mixer.stop()
@@ -417,7 +441,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                 DispatchQueue.main.async { self.model.askingPermissions = section }
             })
         panel.show(from: .toolkit) {
-            ToolkitPanelView(mouse: mouse, switcher: switcher, layout: layout, mixer: mixer, finder: finder,
+            ToolkitPanelView(mouse: mouse, keyboard: keyboard, switcher: switcher, layout: layout, mixer: mixer, finder: finder,
                              capture: capture, awake: awake, stats: stats, dock: dock, actions: actions)
         }
     }
@@ -588,7 +612,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     private func show(_ section: AppSection) {
         model.section = section
         if window == nil {
-            let window = MainWindow.make(MainView(model: model, mouse: mouse, switcher: switcher, layout: layout, mixer: mixer, finder: finder, capture: capture, awake: awake, stats: stats, dock: dock))
+            let window = MainWindow.make(MainView(model: model, mouse: mouse, keyboard: keyboard, switcher: switcher, layout: layout, mixer: mixer, finder: finder, capture: capture, awake: awake, stats: stats, dock: dock))
             window.setContentSize(NSSize(width: 860, height: 640))
             window.isReleasedWhenClosed = false
             window.delegate = self

@@ -14,7 +14,7 @@ extension DiskSpace {
         model.section = .stats
         let stats = StatsController.preview()
         let window = MainWindow.make(MainView(
-            model: model, mouse: MouseController.preview(), switcher: SwitcherController.preview(), layout: LayoutController.preview(),
+            model: model, mouse: MouseController.preview(), keyboard: KeyboardController.preview(), switcher: SwitcherController.preview(), layout: LayoutController.preview(),
             mixer: MixerController.preview(), finder: FinderController.preview(), capture: CaptureController.preview(),
             awake: AwakeController.preview(), stats: stats, dock: FloatingDockController.preview()))
         window.setContentSize(NSSize(width: 860, height: 900))

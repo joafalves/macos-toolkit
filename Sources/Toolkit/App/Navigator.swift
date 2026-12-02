@@ -6,6 +6,8 @@ import SwiftUI
 struct Place: Equatable {
     var section: AppSection
     var mouse: String?
+    /// On Keyboard, the keyboard whose page is open.
+    var keyboard: String?
     /// The map's folder by its names from the disk down, so a step still
     /// leads there after the disk is scanned again; nil at the disk itself.
     var disk: [String]?

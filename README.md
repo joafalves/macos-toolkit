@@ -124,6 +124,7 @@ section in the sidebar and (where it makes sense) an entry in the menu bar.
 | 🪟 **[Window Switcher](#window-switcher)** | ⌘Tab lists *windows*, not apps, across all Spaces. |
 | 🔲 **[Window Layout](#window-layout)** | Shortcuts for halves, quarters and thirds, a grid you place windows on with two keys, a finer grid of dots to line any window up on, snapping by dragging, and stacks of windows sharing a slot (a preview). |
 | 🖱️ **[Mouse](#mouse)** | Pointer, scrolling and buttons per mouse: a scroll distance that's the same in most apps, autoscroll on the wheel button, an action for any button (even one the mouse keeps to itself), plus battery level. |
+| ⌨️ **[Keyboard](#keyboard)** | Makes a keyboard work as it does on Windows: Ctrl for shortcuts, Alt+Tab for windows (with the Window Switcher), the Windows key; and Caps Lock as another key, for each keyboard. |
 | 📁 **[Finder](#finder)** | ⌘X to cut files, two-finger swipes back and forward, and New Text File and Open in Terminal in the right-click menu. |
 | 📸 **[Screen Capture](#screen-capture)** | ⇧⌘3/4/5 screenshots and screen recordings, with window backdrops and small H.264 files, and ⇧⌘2 to copy the text on screen. |
 | 📊 **[System Stats](#system-stats)** | CPU, memory, network, disk, GPU, power and AI usage in the menu bar, with a memory figure that leaves out what macOS only caches, and a map of what takes space on the disk. |
@@ -647,6 +648,50 @@ every time the mouse connects, and handed back when the action is removed, the t
 toolkit quits. Taken that way, the button no longer does its own thing; another app that also takes the
 mouse's buttons should leave that one alone.
 
+## Keyboard
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/keyboard-dark.png">
+    <img src="docs/images/keyboard-light.png" width="520" alt="The Keyboard page: the list of keyboards with their connection and charge, and the apps where Ctrl stays Ctrl">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/keyboard-device-dark.png">
+    <img src="docs/images/keyboard-device-light.png" width="520" alt="A keyboard's page: Works like a Windows keyboard, with a switch for each group of keys, and Caps Lock">
+  </picture>
+</p>
+
+The page lists every keyboard but the Mac's own: those connected, with their charge, then those the
+toolkit keeps settings for while they're away. Click one for its own page; its **…** menu renames,
+resets or forgets it. Settings are per keyboard, by its Bluetooth address or serial number, so two of
+the same model each have their own. Nothing changes for a keyboard until you turn something on for it.
+
+**Works like a Windows keyboard** makes its Ctrl work as ⌘ and its Windows key as ⌃, so Ctrl+C,
+Ctrl+V, Ctrl+Z, Ctrl+click and the rest do what they do on Windows. If the keyboard has a Windows mode
+of its own, use that one, so its keys are where their labels say. While it's on, what Windows does
+differently from that is listed under it, each with a switch:
+
+| Group | Keys |
+| --- | --- |
+| Ctrl+Tab, Ctrl+Y and Ctrl+F4 | Ctrl+Tab goes between tabs, Ctrl+Y redoes, Ctrl+F4 closes a tab |
+| Alt keys | Alt+Tab goes between windows, through the Window Switcher if it's on and macOS's ⌘Tab otherwise; Alt+Shift+Tab goes back, Esc cancels. Alt+F4 closes the window, and quits the app with its last one (not Finder). Alt+← and → go back and forward. Alt alone goes to the menu bar, as macOS's ⌃F2 does. AltGr still types |
+| Windows key | Alone it opens Spotlight. Win+D shows the desktop, Win+E opens a Finder window, Win+L locks the Mac, Win+Tab opens Mission Control, Win+Shift+S captures an area, Win+. opens the emoji, and with Window Layout on Win+← → ↑ ↓ snap the window left, right, maximized and back. Win with any other key is ⌃ |
+| Home, End and Ctrl with the arrows | Home and End go to the start and end of the line in a text field. Ctrl+← and → move by word, Ctrl+Backspace and Delete delete one, Ctrl+Home and End go to the top and bottom |
+| Finder keys | Enter opens, F2 renames, Delete moves to the Bin |
+| Except in terminals | In the apps under **Apps where Ctrl stays Ctrl** (the known terminals to start with), Ctrl+C stops what's running and Ctrl+Shift+C and V copy and paste |
+
+A Windows key that belongs to another tool sends that tool's own shortcut, as you've set it (the Window
+Switcher's, Window Layout's Show the desktop and halves, Screen Capture's area), so the other tools stay as
+they are; with the tool off, macOS's own is used.
+
+It works in two layers. The keyboard's own key mapping, where macOS's **Modifier Keys** setting goes,
+makes its Ctrl ⌘ and its Windows key ⌃, and **Caps Lock** another key: only that keyboard, below every
+app, so Ctrl+V also pastes into a password field. Any Modifier Keys setting macOS has for the model is kept
+under it, and given back when the tool is off or the toolkit quits. An event tap then puts right what
+Windows does differently, for keys from that keyboard alone: each key event says which keyboard sent it.
+That part needs **Accessibility**, and macOS keeps it from keys typed into a password field, where only
+the key mapping holds.
+
 ## Finder
 
 <p align="center">
@@ -1126,6 +1171,7 @@ it too.
 Sources/Toolkit
 ├── App        menu bar items, main window, general settings, settings export, updates
 ├── Mouse      the Mouse tool
+├── Keyboard   the Keyboard tool
 ├── Switcher   the Window Switcher tool
 ├── Layout     the Window Layout tool
 ├── Mixer      the Audio Mixer tool

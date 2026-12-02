@@ -344,7 +344,7 @@ final class MouseController: ObservableObject {
 
     /// Reads the charge of wireless accessories from the power-source registry,
     /// the same place the Bluetooth menu gets it from.
-    private static func batteryLevels() -> [String: Int] {
+    static func batteryLevels() -> [String: Int] {
         // 4 is kIOPSSourceForAccessories.
         guard let blob = IOPSCopyPowerSourcesByType(4)?.takeRetainedValue(),
               let sources = IOPSCopyPowerSourcesList(blob)?.takeRetainedValue() as? [CFTypeRef]

@@ -28,7 +28,7 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:269 */
 "%@ is running. It has the same shortcuts and snaps windows too, so the two get in each other's way." = "%@ está aberto. Tem os mesmos atalhos e também encaixa janelas, por isso os dois atrapalham-se.";
 
-/* Sources/Toolkit/App/ToolkitPanel.swift:188 */
+/* Sources/Toolkit/App/ToolkitPanel.swift:190 */
 "%@ left" = "Falta: %@";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:105 */
@@ -37,7 +37,7 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:622 */
 "%@ plays straight to %@, so the volume set here doesn't reach it. Choose MacOS Toolkit or the default as its speaker, in its own settings." = "%@ toca diretamente para %@, por isso o volume definido aqui não lhe chega. Escolha MacOS Toolkit ou o predefinido como altifalante, nas definições da própria aplicação.";
 
-/* Sources/Toolkit/App/ToolkitPanel.swift:253 */
+/* Sources/Toolkit/App/ToolkitPanel.swift:255 */
 "%@ settings" = "Definições de %@";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:56 */
@@ -97,7 +97,7 @@
 /* Sources/Toolkit/Dock/DockRingPanel.swift:695 */
 "%lld of %lld" = "%lld de %lld";
 
-/* Sources/Toolkit/App/ToolkitPanel.swift:75 */
+/* Sources/Toolkit/App/ToolkitPanel.swift:76 */
 "%lld of %lld on" = "%lld de %lld ativas";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:762 */
@@ -184,7 +184,7 @@
 /* Sources/Toolkit/Layout/LayoutController.swift:1133 */
 "= − all round" = "= − todos os lados";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:134 */
+/* Sources/Toolkit/App/SettingsIndex.swift:146 */
 "A blurred piece of your desktop picture, or a solid color." = "Um pedaço desfocado da imagem da secretária, ou uma cor sólida.";
 
 /* Sources/Toolkit/System/TweaksView.swift:38 */
@@ -208,10 +208,10 @@
 /* Sources/Toolkit/Mouse/WheelCurveEditor.swift:54 */
 "A fast spin" = "Rodar depressa";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:55 */
+/* Sources/Toolkit/App/SettingsIndex.swift:67 */
 "A flat colour for each app, here and in Window Layout's suggestions. Apps open together get colours that look different, and an app keeps its colour wherever it can." = "Uma cor lisa para cada aplicação, aqui e nas sugestões do Gestor de Janelas. As aplicações abertas ao mesmo tempo têm cores que se distinguem, e cada uma mantém a sua cor sempre que possível.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:54 */
+/* Sources/Toolkit/App/SettingsIndex.swift:66 */
 "A list of rows, or a grid with a picture of each window." = "Uma lista de linhas, ou uma grelha com uma imagem de cada janela.";
 
 /* Sources/Toolkit/System/TweaksView.swift:19 */
@@ -232,7 +232,7 @@
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:58 */
 "A pill fills with the time left; with no end it's full. The small pill shows the fill without the time." = "Uma cápsula enche-se com o tempo que falta; sem fim, fica cheia. A cápsula pequena mostra o preenchimento sem o tempo.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:141 */
+/* Sources/Toolkit/App/SettingsIndex.swift:153 */
 "A ring where you click." = "Um anel onde clica.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:43 */
@@ -247,22 +247,22 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:55 */
 "A snapped window stays snapped the same way." = "Uma janela encaixada continua encaixada da mesma forma.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:76 */
+/* Sources/Toolkit/App/SettingsIndex.swift:88 */
 "A snapped window you drag away gets back the size it had." = "Uma janela encaixada que arraste para fora volta ao tamanho que tinha.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:41 */
 "A step on every side, staying where it's centered." = "Um passo em todos os lados, ficando centrada onde está.";
 
-/* Sources/Toolkit/App/AppModel.swift:89 */
+/* Sources/Toolkit/App/AppModel.swift:93 */
 "A volume for each app, and an equalizer." = "Um volume para cada aplicação, e um equalizador.";
 
 /* Sources/Toolkit/System/TweaksView.swift:57 */
 "A window's title shows where the folder is, from the top of the disk." = "O título de uma janela mostra onde está a pasta, desde o topo do disco.";
 
-/* Sources/Toolkit/App/AppModel.swift:38 */
+/* Sources/Toolkit/App/AppModel.swift:39 */
 "About" = "Sobre";
 
-/* Sources/Toolkit/App/AppDelegate.swift:557 */
+/* Sources/Toolkit/App/AppDelegate.swift:581 */
 "About MacOS Toolkit" = "Acerca do MacOS Toolkit";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:505 */
@@ -286,6 +286,9 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:63 */
 "Accessibility is granted, but the app has to restart before the switcher takes effect." = "A Acessibilidade foi concedida, mas é preciso reiniciar a aplicação para que o Window Switcher funcione.";
 
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:199 */
+"Accessibility is granted, but the app has to restart before the Windows keys take effect." = "O acesso à Acessibilidade foi concedido, mas a aplicação tem de reiniciar para as teclas do Windows funcionarem.";
+
 /* Sources/Toolkit/Mixer/Equalizer.swift:147 */
 "Acoustic" = "Acústica";
 
@@ -295,7 +298,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:60 */
 "Add" = "Adicionar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:104 */
+/* Sources/Toolkit/App/SettingsIndex.swift:116 */
 "Add an app" = "Adicionar uma aplicação";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:136 */
@@ -310,16 +313,16 @@
 /* Sources/Toolkit/System/TweaksView.swift:66 */
 "Adds Quit Finder to the Finder menu." = "Acrescenta Sair do Finder ao menu Finder.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:115 */
+/* Sources/Toolkit/App/SettingsIndex.swift:127 */
 "Adds these items to Finder's right-click menu. It's turned on with them." = "Adiciona estes itens ao menu de atalhos do Finder. É ativada com eles.";
 
 /* Sources/Toolkit/App/PermissionsSheet.swift:109 */
 "After a restart" = "Após reiniciar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:81 */
+/* Sources/Toolkit/App/SettingsIndex.swift:93 */
 "After the shortcut, the grid shows over the display as dots. Off, only the window's outline shows." = "Depois do atalho, a grelha aparece sobre o monitor como pontos. Desativado, só se vê o contorno da janela.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:73 */
+/* Sources/Toolkit/App/SettingsIndex.swift:85 */
 "After you drop a window into part of a display, the other windows are offered for the part that's left. Previews need Screen Recording." = "Depois de largar uma janela numa parte de um monitor, as outras janelas são sugeridas para a parte que sobra. As pré-visualizações precisam da Gravação do ecrã.";
 
 /* Sources/Toolkit/Stats/StatsConfig.swift:30 */
@@ -327,6 +330,9 @@
 
 /* Sources/Toolkit/AIUsage/AIUsageSettingsView.swift:10 */
 "AI Usage" = "Utilização de IA";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:53 */
+"All Keyboards" = "Todos os teclados";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:29 */
 "All Mice" = "Todos os ratos";
@@ -343,7 +349,10 @@
 /* Sources/Toolkit/Layout/LayoutConfig.swift:39 */
 "Almost maximize" = "Quase maximizar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:85 */
+/* Sources/Toolkit/App/SettingsIndex.swift:59 */
+"Alone it opens Spotlight. With D it shows the desktop, E a Finder window, L locks the Mac, Tab opens Mission Control, Shift+S captures an area, and the arrows snap the window with Window Layout on. With any other key it's ⌃." = "Sozinha abre o Spotlight. Com D mostra a secretária, com E uma janela do Finder, com L bloqueia o Mac, com Tab abre o Mission Control, com Shift+S captura uma área e, com o Gestor de Janelas ligado, as setas encaixam a janela. Com qualquer outra tecla é ⌃.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:97 */
 "Along the slot's bottom edge, or its top." = "Ao longo da margem inferior da zona, ou da superior.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:35 */
@@ -351,6 +360,12 @@
 
 /* Sources/Toolkit/App/AboutView.swift:109 */
 "Also offers release candidates, such as 0.25.0-rc.1, which come before a final version and are for testing. They can have bugs." = "Propõe também versões candidatas, como 0.25.0-rc.1, que saem antes da versão final e servem para testar. Podem ter erros.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:58 */
+"Alt keys" = "Teclas Alt";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:58 */
+"Alt+Tab goes between windows, with the Window Switcher if it's on. Alt+F4 closes the window, Alt+← and → go back and forward, and Alt alone goes to the menu bar. AltGr still types." = "Alt+Tab passa entre janelas, com o Window Switcher se estiver ligado. Alt+F4 fecha a janela, Alt+← e → recuam e avançam, e Alt sozinha vai para a barra de menus. A AltGr continua a escrever.";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:157 */
 "Always, after its own" = "Sempre, depois das suas";
@@ -373,28 +388,28 @@
 /* Sources/Toolkit/Stats/StatsPanel.swift:436 */
 "App" = "Aplicações";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:55 */
+/* Sources/Toolkit/App/SettingsIndex.swift:67 */
 "App colours" = "Cores das aplicações";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:57 */
+/* Sources/Toolkit/App/SettingsIndex.swift:69 */
 "App icons" = "Ícones das aplicações";
 
-/* Sources/Toolkit/App/MainView.swift:484 */
+/* Sources/Toolkit/App/MainView.swift:504 */
 "App language" = "Idioma da aplicação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:53 */
+/* Sources/Toolkit/App/SettingsIndex.swift:65 */
 "Appearance" = "Apresentação";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:42 */
 "Apps" = "Aplicações";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:180 */
+/* Sources/Toolkit/App/SettingsIndex.swift:192 */
 "Apps from" = "Aplicações de";
 
 /* Sources/Toolkit/System/TweaksView.swift:44 */
 "Apps hidden with ⌘H have a faded icon." = "As aplicações ocultadas com ⌘H têm o ícone esbatido.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:103 */
+/* Sources/Toolkit/App/SettingsIndex.swift:115 */
 "Apps left out of the mixer" = "Aplicações deixadas fora do misturador";
 
 /* Sources/Toolkit/System/TweaksView.swift:74 */
@@ -403,14 +418,17 @@
 /* Sources/Toolkit/System/TweaksView.swift:79 */
 "Apps pick a change up the next time they open; crash reports, at the next crash." = "As aplicações adotam uma alteração da próxima vez que abrirem; os relatórios de falhas, na próxima falha.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:106 */
+/* Sources/Toolkit/App/SettingsIndex.swift:118 */
 "Apps play to a device of the toolkit's, so nothing records: no purple dot, no System Audio Recording, and a microphone never waits for the mixer. Installing it asks for your password, and sound stops for a moment." = "As aplicações tocam para um dispositivo do toolkit, por isso nada grava: sem ponto roxo, sem Gravação de áudio do sistema, e o microfone nunca espera pelo misturador. A instalação pede a sua palavra-passe, e o som para por um momento.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:183 */
+/* Sources/Toolkit/App/SettingsIndex.swift:195 */
 "Apps that are open but not on the ring are on the next layer, most recent first." = "As aplicações abertas que não estão no anel ficam na camada seguinte, da mais recente para a mais antiga.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:182 */
+/* Sources/Toolkit/App/SettingsIndex.swift:194 */
 "Apps that don't fit" = "Aplicações que não cabem";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:54 */
+"Apps where Ctrl stays Ctrl" = "Aplicações onde Ctrl continua a ser Ctrl";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:46 */
 "As the key or button goes down, for as long as it's held." = "Ao premir a tecla ou o botão, enquanto estiver premido.";
@@ -427,25 +445,25 @@
 /* Sources/Toolkit/System/TweaksView.swift:95 */
 "Asks whether to back up to each disk you connect." = "Pergunta se quer fazer cópias de segurança para cada disco que ligar.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:92 */
+/* Sources/Toolkit/App/SettingsIndex.swift:104 */
 "At the outer edge of the last display, left or right pressed again goes through ⅔ and ⅓ instead of stopping." = "Na margem exterior do último monitor, voltar a premir esquerda ou direita passa por ⅔ e ⅓ em vez de parar.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:105 */
+/* Sources/Toolkit/App/SettingsIndex.swift:117 */
 "Audio Driver" = "Driver de áudio";
 
-/* Sources/Toolkit/App/AppModel.swift:29 */
+/* Sources/Toolkit/App/AppModel.swift:30 */
 "Audio Mixer" = "Misturador de Áudio";
 
-/* Sources/Toolkit/App/AppDelegate.swift:251 */
+/* Sources/Toolkit/App/AppDelegate.swift:275 */
 "Audio Mixer, muted" = "Misturador de Áudio, sem som";
 
-/* Sources/Toolkit/App/AppDelegate.swift:251 */
+/* Sources/Toolkit/App/AppDelegate.swift:275 */
 "Audio Mixer, volume %lld%%" = "Misturador de Áudio, volume %lld%%";
 
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:20 */
 "Automatic" = "Automático";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:117 */
+/* Sources/Toolkit/App/SettingsIndex.swift:129 */
 "Automatic picks the first installed of Ghostty, iTerm and Terminal." = "Automático escolhe o primeiro instalado de entre Ghostty, iTerm e Terminal.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:458 */
@@ -475,16 +493,16 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:44 */
 "Back where it was before the shortcut." = "Volta para onde estava antes do atalho.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:134 */
+/* Sources/Toolkit/App/SettingsIndex.swift:146 */
 "Backdrop" = "Fundo";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:134 */
+/* Sources/Toolkit/App/SettingsIndex.swift:146 */
 "Backdrop behind window screenshots" = "Fundo das capturas de janelas";
 
 /* Sources/Toolkit/System/TweaksView.swift:23 */
 "Background Tasks" = "Tarefas em segundo plano";
 
-/* Sources/Toolkit/App/MainView.swift:524 */
+/* Sources/Toolkit/App/MainView.swift:544 */
 "Backup" = "Cópia de segurança";
 
 /* Sources/Toolkit/Mixer/Equalizer.swift:66 */
@@ -508,13 +526,13 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:181 */
 "Battery level" = "Nível da bateria";
 
-/* Sources/Toolkit/App/MainView.swift:510 */
+/* Sources/Toolkit/App/MainView.swift:530 */
 "Between one tool's own parts." = "Entre as partes de uma mesma ferramenta.";
 
-/* Sources/Toolkit/App/MainView.swift:499 */
+/* Sources/Toolkit/App/MainView.swift:519 */
 "Between the toolkit's parts in the menu bar. It changes as you drag." = "Entre as partes do toolkit na barra de menus. Muda enquanto arrasta.";
 
-/* Sources/Toolkit/App/MainView.swift:506 */
+/* Sources/Toolkit/App/MainView.swift:526 */
 "Between two tools in the menu bar." = "Entre duas ferramentas na barra de menus.";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:180 */
@@ -532,7 +550,7 @@
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:12 */
 "Bring an app forward" = "Trazer uma aplicação para a frente";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:177 */
+/* Sources/Toolkit/App/SettingsIndex.swift:189 */
 "Brings that app forward at once, without the ring; with ⌥ too, a new window of it. Other keys with the right ⌘ are ⌘ shortcuts as ever." = "Traz essa aplicação para a frente de imediato, sem o anel; com ⌥ também, uma nova janela dela. As outras teclas com o ⌘ direito continuam a ser atalhos com ⌘.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:748 */
@@ -559,8 +577,11 @@
 /* Sources/Toolkit/Stats/DiskMap.swift:39 */
 "Cancel" = "Cancelar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:123 */
+/* Sources/Toolkit/App/SettingsIndex.swift:135 */
 "Cancel a capture" = "Cancelar uma captura";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:64 */
+"Caps Lock" = "Caps Lock";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:110 */
 "Capture" = "Capturar";
@@ -574,7 +595,7 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:79 */
 "Capture the whole display" = "Capturar o ecrã inteiro";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:121 */
+/* Sources/Toolkit/App/SettingsIndex.swift:133 */
 "Capture toolbar shortcut" = "Atalho da barra de ferramentas da captura";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:41 */
@@ -619,7 +640,7 @@
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:213 */
 "Choose" = "Escolher";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:104 */
+/* Sources/Toolkit/App/SettingsIndex.swift:116 */
 "Choose from the apps that are open." = "Escolha entre as aplicações que estão abertas.";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:178 */
@@ -633,6 +654,9 @@
 
 /* Sources/Toolkit/AIUsage/AIUsagePanel.swift:258 */
 "Claude Code doesn't give other apps its limits, so only what it has used shows here." = "O Claude Code não dá os seus limites a outras aplicações, por isso aqui só aparece o que usou.";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:91 */
+"Click a keyboard to change its settings. The Mac's own keyboard isn't listed." = "Clique num teclado para alterar as definições. O teclado do próprio Mac não aparece na lista.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:109 */
 "Click a mouse to change its settings." = "Clique num rato para alterar as definições.";
@@ -649,7 +673,7 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:108 */
 "Click a Window to Record" = "Clique numa janela para gravar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:95 */
+/* Sources/Toolkit/App/SettingsIndex.swift:107 */
 "Click an app to mute it; right-click it to show it, to hide it until it plays again, or to exclude it." = "Clique numa aplicação para lhe tirar o som; clique com o botão direito para a mostrar, para a ocultar até voltar a tocar, ou para a excluir.";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:770 */
@@ -673,7 +697,7 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:640 */
 "Click to unmute %@" = "Clique para ligar o som de %@";
 
-/* Sources/Toolkit/App/AppDelegate.swift:579 */
+/* Sources/Toolkit/App/AppDelegate.swift:603 */
 "Close" = "Fechar";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:77 */
@@ -694,11 +718,17 @@
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:54 */
 "Color memory when it runs short" = "Assinalar com cor a falta de memória";
 
+/* Sources/Toolkit/Keyboard/KeyboardConfig.swift:13 */
+"Command (⌘)" = "Comando (⌘)";
+
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:43 */
 "Compact" = "Compacto";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:436 */
 "Compressed" = "Comprimida";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:98 */
+"Connect a keyboard to set it up. The Mac's own keyboard isn't listed." = "Ligue um teclado para o configurar. O teclado do próprio Mac não aparece na lista.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:142 */
 "Connect a mouse to set it up." = "Ligue um rato para o configurar.";
@@ -709,7 +739,7 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:161 */
 "Content Only" = "Só o conteúdo";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:132 */
+/* Sources/Toolkit/App/SettingsIndex.swift:144 */
 "Content Only cuts at the bottom of the title bar and toolbar. Apps that draw their own title bar may keep part of it." = "Só o conteúdo corta por baixo da barra de título e da barra de ferramentas. As aplicações que desenham a sua própria barra de título podem manter parte dela.";
 
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:47 */
@@ -718,10 +748,13 @@
 /* Sources/Toolkit/App/AboutView.swift:40 */
 "Contributors" = "Contribuidores";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:125 */
+/* Sources/Toolkit/Keyboard/KeyboardConfig.swift:10 */
+"Control (⌃)" = "Controlo (⌃)";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:137 */
 "Copies the text in an area or a window, or what a QR code holds. It takes a little more memory, only while it reads." = "Copia o texto de uma área ou de uma janela, ou o que um código QR guarda. Usa um pouco mais de memória, só enquanto lê.";
 
-/* Sources/Toolkit/App/AppDelegate.swift:573 */
+/* Sources/Toolkit/App/AppDelegate.swift:597 */
 "Copy" = "Copiar";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:139 */
@@ -733,10 +766,10 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:324 */
 "Copy Settings to Another Mouse…" = "Copiar definições para outro rato…";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:125 */
+/* Sources/Toolkit/App/SettingsIndex.swift:137 */
 "Copy text from the screen" = "Copiar texto do ecrã";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:122 */
+/* Sources/Toolkit/App/SettingsIndex.swift:134 */
 "Copy to the clipboard instead of saving" = "Copiar para o clipboard em vez de guardar";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:378 */
@@ -751,17 +784,23 @@
 /* Sources/Toolkit/Stats/StatsConfig.swift:11 */
 "CPU" = "CPU";
 
-/* Sources/Toolkit/App/AppModel.swift:93 */
+/* Sources/Toolkit/App/AppModel.swift:97 */
 "CPU, memory and more in the menu bar." = "CPU, memória e mais na barra de menus.";
 
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:9 */
 "CPU, memory, network, disk, GPU, power and AI usage, in the menu bar or a panel." = "CPU, memória, rede, disco, GPU, energia e utilização de IA, na barra de menus ou num painel.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:116 */
+/* Sources/Toolkit/App/SettingsIndex.swift:128 */
 "Creates an empty untitled.txt in the folder and starts renaming it." = "Cria um untitled.txt vazio na pasta e começa a mudar-lhe o nome.";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:180 */
 "Critical" = "Crítica";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:57 */
+"Ctrl+Tab goes between tabs, Ctrl+Y redoes, Ctrl+F4 closes a tab." = "Ctrl+Tab passa entre separadores, Ctrl+Y refaz e Ctrl+F4 fecha um separador.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:57 */
+"Ctrl+Tab, Ctrl+Y and Ctrl+F4" = "Ctrl+Tab, Ctrl+Y e Ctrl+F4";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:545 */
 "Curve" = "Curva";
@@ -769,25 +808,25 @@
 /* Sources/Toolkit/Mixer/Equalizer.swift:28 */
 "Custom" = "Personalizado";
 
-/* Sources/Toolkit/App/AppDelegate.swift:572 */
+/* Sources/Toolkit/App/AppDelegate.swift:596 */
 "Cut" = "Cortar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:111 */
+/* Sources/Toolkit/App/SettingsIndex.swift:123 */
 "Cut and paste files" = "Cortar e colar ficheiros";
 
-/* Sources/Toolkit/App/AppModel.swift:90 */
+/* Sources/Toolkit/App/AppModel.swift:94 */
 "Cut and paste files, and more in the right-click menu." = "Cortar e colar ficheiros, e mais no menu de atalhos.";
 
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:25 */
 "Cut and paste files, swipe back and forward, and more in the right-click menu." = "Cortar e colar ficheiros, deslizar para recuar e avançar, e mais no menu de atalhos.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:110 */
+/* Sources/Toolkit/App/SettingsIndex.swift:122 */
 "Cut and paste in Finder" = "Cortar e colar no Finder";
 
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:29 */
 "Cut and swiping are not active yet. They need the Accessibility permission to see the keys you press and the swipes you make in Finder." = "Cortar e os gestos de deslizar ainda não estão ativos. Precisam da permissão de Acessibilidade para ver as teclas que prime e os gestos que faz no Finder.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:114 */
+/* Sources/Toolkit/App/SettingsIndex.swift:126 */
 "Cut is in the menu too while it's on. Changes show the next time you right-click." = "Cortar também está no menu enquanto estiver ativo. As alterações aparecem no próximo clique com o botão direito.";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:236 */
@@ -799,13 +838,13 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:704 */
 "Default" = "Predefinição";
 
-/* Sources/Toolkit/App/MainView.swift:515 */
+/* Sources/Toolkit/App/MainView.swift:535 */
 "Default Order" = "Ordem predefinida";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:20 */
 "Desktop" = "Secretária";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:210 */
+/* Sources/Toolkit/App/SettingsIndex.swift:222 */
 "Device settings" = "Definições de dispositivos";
 
 /* Sources/Toolkit/System/TweaksView.swift:91 */
@@ -814,13 +853,13 @@
 /* Sources/Toolkit/System/TweaksView.swift:44 */
 "Dim hidden apps" = "Esbater aplicações ocultas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:193 */
+/* Sources/Toolkit/App/SettingsIndex.swift:205 */
 "Dim hidden apps in the Dock" = "Esbater aplicações ocultas na Dock";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:591 */
 "Direction" = "Direção";
 
-/* Sources/Toolkit/App/AppDelegate.swift:311 */
+/* Sources/Toolkit/App/AppDelegate.swift:335 */
 "Discard Recording" = "Eliminar gravação";
 
 /* Sources/Toolkit/Stats/StatsConfig.swift:14 */
@@ -829,7 +868,7 @@
 /* Sources/Toolkit/Capture/CaptureThumbnail.swift:124 */
 "Dismiss" = "Fechar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:66 */
+/* Sources/Toolkit/App/SettingsIndex.swift:78 */
 "Display the switcher opens on" = "Monitor onde o Window Switcher abre";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:19 */
@@ -841,7 +880,7 @@
 /* Sources/Toolkit/System/TweaksView.swift:38 */
 "Dock" = "Dock";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:190 */
+/* Sources/Toolkit/App/SettingsIndex.swift:202 */
 "Dock settings" = "Definições da Dock";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:753 */
@@ -850,7 +889,7 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:43 */
 "Done" = "OK";
 
-/* Sources/Toolkit/App/MainView.swift:508 */
+/* Sources/Toolkit/App/MainView.swift:528 */
 "Dot" = "Ponto";
 
 /* Sources/Toolkit/Stats/StatsController.swift:469 */
@@ -868,7 +907,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:443 */
 "DPI button" = "Botão de DPI";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:70 */
+/* Sources/Toolkit/App/SettingsIndex.swift:82 */
 "Drag a window to a side or the bottom for half the display, to a corner for a quarter, or to the top to fill it. Where a side meets another display, stop just short of the edge." = "Arraste uma janela para um lado ou para baixo para metade do monitor, para um canto para um quarto, ou para cima para o preencher. Onde um lado encontra outro monitor, pare mesmo antes da margem.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:33 */
@@ -880,10 +919,10 @@
 /* Sources/Toolkit/Mouse/WheelCurveEditor.swift:25 */
 "Drag the ends and the middle" = "Arraste as pontas e o meio";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:69 */
+/* Sources/Toolkit/App/SettingsIndex.swift:81 */
 "Dragging" = "Ao arrastar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:146 */
+/* Sources/Toolkit/App/SettingsIndex.swift:158 */
 "Duration" = "Duração";
 
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:55 */
@@ -892,13 +931,13 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:569 */
 "Each notch glides instead of jumping, as far as it would jump." = "Cada passo desliza em vez de saltar, tão longe quanto saltaria.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:99 */
+/* Sources/Toolkit/App/SettingsIndex.swift:111 */
 "Each output keeps its own equalizer, so headphones and speakers can sound different. Off, one equalizer for all of them." = "Cada saída guarda o seu equalizador, para que os auscultadores e as colunas possam soar de forma diferente. Desativado, há um equalizador para todas.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:98 */
+/* Sources/Toolkit/App/SettingsIndex.swift:110 */
 "Each output keeps its own volume, as macOS does. Off, the volume stays the same when you switch outputs." = "Cada saída guarda o seu volume, como no macOS. Desativado, o volume mantém-se quando muda de saída.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:101 */
+/* Sources/Toolkit/App/SettingsIndex.swift:113 */
 "Each press" = "Cada toque";
 
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:40 */
@@ -910,7 +949,7 @@
 /* Sources/Toolkit/Awake/AwakePanel.swift:148 */
 "Earlier" = "Mais cedo";
 
-/* Sources/Toolkit/App/AppDelegate.swift:568 */
+/* Sources/Toolkit/App/AppDelegate.swift:592 */
 "Edit" = "Edição";
 
 /* Sources/Toolkit/Stats/StatsReadings.swift:29 */
@@ -922,10 +961,13 @@
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:246 */
 "Empty: move apps into it with the folder button on their line." = "Vazia: mova aplicações para aqui com o botão de pasta na linha de cada uma.";
 
+/* Sources/Toolkit/App/SettingsIndex.swift:61 */
+"Enter opens, F2 renames, and Delete moves to the Bin." = "Enter abre, F2 muda o nome e Delete move para o Lixo.";
+
 /* Sources/Toolkit/Mixer/MixerPopover.swift:249 */
 "Equalizer" = "Equalizador";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:99 */
+/* Sources/Toolkit/App/SettingsIndex.swift:111 */
 "Equalizer for each output" = "Equalizador para cada saída";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:360 */
@@ -940,7 +982,7 @@
 /* Sources/Toolkit/Layout/LayoutController.swift:1133 */
 "esc undo" = "esc desfaz";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:69 */
+/* Sources/Toolkit/App/SettingsIndex.swift:81 */
 "Esc while dragging drops the window without snapping. macOS's own tiling by dragging is off while any of these is on, and turned on when you turn them off. If the app quits, it's put back as it was." = "Esc enquanto arrasta larga a janela sem a encaixar. A disposição de janelas em mosaico do próprio macOS ao arrastar fica desativada enquanto alguma destas estiver ativa, e volta quando as desativar. Se a aplicação sair, fica como estava.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:19 */
@@ -948,6 +990,9 @@
 
 /* Sources/Toolkit/Layout/LayoutController.swift:1357 */
 "esc: don't snap" = "esc: não encaixar";
+
+/* Sources/Toolkit/Keyboard/KeyboardConfig.swift:11 */
+"Escape (⎋)" = "Escape (⎋)";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:124 */
 "Every" = "A cada";
@@ -979,16 +1024,19 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:56 */
 "Every window slides aside, as with macOS's own gesture, and the same keys bring them back where they were, snapped ones still snapped. So does a click on one." = "Todas as janelas deslizam para o lado, como com o gesto do próprio macOS, e as mesmas teclas trazem-nas de volta para onde estavam, as encaixadas ainda encaixadas. Um clique numa delas também.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:67 */
+/* Sources/Toolkit/App/SettingsIndex.swift:79 */
 "Every window, or only those on the display the list opens on." = "Todas as janelas, ou só as do monitor onde a lista abre.";
 
 /* Sources/Toolkit/App/AboutView.swift:40 */
 "Everyone who has helped build it." = "Todos os que ajudaram a construí-la.";
 
+/* Sources/Toolkit/App/SettingsIndex.swift:62 */
+"Except in terminals" = "Exceto nos terminais";
+
 /* Sources/Toolkit/Mixer/MixerPopover.swift:653 */
 "Exclude %@" = "Excluir %@";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:103 */
+/* Sources/Toolkit/App/SettingsIndex.swift:115 */
 "Excluded Apps" = "Aplicações excluídas";
 
 /* Sources/Toolkit/System/TweaksView.swift:80 */
@@ -997,19 +1045,19 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:21 */
 "Export or import settings" = "Exportar ou importar definições";
 
-/* Sources/Toolkit/App/MainView.swift:527 */
+/* Sources/Toolkit/App/MainView.swift:547 */
 "Export…" = "Exportar…";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:500 */
 "Fast" = "Rápido";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:181 */
+/* Sources/Toolkit/App/SettingsIndex.swift:193 */
 "Fewer are easier to hit without looking." = "Menos são mais fáceis de acertar sem olhar.";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:225 */
 "Fewer rows" = "Menos linhas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:147 */
+/* Sources/Toolkit/App/SettingsIndex.swift:159 */
 "File size" = "Tamanho do ficheiro";
 
 /* Sources/Toolkit/System/TweaksView.swift:60 */
@@ -1021,11 +1069,14 @@
 /* Sources/Toolkit/System/TweaksView.swift:68 */
 "Finder doesn't leave its hidden view files in shared folders." = "O Finder não deixa os seus ficheiros ocultos de visualização em pastas partilhadas.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:115 */
+/* Sources/Toolkit/App/SettingsIndex.swift:127 */
 "Finder extension" = "Extensão do Finder";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:110 */
+/* Sources/Toolkit/App/SettingsIndex.swift:122 */
 "Finder has no Cut, so this copies the selection and the next ⌘V in Finder moves it (Move Item Here, ⌥⌘V). A short sound says the files were cut, since Finder has no way to mark them. Copying something else first cancels the cut." = "O Finder não tem Cortar, por isso isto copia a seleção e o próximo ⌘V no Finder move-a (Mover item para aqui, ⌥⌘V). Um som curto diz que os ficheiros foram cortados, já que o Finder não tem forma de os marcar. Copiar outra coisa antes cancela o corte.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:61 */
+"Finder keys" = "Teclas do Finder";
 
 /* Sources/Toolkit/System/TweaksView.swift:110 */
 "Finder restarts to show the change" = "O Finder reinicia para mostrar a alteração";
@@ -1033,13 +1084,13 @@
 /* Sources/Toolkit/System/TweaksView.swift:52 */
 "Finder shows a change once it restarts. What the toolkit adds to Finder is on the [Finder page](toolkit-page:finder)." = "O Finder mostra uma alteração depois de reiniciar. O que o toolkit acrescenta ao Finder está na [página do Finder](toolkit-page:finder).";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:196 */
+/* Sources/Toolkit/App/SettingsIndex.swift:208 */
 "Finder's own settings" = "Definições do próprio Finder";
 
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:78 */
 "Finder's own settings, such as hidden files and the full path in window titles, are in [Tweaks](toolkit-page:tweaks#Finder)." = "As definições do próprio Finder, como os ficheiros ocultos e o caminho completo no título das janelas, estão em [Ajustes](toolkit-page:tweaks#Finder).";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:114 */
+/* Sources/Toolkit/App/SettingsIndex.swift:126 */
 "Finder's right-click menu" = "Menu de atalhos do Finder";
 
 /* Sources/Toolkit/System/TweaksView.swift:26 */
@@ -1048,7 +1099,7 @@
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:96 */
 "Fine" = "Fino";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:102 */
+/* Sources/Toolkit/App/SettingsIndex.swift:114 */
 "Finer volume steps with ⇧⌥" = "Passos de volume mais finos com ⇧⌥";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:33 */
@@ -1069,22 +1120,22 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:459 */
 "Floating Dock" = "Dock Flutuante";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:179 */
+/* Sources/Toolkit/App/SettingsIndex.swift:191 */
 "Floating Dock apps" = "Aplicações da Dock Flutuante";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:174 */
+/* Sources/Toolkit/App/SettingsIndex.swift:186 */
 "Floating Dock key" = "Tecla da Dock Flutuante";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:183 */
+/* Sources/Toolkit/App/SettingsIndex.swift:195 */
 "Floating Dock keys" = "Teclas da Dock Flutuante";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:178 */
+/* Sources/Toolkit/App/SettingsIndex.swift:190 */
 "Floating Dock mouse button" = "Botão do rato da Dock Flutuante";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:175 */
+/* Sources/Toolkit/App/SettingsIndex.swift:187 */
 "Floating Dock on press or toggle" = "Dock Flutuante ao premir ou alternar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:176 */
+/* Sources/Toolkit/App/SettingsIndex.swift:188 */
 "Floating Dock shortcut" = "Atalho da Dock Flutuante";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:137 */
@@ -1108,7 +1159,7 @@
 /* Sources/Toolkit/App/Permissions.swift:325 */
 "For Stay available." = "Para Manter disponível.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:79 */
+/* Sources/Toolkit/App/SettingsIndex.swift:91 */
 "For the grid while dragging and the one from the keyboard. Each display keeps its own." = "Para a grelha ao arrastar e para a do teclado. Cada monitor guarda a sua.";
 
 /* Sources/Toolkit/App/Permissions.swift:279 */
@@ -1117,7 +1168,7 @@
 /* Sources/Toolkit/App/Permissions.swift:269 */
 "For the pictures of windows in the grid." = "Para as imagens das janelas na grelha.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:86 */
+/* Sources/Toolkit/App/SettingsIndex.swift:98 */
 "For the stack of the window you're in. Right-click a tab to take its window out, or to close it." = "Para a pilha da janela onde está. Clique com o botão direito num separador para tirar a sua janela, ou para a fechar.";
 
 /* Sources/Toolkit/App/Permissions.swift:291 */
@@ -1132,10 +1183,13 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:273 */
 "Forget %@?" = "Esquecer %@?";
 
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:229 */
+"Forget This Keyboard…" = "Esquecer este teclado…";
+
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:329 */
 "Forget This Mouse…" = "Esquecer este rato…";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:129 */
+/* Sources/Toolkit/App/SettingsIndex.swift:141 */
 "Format" = "Formato";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:461 */
@@ -1147,7 +1201,7 @@
 /* Sources/Toolkit/App/AboutView.swift:36 */
 "Founder" = "Fundador";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:139 */
+/* Sources/Toolkit/App/SettingsIndex.swift:151 */
 "Frame rate" = "Taxa de fotogramas";
 
 /* Sources/Toolkit/Stats/StatsConfig.swift:39 */
@@ -1171,10 +1225,10 @@
 /* Sources/Toolkit/System/TweaksView.swift:33 */
 "Game Center" = "Game Center";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:78 */
+/* Sources/Toolkit/App/SettingsIndex.swift:90 */
 "Gap" = "Margens";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:78 */
+/* Sources/Toolkit/App/SettingsIndex.swift:90 */
 "Gap between windows" = "Margens entre janelas";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:444 */
@@ -1186,7 +1240,7 @@
 /* Sources/Toolkit/App/AboutView.swift:46 */
 "github.com/joafalves/macos-toolkit" = "github.com/joafalves/macos-toolkit";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:178 */
+/* Sources/Toolkit/App/SettingsIndex.swift:190 */
 "Give one of the mouse's buttons the Floating Dock action on the Mouse page." = "Dê a um dos botões do rato a ação Dock Flutuante na página do Rato.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:369 */
@@ -1228,31 +1282,31 @@
 /* Sources/Toolkit/App/PermissionsSheet.swift:27 */
 "Granted. MacOS Toolkit has to restart to start using them." = "Permitido. O MacOS Toolkit tem de reiniciar para começar a usá-las.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:88 */
+/* Sources/Toolkit/App/SettingsIndex.swift:100 */
 "Grid" = "Grelha";
 
 /* Sources/Toolkit/Layout/LayoutController.swift:548 */
 "Grid (%@)" = "Grelha (%@)";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:79 */
+/* Sources/Toolkit/App/SettingsIndex.swift:91 */
 "Grid for each display" = "Grelha de cada monitor";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:88 */
+/* Sources/Toolkit/App/SettingsIndex.swift:100 */
 "Grid from the keyboard" = "Grelha a partir do teclado";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:72 */
+/* Sources/Toolkit/App/SettingsIndex.swift:84 */
 "Grid while dragging" = "Grelha ao arrastar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:59 */
+/* Sources/Toolkit/App/SettingsIndex.swift:71 */
 "Grid Width" = "Largura da grelha";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:79 */
+/* Sources/Toolkit/App/SettingsIndex.swift:91 */
 "Grids" = "Grelhas";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:28 */
 "Grow or shrink it" = "Aumentar ou reduzir";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:137 */
+/* Sources/Toolkit/App/SettingsIndex.swift:149 */
 "H.264 MP4, which plays everywhere. Frames are only written when something on screen changes, so a still screen adds almost nothing to the file. When it stops, the file is put on the clipboard, ready to paste." = "MP4 H.264, que abre em todo o lado. Só se gravam fotogramas quando algo muda no ecrã, por isso um ecrã parado quase nada acrescenta ao ficheiro. Quando para, o ficheiro fica no clipboard, pronto a colar.";
 
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:22 */
@@ -1264,7 +1318,7 @@
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:96 */
 "HEIC" = "HEIC";
 
-/* Sources/Toolkit/App/AppDelegate.swift:561 */
+/* Sources/Toolkit/App/AppDelegate.swift:585 */
 "Hide MacOS Toolkit" = "Ocultar o MacOS Toolkit";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:32 */
@@ -1291,16 +1345,16 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:756 */
 "Hold it and move the mouse to scroll, faster the farther you move. A click without moving stays a middle click." = "Mantenha-o premido e mova o rato para deslocar, mais depressa quanto mais longe mover. Um clique sem mover continua a ser um clique do meio.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:84 */
+/* Sources/Toolkit/App/SettingsIndex.swift:96 */
 "Hold it while dragging a window: the windows you can stack it with are outlined. Let go over one." = "Mantenha-a premida enquanto arrasta uma janela: as janelas com que a pode empilhar ficam contornadas. Solte sobre uma.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:54 */
 "Hold it while pressing the wheel to get what the app does with it, like its own autoscroll or panning. For every mouse." = "Mantenha-a premida ao premir a roda para ter o que a aplicação faz com ela, como a sua própria deslocação automática ou deslocar a vista. Para todos os ratos.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:72 */
+/* Sources/Toolkit/App/SettingsIndex.swift:84 */
 "Hold this key while dragging a window to drop it on the grid. The cell under the pointer is one corner: move to the other and let go. Let go of the key to start again." = "Mantenha esta tecla premida enquanto arrasta uma janela para a largar na grelha. A célula sob o ponteiro é um canto: mova até ao outro e solte. Solte a tecla para recomeçar.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:71 */
+/* Sources/Toolkit/App/SettingsIndex.swift:83 */
 "Hold this key while dragging a window: a bar of layouts shows by the pointer. Move onto a part of one and let go." = "Mantenha esta tecla premida enquanto arrasta uma janela: aparece uma barra de disposições junto ao ponteiro. Passe sobre uma parte de uma e solte.";
 
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:71 */
@@ -1312,10 +1366,16 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:329 */
 "Hold ⌥ while dragging a band to move the bands beside it too." = "Mantenha ⌥ premida ao arrastar uma banda para mover também as bandas ao lado.";
 
+/* Sources/Toolkit/App/SettingsIndex.swift:60 */
+"Home and End go to the start and end of the line. Ctrl with the arrows moves by word, Ctrl+Backspace deletes one, and Ctrl+Home and End go to the top and bottom." = "Home e End vão para o início e o fim da linha. Ctrl com as setas avança por palavra, Ctrl+Backspace apaga uma, e Ctrl+Home e End vão para o topo e o fundo.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:60 */
+"Home, End and Ctrl with the arrows" = "Home, End e Ctrl com as setas";
+
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:42 */
 "Hours" = "Horas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:147 */
+/* Sources/Toolkit/App/SettingsIndex.swift:159 */
 "How big the recording is so far." = "O tamanho da gravação até agora.";
 
 /* Sources/Toolkit/Stats/StatsConfig.swift:40 */
@@ -1330,13 +1390,13 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:45 */
 "How far the wheel scrolls" = "Distância da deslocação da roda";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:146 */
+/* Sources/Toolkit/App/SettingsIndex.swift:158 */
 "How long it's been recording." = "Há quanto tempo está a gravar.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:102 */
+/* Sources/Toolkit/App/SettingsIndex.swift:114 */
 "How much a press moves the volume while Shift and Option are held." = "Quanto um toque muda o volume com Shift e Option premidas.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:101 */
+/* Sources/Toolkit/App/SettingsIndex.swift:113 */
 "How much each volume key press changes" = "Quanto muda cada toque nas teclas de volume";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:505 */
@@ -1348,23 +1408,26 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:109 */
 "How much of a display's width the row can use. Windows that don't fit are further along it. Each display keeps its own, and a new one starts with room for four tiles across." = "Quanto da largura de um monitor a linha pode usar. As janelas que não couberem ficam mais à frente nela. Cada monitor guarda a sua, e um monitor novo começa com espaço para quatro pré-visualizações na horizontal.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:161 */
+/* Sources/Toolkit/App/SettingsIndex.swift:173 */
 "How often Stay available acts" = "Com que frequência o Manter disponível atua";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:160 */
+/* Sources/Toolkit/App/SettingsIndex.swift:172 */
 "How Stay available keeps you available" = "Como o Manter disponível o mantém disponível";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:62 */
 "Icon and time" = "Ícone e tempo";
 
-/* Sources/Toolkit/App/SettingsTransfer.swift:84 */
+/* Sources/Toolkit/App/SettingsTransfer.swift:86 */
 "Import" = "Importar";
 
-/* Sources/Toolkit/App/SettingsTransfer.swift:82 */
+/* Sources/Toolkit/App/SettingsTransfer.swift:84 */
 "Import these settings?" = "Importar estas definições?";
 
-/* Sources/Toolkit/App/MainView.swift:528 */
+/* Sources/Toolkit/App/MainView.swift:548 */
 "Import…" = "Importar…";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:62 */
+"In the apps listed on the Keyboard page, Ctrl stays Ctrl, so Ctrl+C stops what's running. Ctrl+Shift+C and Ctrl+Shift+V copy and paste there." = "Nas aplicações da lista na página Teclado, Ctrl continua a ser Ctrl, para que Ctrl+C pare o que está a correr. Aí, Ctrl+Shift+C e Ctrl+Shift+V copiam e colam.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:108 */
 "In the Dock's order: change it in the Dock. Folders need your own list." = "Pela ordem da Dock: mude-a na Dock. As pastas precisam da sua própria lista.";
@@ -1378,19 +1441,19 @@
 /* Sources/Toolkit/App/AboutView.swift:108 */
 "Include betas" = "Incluir versões beta";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:144 */
+/* Sources/Toolkit/App/SettingsIndex.swift:156 */
 "Input" = "Entrada";
 
 /* Sources/Toolkit/App/AboutView.swift:75 */
 "Install and Relaunch" = "Instalar e reiniciar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:107 */
+/* Sources/Toolkit/App/SettingsIndex.swift:119 */
 "Install the audio driver" = "Instalar o driver de áudio";
 
 /* Sources/Toolkit/App/AboutView.swift:128 */
 "Installing %@…" = "A instalar a versão %@…";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:107 */
+/* Sources/Toolkit/App/SettingsIndex.swift:119 */
 "Installing it asks for your password, and sound stops for a moment." = "A instalação pede a sua palavra-passe, e o som para por um momento.";
 
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:186 */
@@ -1414,7 +1477,7 @@
 /* Sources/Toolkit/System/TweaksView.swift:111 */
 "It opens its windows again, but a copy in progress stops." = "Volta a abrir as suas janelas, mas uma cópia em curso para.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:109 */
+/* Sources/Toolkit/App/SettingsIndex.swift:121 */
 "It stays out of the way while it's off, and macOS keeps a small process for it. Removing it asks for your password." = "Não interfere enquanto está desativado, e o macOS mantém um pequeno processo para ele. A remoção pede a sua palavra-passe.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:60 */
@@ -1423,8 +1486,17 @@
 /* Sources/Toolkit/AIUsage/AIUsageSettingsView.swift:17 */
 "Its 5-hour and weekly limits, from its sessions in ~/.codex/sessions. New figures only come while Codex runs." = "Os seus limites de 5 horas e semanal, a partir das sessões em ~/.codex/sessions. Só há valores novos enquanto o Codex está a correr.";
 
+/* Sources/Toolkit/App/SettingsIndex.swift:56 */
+"Its Ctrl works as ⌘ and its Windows key as ⌃, so Ctrl+C, Ctrl+V and Ctrl+click do what they do on Windows, even in password fields. If the keyboard has a Windows mode, use that one." = "A tecla Ctrl funciona como ⌘ e a tecla Windows como ⌃, para que Ctrl+C, Ctrl+V e Ctrl+clique façam o que fazem no Windows, mesmo em campos de palavra-passe. Se o teclado tiver um modo Windows, use esse.";
+
 /* Sources/Toolkit/AIUsage/AIUsagePanel.swift:249 */
 "Its files have changed and can't be read. An update to the toolkit should bring this back." = "Os seus ficheiros mudaram e não podem ser lidos. Uma atualização do toolkit deverá resolver isto.";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:192 */
+"Its keys go back to macOS's, and it leaves this list." = "As teclas voltam a ser as do macOS e o teclado sai desta lista.";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:192 */
+"Its keys go back to macOS's." = "As teclas voltam a ser as do macOS.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:280 */
 "Its settings go back to macOS's, and it leaves this list." = "As definições voltam às do macOS e sai desta lista.";
@@ -1441,7 +1513,7 @@
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:96 */
 "JPEG" = "JPEG";
 
-/* Sources/Toolkit/App/AppModel.swift:32 */
+/* Sources/Toolkit/App/AppModel.swift:33 */
 "Keep Awake" = "Keep Awake";
 
 /* Sources/Toolkit/Awake/AwakePanel.swift:100 */
@@ -1450,19 +1522,19 @@
 /* Sources/Toolkit/Awake/AwakeController.swift:337 */
 "Keep Awake is off" = "Keep Awake desativado";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:149 */
+/* Sources/Toolkit/App/SettingsIndex.swift:161 */
 "Keep Awake options" = "Opções do Keep Awake";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:152 */
+/* Sources/Toolkit/App/SettingsIndex.swift:164 */
 "Keep Awake shortcut" = "Atalho do Keep Awake";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:158 */
+/* Sources/Toolkit/App/SettingsIndex.swift:170 */
 "Keep Awake status" = "Estado do Keep Awake";
 
 /* Sources/Toolkit/Awake/AwakeController.swift:347 */
 "Keep awake until" = "Manter ativo até";
 
-/* Sources/Toolkit/App/AppDelegate.swift:236 */
+/* Sources/Toolkit/App/AppDelegate.swift:260 */
 "Keep Awake, %@" = "Keep Awake, %@";
 
 /* Sources/Toolkit/System/TweaksView.swift:18 */
@@ -1471,37 +1543,46 @@
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:86 */
 "Keep the display on" = "Manter o monitor ligado";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:62 */
+/* Sources/Toolkit/App/SettingsIndex.swift:74 */
 "Keep the first row in the middle" = "Manter a primeira linha ao centro";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:113 */
 "Keeps the display on" = "Mantém o monitor ligado";
 
-/* Sources/Toolkit/App/AppModel.swift:92 */
+/* Sources/Toolkit/App/AppModel.swift:96 */
 "Keeps the Mac awake for as long as you need." = "Impede o Mac de entrar em pausa durante o tempo que precisar.";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:18 */
 "Keeps the Mac from sleeping, for a while or until you turn it off." = "Impede o Mac de entrar em pausa, durante algum tempo ou até o desativar.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:84 */
+/* Sources/Toolkit/App/SettingsIndex.swift:96 */
 "Key" = "Tecla";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:53 */
 "Key for the app's own wheel button" = "Tecla para o botão da roda da própria aplicação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:84 */
+/* Sources/Toolkit/App/SettingsIndex.swift:96 */
 "Key to stack windows" = "Tecla para empilhar janelas";
 
-/* Sources/Toolkit/Layout/LayoutSettingsView.swift:324 */
+/* Sources/Toolkit/App/AppModel.swift:27 */
 "Keyboard" = "Teclado";
+
+/* Sources/Toolkit/App/MainView.swift:92 */
+"Keyboard Settings" = "Definições do teclado";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:464 */
 "Keyboard shortcut" = "Atalho de teclado";
 
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:79 */
+"Keyboards" = "Teclados";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:63 */
+"Keys" = "Teclas";
+
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:723 */
 "Keys it presses" = "Teclas que carrega";
 
-/* Sources/Toolkit/App/MainView.swift:483 */
+/* Sources/Toolkit/App/MainView.swift:503 */
 "Language" = "Idioma";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:13 */
@@ -1537,22 +1618,22 @@
 /* Sources/Toolkit/Mixer/MixerController.swift:1469 */
 "Later" = "Mais tarde";
 
-/* Sources/Toolkit/App/MainView.swift:478 */
+/* Sources/Toolkit/App/MainView.swift:498 */
 "Launch at login" = "Abrir ao iniciar sessão";
 
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:38 */
 "Layout" = "Disposição";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:148 */
+/* Sources/Toolkit/App/SettingsIndex.swift:160 */
 "Layout of the recording in the menu bar" = "Disposição da gravação na barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:163 */
+/* Sources/Toolkit/App/SettingsIndex.swift:175 */
 "Layout of the stats" = "Disposição das estatísticas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:71 */
+/* Sources/Toolkit/App/SettingsIndex.swift:83 */
 "Layouts while dragging" = "Disposições ao arrastar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:104 */
+/* Sources/Toolkit/App/SettingsIndex.swift:116 */
 "Leave an app out of the mixer" = "Deixar uma aplicação fora do misturador";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:268 */
@@ -1564,7 +1645,7 @@
 /* Sources/Toolkit/Layout/LayoutConfig.swift:25 */
 "Left half" = "Metade esquerda";
 
-/* Sources/Toolkit/App/MainView.swift:514 */
+/* Sources/Toolkit/App/MainView.swift:534 */
 "Left to right. Drag a tool to move it, and switch its place in the menu bar on or off; one that's off keeps its place." = "Da esquerda para a direita. Arraste uma ferramenta para a mover, e ative ou desative o seu lugar na barra de menus; uma desativada mantém o seu lugar.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:508 */
@@ -1588,7 +1669,10 @@
 /* Sources/Toolkit/App/AboutView.swift:58 */
 "License" = "Licença";
 
-/* Sources/Toolkit/App/MainView.swift:508 */
+/* Sources/Toolkit/App/SettingsIndex.swift:55 */
+"Like Windows" = "Como no Windows";
+
+/* Sources/Toolkit/App/MainView.swift:528 */
 "Line" = "Linha";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:557 */
@@ -1600,7 +1684,7 @@
 /* Sources/Toolkit/Layout/LayoutConfig.swift:138 */
 "List" = "Lista";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:54 */
+/* Sources/Toolkit/App/SettingsIndex.swift:66 */
 "List or previews" = "Lista ou pré-visualizações";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:152 */
@@ -1615,16 +1699,19 @@
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:116 */
 "Look" = "Aspeto";
 
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:87 */
+"Look for connected keyboards again" = "Procurar de novo teclados ligados";
+
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:105 */
 "Look for connected mice again" = "Procurar de novo os ratos ligados";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:58 */
 "Look in the menu bar" = "Aspeto na barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:150 */
+/* Sources/Toolkit/App/SettingsIndex.swift:162 */
 "Look of Keep Awake in the menu bar" = "Aspeto do Keep Awake na barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:97 */
+/* Sources/Toolkit/App/SettingsIndex.swift:109 */
 "Look of the mixer in the menu bar" = "Aspeto do misturador na barra de menus";
 
 /* Sources/Toolkit/Mixer/Equalizer.swift:132 */
@@ -1636,7 +1723,7 @@
 /* Sources/Toolkit/App/PermissionsSheet.swift:55 */
 "macOS asks for each one, or opens System Settings, where you turn on MacOS Toolkit. They're also on the Permissions page, where they can be revoked." = "O macOS pede cada uma, ou abre as Definições do Sistema, onde ativa o MacOS Toolkit. Também estão na página Permissões, onde podem ser revogadas.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:185 */
+/* Sources/Toolkit/App/SettingsIndex.swift:197 */
 "macOS background tasks" = "Tarefas do macOS em segundo plano";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:79 */
@@ -1669,7 +1756,7 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:134 */
 "macOS's app switcher is off while the switcher has ⌘Tab." = "O seletor de aplicações do macOS fica desativado enquanto o Window Switcher tiver ⌘Tab.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:118 */
+/* Sources/Toolkit/App/SettingsIndex.swift:130 */
 "macOS's own screenshot shortcuts are off only where they clash with these. ⌃ counts if it's held when the capture happens: at the end of the drag, or at the click on a window." = "Os atalhos de captura do próprio macOS só ficam desativados onde coincidem com estes. ⌃ conta se estiver premido no momento da captura: no fim do arrasto, ou no clique numa janela.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:533 */
@@ -1678,8 +1765,14 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:135 */
 "macOS's ⌘Tab app switcher works as usual alongside this." = "O seletor de aplicações ⌘Tab do macOS funciona como de costume ao lado deste.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:93 */
+/* Sources/Toolkit/App/SettingsIndex.swift:105 */
 "Main volume and output" = "Volume principal e saída";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:17 */
+"Make a keyboard work as it does on Windows, and more for each keyboard." = "Um teclado a funcionar como no Windows, e mais para cada teclado.";
+
+/* Sources/Toolkit/App/AppModel.swift:90 */
+"Make a keyboard work as it does on Windows." = "Um teclado a funcionar como no Windows.";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:38 */
 "Maximize" = "Maximizar";
@@ -1714,7 +1807,7 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:15 */
 "Menu bar settings" = "Definições da barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:145 */
+/* Sources/Toolkit/App/SettingsIndex.swift:157 */
 "Menu Bar While Recording" = "Barra de menus durante a gravação";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:117 */
@@ -1729,7 +1822,7 @@
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:151 */
 "Microphone access is off for MacOS Toolkit in System Settings." = "O acesso ao microfone está desativado para o MacOS Toolkit nas Definições do Sistema.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:144 */
+/* Sources/Toolkit/App/SettingsIndex.swift:156 */
 "Microphone for recordings" = "Microfone para as gravações";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:174 */
@@ -1738,7 +1831,7 @@
 /* Sources/Toolkit/Mixer/Equalizer.swift:67 */
 "Mid" = "Médios";
 
-/* Sources/Toolkit/App/AppDelegate.swift:580 */
+/* Sources/Toolkit/App/AppDelegate.swift:604 */
 "Minimize" = "Minimizar";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:31 */
@@ -1762,7 +1855,7 @@
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:72 */
 "Mixer" = "Misturador";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:96 */
+/* Sources/Toolkit/App/SettingsIndex.swift:108 */
 "Mixer options" = "Opções do misturador";
 
 /* Sources/Toolkit/Dock/DockRings.swift:82 */
@@ -1774,7 +1867,7 @@
 /* Sources/Toolkit/Mouse/HID.swift:123 */
 "Mouse" = "Rato";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:178 */
+/* Sources/Toolkit/App/SettingsIndex.swift:190 */
 "Mouse button" = "Botão do rato";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:449 */
@@ -1789,7 +1882,7 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:50 */
 "Mouse pointer settings" = "Definições do cursor do rato";
 
-/* Sources/Toolkit/App/MainView.swift:91 */
+/* Sources/Toolkit/App/MainView.swift:92 */
 "Mouse Settings" = "Definições do rato";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:157 */
@@ -1837,10 +1930,10 @@
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:137 */
 "New Folder" = "Nova pasta";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:116 */
+/* Sources/Toolkit/App/SettingsIndex.swift:128 */
 "New Text File" = "Novo ficheiro de texto";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:116 */
+/* Sources/Toolkit/App/SettingsIndex.swift:128 */
 "New text file from the right-click menu" = "Novo ficheiro de texto a partir do menu de atalhos";
 
 /* Sources/Toolkit/Dock/DockRingPanel.swift:713 */
@@ -1875,6 +1968,9 @@
 
 /* Sources/Toolkit/Dock/DockRingPanel.swift:752 */
 "No app has that name" = "Nenhuma aplicação tem esse nome";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:97 */
+"No keyboard connected" = "Nenhum teclado ligado";
 
 /* Sources/Toolkit/Switcher/SwitcherPanel.swift:64 */
 "No matches" = "Sem resultados";
@@ -1927,7 +2023,7 @@
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:104 */
 "Notification" = "Notificação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:156 */
+/* Sources/Toolkit/App/SettingsIndex.swift:168 */
 "Notification when Keep Awake ends" = "Notificação quando o Keep Awake termina";
 
 /* Sources/Toolkit/Stats/StatsConfig.swift:99 */
@@ -2011,7 +2107,7 @@
 /* Sources/Toolkit/System/TweaksView.swift:46 */
 "Only open apps" = "Só aplicações abertas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:194 */
+/* Sources/Toolkit/App/SettingsIndex.swift:206 */
 "Only open apps in the Dock" = "Só aplicações abertas na Dock";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:155 */
@@ -2035,7 +2131,7 @@
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:66 */
 "Open in %@" = "Abrir no %@";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:68 */
+/* Sources/Toolkit/App/SettingsIndex.swift:80 */
 "Open on the previous window" = "Abrir na janela anterior";
 
 /* Sources/Toolkit/System/TweaksView.swift:92 */
@@ -2047,22 +2143,22 @@
 /* Sources/Toolkit/Stats/DiskMap.swift:68 */
 "Open System Settings…" = "Abrir Definições do Sistema…";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:89 */
+/* Sources/Toolkit/App/SettingsIndex.swift:101 */
 "Open the grid" = "Abrir a grelha";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:64 */
+/* Sources/Toolkit/App/SettingsIndex.swift:76 */
 "Open the switcher" = "Abrir o Window Switcher";
 
 /* Sources/Toolkit/Dock/DockRingPanel.swift:725 */
 "Open, no windows" = "Aberta, sem janelas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:173 */
+/* Sources/Toolkit/App/SettingsIndex.swift:185 */
 "Opening" = "Abrir";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:173 */
+/* Sources/Toolkit/App/SettingsIndex.swift:185 */
 "Opening the Floating Dock" = "Abrir a Dock Flutuante";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:175 */
+/* Sources/Toolkit/App/SettingsIndex.swift:187 */
 "Opens" = "Abre";
 
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:67 */
@@ -2073,6 +2169,9 @@
 
 /* Sources/Toolkit/App/MenuBarOrderView.swift:66 */
 "Open…" = "Abrir…";
+
+/* Sources/Toolkit/Keyboard/KeyboardConfig.swift:12 */
+"Option (⌥)" = "Opção (⌥)";
 
 /* Sources/Toolkit/App/PermissionsSheet.swift:98 */
 "Optional" = "Opcional";
@@ -2086,7 +2185,7 @@
 /* Sources/Toolkit/App/AboutView.swift:54 */
 "Or suggest something." = "Ou sugira algo.";
 
-/* Sources/Toolkit/App/MainView.swift:514 */
+/* Sources/Toolkit/App/MainView.swift:534 */
 "Order" = "Ordem";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:19 */
@@ -2101,16 +2200,16 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:401 */
 "Output" = "Saída";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:89 */
+/* Sources/Toolkit/App/SettingsIndex.swift:101 */
 "Over the display with the focused window." = "Sobre o monitor com a janela em foco.";
 
 /* Sources/Toolkit/AIUsage/AIUsagePanel.swift:87 */
 "Overview" = "Visão geral";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:135 */
+/* Sources/Toolkit/App/SettingsIndex.swift:147 */
 "Padding" = "Margem";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:135 */
+/* Sources/Toolkit/App/SettingsIndex.swift:147 */
 "Padding around window screenshots" = "Margem à volta das capturas de janelas";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:292 */
@@ -2122,10 +2221,10 @@
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:59 */
 "Panels" = "Painéis";
 
-/* Sources/Toolkit/App/AppDelegate.swift:574 */
+/* Sources/Toolkit/App/AppDelegate.swift:598 */
 "Paste" = "Colar";
 
-/* Sources/Toolkit/App/AppDelegate.swift:308 */
+/* Sources/Toolkit/App/AppDelegate.swift:332 */
 "Pause Recording" = "Pausar gravação";
 
 /* Sources/Toolkit/App/AboutView.swift:35 */
@@ -2146,7 +2245,7 @@
 /* Sources/Toolkit/AIUsage/AIUsagePanel.swift:289 */
 "Period" = "Período";
 
-/* Sources/Toolkit/App/AppModel.swift:37 */
+/* Sources/Toolkit/App/AppModel.swift:38 */
 "Permissions" = "Permissões";
 
 /* Sources/Toolkit/App/WelcomeView.swift:39 */
@@ -2158,22 +2257,22 @@
 /* Sources/Toolkit/System/TweaksView.swift:92 */
 "Photos opens when one is connected." = "A aplicação Fotografias abre quando um é ligado.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:87 */
+/* Sources/Toolkit/App/SettingsIndex.swift:99 */
 "Pick a window of a stack by number" = "Escolher uma janela da pilha pelo número";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:87 */
+/* Sources/Toolkit/App/SettingsIndex.swift:99 */
 "Pick one" = "Escolher uma";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:26 */
 "Pick two corners" = "Escolha dois cantos";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:58 */
+/* Sources/Toolkit/App/SettingsIndex.swift:70 */
 "Pictures" = "Imagens";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:42 */
 "Pictures keep updating while the switcher is open, so video plays. Uses more power." = "As imagens continuam a atualizar enquanto o Window Switcher está aberto, por isso os vídeos reproduzem. Gasta mais energia.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:58 */
+/* Sources/Toolkit/App/SettingsIndex.swift:70 */
 "Pictures of the windows" = "Imagens das janelas";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:60 */
@@ -2182,22 +2281,22 @@
 /* Sources/Toolkit/Dock/FloatingDockController.swift:526 */
 "Pinned" = "Fixas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:85 */
+/* Sources/Toolkit/App/SettingsIndex.swift:97 */
 "Place" = "Posição";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:29 */
 "Place the window" = "Colocar a janela";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:77 */
+/* Sources/Toolkit/App/SettingsIndex.swift:89 */
 "Placement" = "Posição";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:181 */
+/* Sources/Toolkit/App/SettingsIndex.swift:193 */
 "Places on the ring" = "Lugares no anel";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:162 */
 "Plain" = "Normal";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:91 */
+/* Sources/Toolkit/App/SettingsIndex.swift:103 */
 "Plain keys adjust the window" = "As teclas sozinhas ajustam a janela";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:616 */
@@ -2206,7 +2305,7 @@
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:96 */
 "PNG" = "PNG";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:129 */
+/* Sources/Toolkit/App/SettingsIndex.swift:141 */
 "PNG is lossless. JPEG and HEIC are much smaller. The clipboard always gets PNG." = "PNG não perde qualidade. JPEG e HEIC são muito mais pequenos. O clipboard recebe sempre PNG.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:40 */
@@ -2257,7 +2356,7 @@
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:134 */
 "Preview" = "Beta";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:56 */
+/* Sources/Toolkit/App/SettingsIndex.swift:68 */
 "Preview Layout" = "Disposição das pré-visualizações";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:139 */
@@ -2299,7 +2398,7 @@
 /* Sources/Toolkit/Stats/StatsConfig.swift:29 */
 "PWR" = "ENER";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:138 */
+/* Sources/Toolkit/App/SettingsIndex.swift:150 */
 "Quality" = "Qualidade";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:16 */
@@ -2308,7 +2407,7 @@
 /* Sources/Toolkit/System/TweaksView.swift:42 */
 "Quicker Mission Control" = "Mission Control mais rápido";
 
-/* Sources/Toolkit/App/ToolkitPanel.swift:98 */
+/* Sources/Toolkit/App/ToolkitPanel.swift:99 */
 "Quit" = "Sair";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:270 */
@@ -2320,7 +2419,7 @@
 /* Sources/Toolkit/System/TweaksView.swift:66 */
 "Quit Finder from its menu" = "Sair do Finder pelo seu menu";
 
-/* Sources/Toolkit/App/AppDelegate.swift:562 */
+/* Sources/Toolkit/App/AppDelegate.swift:586 */
 "Quit MacOS Toolkit" = "Sair do MacOS Toolkit";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:33 */
@@ -2362,43 +2461,43 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:110 */
 "Record" = "Gravar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:142 */
+/* Sources/Toolkit/App/SettingsIndex.swift:154 */
 "Record system audio" = "Gravar o áudio do sistema";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:143 */
+/* Sources/Toolkit/App/SettingsIndex.swift:155 */
 "Record the microphone" = "Gravar o microfone";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:84 */
 "Recording" = "Gravação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:146 */
+/* Sources/Toolkit/App/SettingsIndex.swift:158 */
 "Recording duration in the menu bar" = "Duração da gravação na barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:139 */
+/* Sources/Toolkit/App/SettingsIndex.swift:151 */
 "Recording frame rate" = "Taxa de fotogramas da gravação";
 
-/* Sources/Toolkit/App/AppDelegate.swift:230 */
+/* Sources/Toolkit/App/AppDelegate.swift:254 */
 "Recording paused. Click to stop, right-click for more." = "Gravação em pausa. Clique para parar, clique com o botão direito para mais.";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:166 */
 "Recording Quality" = "Qualidade da gravação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:138 */
+/* Sources/Toolkit/App/SettingsIndex.swift:150 */
 "Recording quality" = "Qualidade da gravação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:147 */
+/* Sources/Toolkit/App/SettingsIndex.swift:159 */
 "Recording size in the menu bar" = "Tamanho da gravação na barra de menus";
 
-/* Sources/Toolkit/App/AppDelegate.swift:231 */
+/* Sources/Toolkit/App/AppDelegate.swift:255 */
 "Recording. Click to stop, right-click to pause." = "A gravar. Clique para parar, clique com o botão direito para pausar.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:137 */
+/* Sources/Toolkit/App/SettingsIndex.swift:149 */
 "Recordings" = "Gravações";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:121 */
+/* Sources/Toolkit/App/SettingsIndex.swift:133 */
 "Recordings, the timer and options. Stops a recording." = "Gravações, o temporizador e as opções. Para uma gravação.";
 
-/* Sources/Toolkit/App/AppDelegate.swift:570 */
+/* Sources/Toolkit/App/AppDelegate.swift:594 */
 "Redo" = "Refazer";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:102 */
@@ -2413,7 +2512,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:71 */
 "Remove" = "Remover";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:109 */
+/* Sources/Toolkit/App/SettingsIndex.swift:121 */
 "Remove the audio driver" = "Remover o driver de áudio";
 
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:153 */
@@ -2425,11 +2524,17 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:265 */
 "Rename" = "Alterar nome";
 
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:178 */
+"Rename Keyboard" = "Mudar o nome do teclado";
+
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:263 */
 "Rename Mouse" = "Alterar nome do rato";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:338 */
 "Rename, copy, reset or forget this mouse" = "Mudar o nome, copiar, repor ou esquecer este rato";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:238 */
+"Rename, reset or forget this keyboard" = "Mudar o nome, repor ou esquecer este teclado";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:320 */
 "Rename…" = "Alterar nome…";
@@ -2467,10 +2572,10 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:30 */
 "Restore macOS behavior on quit" = "Repor o comportamento do macOS ao sair";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:76 */
+/* Sources/Toolkit/App/SettingsIndex.swift:88 */
 "Restore the size when dragged away" = "Repor o tamanho ao arrastar para fora";
 
-/* Sources/Toolkit/App/AppDelegate.swift:308 */
+/* Sources/Toolkit/App/AppDelegate.swift:332 */
 "Resume Recording" = "Retomar gravação";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:285 */
@@ -2512,43 +2617,43 @@
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:43 */
 "Right ⌘" = "⌘ direito";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:177 */
+/* Sources/Toolkit/App/SettingsIndex.swift:189 */
 "Right ⌘ and an app's letter" = "⌘ direito e a letra de uma aplicação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:114 */
+/* Sources/Toolkit/App/SettingsIndex.swift:126 */
 "Right-Click Menu" = "Menu de atalhos";
 
 /* Sources/Toolkit/Mixer/Equalizer.swift:145 */
 "Rock" = "Rock";
 
-/* Sources/Toolkit/App/MainView.swift:503 */
+/* Sources/Toolkit/App/MainView.swift:523 */
 "Roomy" = "Amplo";
 
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:96 */
 "Round" = "Redondo";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:61 */
+/* Sources/Toolkit/App/SettingsIndex.swift:73 */
 "Rows" = "Linhas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:56 */
+/* Sources/Toolkit/App/SettingsIndex.swift:68 */
 "Rows of pictures, or one row that slides along as you go, with dots below for where you are in it." = "Linhas de imagens, ou uma só linha que desliza à medida que avança, com pontos por baixo a mostrar onde está.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:61 */
+/* Sources/Toolkit/App/SettingsIndex.swift:73 */
 "Rows of the grid" = "Linhas da grelha";
 
-/* Sources/Toolkit/App/MainView.swift:512 */
+/* Sources/Toolkit/App/MainView.swift:532 */
 "Same" = "Igual";
 
 /* Sources/Toolkit/App/GeneralConfig.swift:30 */
 "Same as macOS" = "Predefinição do sistema";
 
-/* Sources/Toolkit/App/MainView.swift:525 */
+/* Sources/Toolkit/App/MainView.swift:545 */
 "Save every setting to a file, or load them from one." = "Guardar todas as definições num ficheiro, ou carregá-las de um.";
 
 /* Sources/Toolkit/System/TweaksView.swift:82 */
 "Save new documents to iCloud" = "Guardar documentos novos no iCloud";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:128 */
+/* Sources/Toolkit/App/SettingsIndex.swift:140 */
 "Save to" = "Guardar em";
 
 /* Sources/Toolkit/Stats/DiskMap.swift:31 */
@@ -2560,7 +2665,7 @@
 /* Sources/Toolkit/Stats/DiskMap.swift:60 */
 "Scanned %@." = "Analisado %@.";
 
-/* Sources/Toolkit/App/AppModel.swift:31 */
+/* Sources/Toolkit/App/AppModel.swift:32 */
 "Screen Capture" = "Captura de Ecrã";
 
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:42 */
@@ -2569,7 +2674,7 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:180 */
 "Screen Capture Settings…" = "Definições da Captura de Ecrã…";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:118 */
+/* Sources/Toolkit/App/SettingsIndex.swift:130 */
 "Screen capture shortcuts" = "Atalhos da captura de ecrã";
 
 /* Sources/Toolkit/App/Permissions.swift:16 */
@@ -2578,7 +2683,7 @@
 /* Sources/Toolkit/Capture/CaptureController.swift:434 */
 "Screen Recording %@ at %@" = "Gravação do ecrã %@ às %@";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:137 */
+/* Sources/Toolkit/App/SettingsIndex.swift:149 */
 "Screen recording settings" = "Definições das gravações do ecrã";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:83 */
@@ -2587,22 +2692,22 @@
 /* Sources/Toolkit/Capture/CaptureController.swift:416 */
 "Screenshot %@ at %@" = "Captura de ecrã %@ às %@";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:129 */
+/* Sources/Toolkit/App/SettingsIndex.swift:141 */
 "Screenshot format" = "Formato das capturas de ecrã";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:120 */
+/* Sources/Toolkit/App/SettingsIndex.swift:132 */
 "Screenshot of an area" = "Captura de uma área";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:119 */
+/* Sources/Toolkit/App/SettingsIndex.swift:131 */
 "Screenshot of the display" = "Captura do ecrã inteiro";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:127 */
+/* Sources/Toolkit/App/SettingsIndex.swift:139 */
 "Screenshot settings" = "Definições das capturas de ecrã";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:127 */
+/* Sources/Toolkit/App/SettingsIndex.swift:139 */
 "Screenshots" = "Capturas de ecrã";
 
-/* Sources/Toolkit/App/AppModel.swift:91 */
+/* Sources/Toolkit/App/AppModel.swift:95 */
 "Screenshots and small screen recordings." = "Capturas de ecrã e gravações curtas do ecrã.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:16 */
@@ -2611,7 +2716,7 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:47 */
 "Scroll direction" = "Direção da deslocação";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:195 */
+/* Sources/Toolkit/App/SettingsIndex.swift:207 */
 "Scroll on a Dock icon for its windows" = "Deslocar num ícone da Dock para as suas janelas";
 
 /* Sources/Toolkit/System/TweaksView.swift:48 */
@@ -2626,13 +2731,13 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:22 */
 "Scrolling and button settings are not active yet. They need the Accessibility permission." = "As definições de deslocação e dos botões ainda não estão ativas. Precisam da permissão de Acessibilidade.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:112 */
+/* Sources/Toolkit/App/SettingsIndex.swift:124 */
 "Scrolling is never changed: a swipe over something that can still scroll sideways, like the column view, scrolls it. The swipe goes back or forward once it's at the edge." = "A deslocação nunca muda: deslizar sobre algo que ainda se desloca na horizontal, como a vista em colunas, desloca-o. O gesto recua ou avança quando chega à margem.";
 
 /* Sources/Toolkit/System/TweaksView.swift:48 */
 "Scrolling up on an app's icon shows its windows." = "Deslocar para cima no ícone de uma aplicação mostra as suas janelas.";
 
-/* Sources/Toolkit/App/MainView.swift:215 */
+/* Sources/Toolkit/App/MainView.swift:223 */
 "Search" = "Pesquisar";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:27 */
@@ -2641,13 +2746,13 @@
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:18 */
 "Search every app" = "Procurar todas as aplicações";
 
-/* Sources/Toolkit/App/ToolkitPanel.swift:47 */
+/* Sources/Toolkit/App/ToolkitPanel.swift:48 */
 "See what's new and install" = "Ver o que há de novo e instalar";
 
-/* Sources/Toolkit/App/AppDelegate.swift:575 */
+/* Sources/Toolkit/App/AppDelegate.swift:599 */
 "Select All" = "Selecionar tudo";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:111 */
+/* Sources/Toolkit/App/SettingsIndex.swift:123 */
 "Select files, press ⌘X or choose Cut from the right-click menu, open another folder, press ⌘V." = "Selecione ficheiros, prima ⌘X ou escolha Cortar no menu de atalhos, abra outra pasta, prima ⌘V.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:750 */
@@ -2656,34 +2761,34 @@
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:43 */
 "Separate" = "Separadas";
 
-/* Sources/Toolkit/App/MainView.swift:506 */
+/* Sources/Toolkit/App/MainView.swift:526 */
 "Separator" = "Separador";
 
-/* Sources/Toolkit/App/MainView.swift:510 */
+/* Sources/Toolkit/App/MainView.swift:530 */
 "Separator within a tool" = "Separador numa ferramenta";
 
-/* Sources/Toolkit/App/MainView.swift:438 */
+/* Sources/Toolkit/App/MainView.swift:458 */
 "Separator.none" = "Nenhum";
 
 /* Sources/Toolkit/Stats/StatsConfig.swift:80 */
 "Settings" = "Definições";
 
-/* Sources/Toolkit/App/MainView.swift:525 */
+/* Sources/Toolkit/App/MainView.swift:545 */
 "Settings file" = "Ficheiro de definições";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:38 */
 "Settings for all mice" = "Definições de todos os ratos";
 
-/* Sources/Toolkit/App/AppDelegate.swift:559 */
+/* Sources/Toolkit/App/AppDelegate.swift:583 */
 "Settings…" = "Definições…";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:83 */
+/* Sources/Toolkit/App/SettingsIndex.swift:95 */
 "Several windows in one slot, one shown at a time, with tabs to switch between them." = "Várias janelas numa zona, uma de cada vez, com separadores para alternar entre elas.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:136 */
+/* Sources/Toolkit/App/SettingsIndex.swift:148 */
 "Shadow" = "Sombra";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:136 */
+/* Sources/Toolkit/App/SettingsIndex.swift:148 */
 "Shadow of window screenshots" = "Sombra das capturas de janelas";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:553 */
@@ -2698,7 +2803,7 @@
 /* Sources/Toolkit/UI/Shortcut.swift:64 */
 "Shortcut.none" = "Nenhum";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:118 */
+/* Sources/Toolkit/App/SettingsIndex.swift:130 */
 "Shortcuts" = "Atalhos";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:642 */
@@ -2710,13 +2815,13 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:170 */
 "Show Clicks" = "Mostrar cliques do rato";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:141 */
+/* Sources/Toolkit/App/SettingsIndex.swift:153 */
 "Show clicks" = "Mostrar cliques do rato";
 
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:169 */
 "Show Cursor" = "Mostrar cursor do rato";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:140 */
+/* Sources/Toolkit/App/SettingsIndex.swift:152 */
 "Show cursor" = "Mostrar cursor do rato";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:463 */
@@ -2737,7 +2842,7 @@
 /* Sources/Toolkit/App/SettingsSearch.swift:55 */
 "Show Mouse in the menu bar" = "Mostrar o Rato na barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:66 */
+/* Sources/Toolkit/App/SettingsIndex.swift:78 */
 "Show on" = "Mostrar em";
 
 /* Sources/Toolkit/App/SettingsSearch.swift:52 */
@@ -2755,8 +2860,11 @@
 /* Sources/Toolkit/System/TweaksView.swift:39 */
 "Show the Dock without delay" = "Mostrar a Dock sem atraso";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:81 */
+/* Sources/Toolkit/App/SettingsIndex.swift:93 */
 "Show the dots" = "Mostrar os pontos";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:163 */
+"Show this keyboard's settings" = "Mostrar as definições deste teclado";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:233 */
 "Show this mouse's settings" = "Mostrar as definições deste rato";
@@ -2764,13 +2872,13 @@
 /* Sources/Toolkit/App/SettingsSearch.swift:56 */
 "Show Window Layout in the menu bar" = "Mostrar o Gestor de Janelas na barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:97 */
+/* Sources/Toolkit/App/SettingsIndex.swift:109 */
 "Shown when it's in the menu bar, which is set at the top of the page." = "Usado quando está na barra de menus, o que se define no topo da página.";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:40 */
 "Shows the last picture of each window at once, and a new one a moment later." = "Mostra logo a última imagem de cada janela, e uma nova pouco depois.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:131 */
+/* Sources/Toolkit/App/SettingsIndex.swift:143 */
 "Shutter sound" = "Som do obturador";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:122 */
@@ -2791,13 +2899,13 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:40 */
 "Size it from the middle" = "Mudar o tamanho a partir do meio";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:60 */
+/* Sources/Toolkit/App/SettingsIndex.swift:72 */
 "Size of the previews" = "Tamanho das pré-visualizações";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:92 */
+/* Sources/Toolkit/App/SettingsIndex.swift:104 */
 "Sizes at the outer edge" = "Tamanhos na margem exterior";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:59 */
+/* Sources/Toolkit/App/SettingsIndex.swift:71 */
 "Sizing" = "Tamanho";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:500 */
@@ -2806,7 +2914,7 @@
 /* Sources/Toolkit/Switcher/SwitcherConfig.swift:34 */
 "Small" = "Pequeno";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:57 */
+/* Sources/Toolkit/App/SettingsIndex.swift:69 */
 "Small and medium icons sit in the bar, beside the app's name. Large ones are in the top right corner of the picture, with the app's badge." = "Os ícones pequenos e médios ficam na barra, ao lado do nome da aplicação. Os grandes ficam no canto superior direito da imagem, com o emblema da aplicação.";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:61 */
@@ -2827,10 +2935,10 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:569 */
 "Smooth scrolling" = "Deslocação suave";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:70 */
+/* Sources/Toolkit/App/SettingsIndex.swift:82 */
 "Snap at the edges" = "Encaixar nas margens";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:80 */
+/* Sources/Toolkit/App/SettingsIndex.swift:92 */
 "Snap Grid" = "Grelha de encaixe";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:47 */
@@ -2839,13 +2947,13 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:256 */
 "Snap windows to halves, quarters and thirds, or place them on a grid." = "Encaixe janelas em metades, quartos e terços, ou coloque-as numa grelha.";
 
-/* Sources/Toolkit/App/AppModel.swift:88 */
+/* Sources/Toolkit/App/AppModel.swift:92 */
 "Snap windows to halves, quarters, thirds or a grid." = "Encaixe janelas em metades, quartos, terços ou numa grelha.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:322 */
 "Snapping" = "Encaixe";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:69 */
+/* Sources/Toolkit/App/SettingsIndex.swift:81 */
 "Snapping windows by dragging" = "Encaixar janelas ao arrastar";
 
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:40 */
@@ -2857,7 +2965,7 @@
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:106 */
 "Sound" = "Som";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:157 */
+/* Sources/Toolkit/App/SettingsIndex.swift:169 */
 "Sound when Keep Awake ends" = "Som quando o Keep Awake termina";
 
 /* Sources/Toolkit/App/AboutView.swift:46 */
@@ -2866,16 +2974,16 @@
 /* Sources/Toolkit/UI/Shortcut.swift:106 */
 "Space" = "Espaço";
 
-/* Sources/Toolkit/App/MainView.swift:499 */
+/* Sources/Toolkit/App/MainView.swift:519 */
 "Space between items" = "Espaçamento entre itens";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:16 */
 "Space between menu bar items" = "Espaçamento entre itens da barra de menus";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:78 */
+/* Sources/Toolkit/App/SettingsIndex.swift:90 */
 "Space between windows and around the edges of the display. macOS's own window margins follow it." = "Espaço entre janelas e à volta das margens do monitor. As margens de janelas do próprio macOS seguem-no.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:126 */
+/* Sources/Toolkit/App/SettingsIndex.swift:138 */
 "Space switches to clicking a window, and T to a screenshot." = "Espaço muda para clicar numa janela, e T para uma captura.";
 
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:61 */
@@ -2890,19 +2998,19 @@
 /* Sources/Toolkit/Stats/StatsConfig.swift:27 */
 "SSD" = "SSD";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:86 */
+/* Sources/Toolkit/App/SettingsIndex.swift:98 */
 "Stack Shortcuts" = "Atalhos das pilhas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:86 */
+/* Sources/Toolkit/App/SettingsIndex.swift:98 */
 "Stack shortcuts" = "Atalhos das pilhas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:83 */
+/* Sources/Toolkit/App/SettingsIndex.swift:95 */
 "Stack windows" = "Empilhar janelas";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:53 */
 "Stack with the window under it" = "Empilhar com a janela por baixo";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:82 */
+/* Sources/Toolkit/App/SettingsIndex.swift:94 */
 "Stacks" = "Pilhas";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:323 */
@@ -2914,7 +3022,7 @@
 /* Sources/Toolkit/Awake/AwakePanel.swift:154 */
 "Start" = "Iniciar";
 
-/* Sources/Toolkit/App/MainView.swift:479 */
+/* Sources/Toolkit/App/MainView.swift:499 */
 "Start in the menu bar when you log in." = "Começar na barra de menus quando inicia sessão.";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:30 */
@@ -2926,7 +3034,7 @@
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:190 */
 "Starting the driver…" = "A iniciar o driver…";
 
-/* Sources/Toolkit/App/MainView.swift:477 */
+/* Sources/Toolkit/App/MainView.swift:497 */
 "Startup" = "Arranque";
 
 /* Sources/Toolkit/Stats/DiskSpace.swift:289 */
@@ -2935,13 +3043,13 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:11 */
 "Startup settings" = "Definições de arranque";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:166 */
+/* Sources/Toolkit/App/SettingsIndex.swift:178 */
 "Stat panels" = "Painéis das estatísticas";
 
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:65 */
 "Stats" = "Estatísticas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:162 */
+/* Sources/Toolkit/App/SettingsIndex.swift:174 */
 "Stats in the menu bar" = "Estatísticas na barra de menus";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:109 */
@@ -2956,25 +3064,25 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:158 */
 "Still rough in places. The windows not shown wait behind the shown one, at the same size. One dragged out, resized so it no longer fits, closed or minimized leaves the stack; with one left, it gets the whole slot back." = "Ainda pouco polido em alguns pontos. As janelas não mostradas esperam atrás da mostrada, com o mesmo tamanho. Uma arrastada para fora, redimensionada de forma a já não caber, fechada ou minimizada sai da pilha; quando sobra uma, volta a ter a zona inteira.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:75 */
+/* Sources/Toolkit/App/SettingsIndex.swift:87 */
 "Stop at the edge between displays" = "Parar na margem entre monitores";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:92 */
 "Stop on battery below" = "Parar com a bateria abaixo de";
 
-/* Sources/Toolkit/App/AppDelegate.swift:309 */
+/* Sources/Toolkit/App/AppDelegate.swift:333 */
 "Stop Recording" = "Parar a gravação";
 
 /* Sources/Toolkit/System/TweaksView.swift:132 */
 "Stops at the next restart" = "Para no próximo reinício";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:54 */
+/* Sources/Toolkit/App/SettingsIndex.swift:66 */
 "Style" = "Estilo";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:73 */
+/* Sources/Toolkit/App/SettingsIndex.swift:85 */
 "Suggest windows for the rest" = "Sugerir janelas para o resto";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:74 */
+/* Sources/Toolkit/App/SettingsIndex.swift:86 */
 "Suggest windows from other displays" = "Sugerir janelas de outros monitores";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:277 */
@@ -2983,16 +3091,16 @@
 /* Sources/Toolkit/Stats/StatsPanel.swift:181 */
 "Swap used" = "Swap utilizado";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:113 */
+/* Sources/Toolkit/App/SettingsIndex.swift:125 */
 "Swipe back and forward" = "Deslizar para recuar e avançar";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:53 */
+/* Sources/Toolkit/App/SettingsIndex.swift:65 */
 "Switcher appearance" = "Apresentação do Window Switcher";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:63 */
+/* Sources/Toolkit/App/SettingsIndex.swift:75 */
 "Switcher shortcut" = "Atalho do Window Switcher";
 
-/* Sources/Toolkit/App/MainView.swift:285 */
+/* Sources/Toolkit/App/MainView.swift:293 */
 "System" = "Sistema";
 
 /* Sources/Toolkit/Stats/DiskSpace.swift:287 */
@@ -3001,7 +3109,7 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:171 */
 "System Audio" = "Áudio do sistema";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:142 */
+/* Sources/Toolkit/App/SettingsIndex.swift:154 */
 "System audio" = "Áudio do sistema";
 
 /* Sources/Toolkit/App/Permissions.swift:17 */
@@ -3013,7 +3121,7 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:71 */
 "System Settings" = "Definições do Sistema";
 
-/* Sources/Toolkit/App/AppModel.swift:33 */
+/* Sources/Toolkit/App/AppModel.swift:34 */
 "System Stats" = "Monitor do Sistema";
 
 /* Sources/Toolkit/Stats/StatsController.swift:339 */
@@ -3034,22 +3142,25 @@
 /* Sources/Toolkit/Layout/LayoutConfig.swift:52 */
 "Take the window out of its stack" = "Tirar a janela da sua pilha";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:117 */
+/* Sources/Toolkit/App/SettingsIndex.swift:129 */
 "Terminal" = "Terminal";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:117 */
+/* Sources/Toolkit/App/SettingsIndex.swift:129 */
 "Terminal to open folders in" = "Terminal onde abrir as pastas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:124 */
+/* Sources/Toolkit/App/SettingsIndex.swift:54 */
+"Terminals, where Ctrl+C stops what's running. Ctrl+Shift+C and Ctrl+Shift+V copy and paste there." = "Terminais, onde Ctrl+C para o que está a correr. Aí, Ctrl+Shift+C e Ctrl+Shift+V copiam e colam.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:136 */
 "Text" = "Texto";
 
 /* Sources/Toolkit/Capture/CaptureThumbnail.swift:270 */
 "Text Copied" = "Texto copiado";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:126 */
+/* Sources/Toolkit/App/SettingsIndex.swift:138 */
 "Text from an area" = "Texto de uma área";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:124 */
+/* Sources/Toolkit/App/SettingsIndex.swift:136 */
 "Text from the screen" = "Texto do ecrã";
 
 /* Sources/Toolkit/Capture/SelectionOverlay.swift:609 */
@@ -3058,7 +3169,7 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:160 */
 "That display" = "Esse monitor";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:87 */
+/* Sources/Toolkit/App/SettingsIndex.swift:99 */
 "That window of the stack, by number." = "Essa janela da pilha, pelo número.";
 
 /* Sources/Toolkit/App/Updater.swift:286 */
@@ -3067,10 +3178,10 @@
 /* Sources/Toolkit/App/AboutView.swift:136 */
 "The app restarts when it's done." = "A aplicação reinicia quando terminar.";
 
-/* Sources/Toolkit/App/MainView.swift:488 */
+/* Sources/Toolkit/App/MainView.swift:508 */
 "The app shows it after a restart." = "Aplica-se depois de reiniciar a aplicação.";
 
-/* Sources/Toolkit/App/MainView.swift:475 */
+/* Sources/Toolkit/App/MainView.swift:495 */
 "The app's own settings: startup, language, the menu bar and backups." = "As definições da própria aplicação: arranque, idioma, barra de menus e cópias de segurança.";
 
 /* Sources/Toolkit/Mixer/MixerController.swift:143 */
@@ -3106,7 +3217,7 @@
 /* Sources/Toolkit/Capture/CaptureController.swift:571 */
 "The capture didn't work." = "A captura não funcionou.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:119 */
+/* Sources/Toolkit/App/SettingsIndex.swift:131 */
 "The display under the pointer." = "O monitor sob o ponteiro.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:67 */
@@ -3115,7 +3226,7 @@
 /* Sources/Toolkit/System/TweaksView.swift:46 */
 "The Dock shows only the apps that are open." = "A Dock mostra só as aplicações que estão abertas.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:91 */
+/* Sources/Toolkit/App/SettingsIndex.swift:103 */
 "The dots stay after the shortcut until you press ↩ or esc. Nothing has to be held down." = "Os pontos ficam depois do atalho até premir ↩ ou esc. Não é preciso manter nada premido.";
 
 /* Sources/Toolkit/App/Updater.swift:329 */
@@ -3148,7 +3259,7 @@
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:200 */
 "The driver's device didn't appear, so the mixer is using taps." = "O dispositivo do driver não apareceu, por isso o misturador está a usar taps.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:62 */
+/* Sources/Toolkit/App/SettingsIndex.swift:74 */
 "The first row stays in the middle of the display, where a grid of one row is, and more rows go below it, so the first windows are always in the same place. When off, the whole grid is centred." = "A primeira linha fica no centro do monitor, onde fica uma grelha de uma só linha, e as outras linhas vão para baixo dela, por isso as primeiras janelas estão sempre no mesmo sítio. Quando desativado, toda a grelha fica centrada.";
 
 /* Sources/Toolkit/Capture/CaptureThumbnail.swift:273 */
@@ -3163,7 +3274,10 @@
 /* Sources/Toolkit/Mixer/Equalizer.swift:76 */
 "The highs, from about 2 kHz up. Double-click for 0 dB." = "Os agudos, a partir de cerca de 2 kHz. Clique duas vezes para 0 dB.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:60 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:196 */
+"The keyboard's settings are not active yet. They need the Accessibility permission." = "As definições do teclado ainda não estão ativas. Precisam da permissão de Acessibilidade.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:72 */
 "The largest a tile gets. Fit makes them as large as the display allows." = "O maior que uma pré-visualização fica. Ajustar torna-as tão grandes quanto o monitor permite.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:17 */
@@ -3172,7 +3286,7 @@
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:217 */
 "The letter that opens it while the ring is open" = "A letra que a abre com o anel aberto";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:88 */
+/* Sources/Toolkit/App/SettingsIndex.swift:100 */
 "The letters are the keys in the grid's place on the keyboard, whatever the layout: the top left cell is always the key where Q is on a US keyboard." = "As letras são as teclas no lugar da grelha no teclado, seja qual for a disposição: a célula superior esquerda é sempre a tecla onde fica o Q num teclado dos EUA.";
 
 /* Sources/Toolkit/App/AboutView.swift:25 */
@@ -3193,7 +3307,7 @@
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:22 */
 "The mixer needs the System Audio Recording permission: every app's volume, the equalizer and the software volume go through it." = "O misturador precisa da permissão de Gravação de áudio do sistema: o volume de cada aplicação, o equalizador e o volume por software passam por ela.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:61 */
+/* Sources/Toolkit/App/SettingsIndex.swift:73 */
 "The most rows on screen. With more windows the grid scrolls a row at a time, with dots down its side for where you are in it." = "O máximo de linhas no ecrã. Com mais janelas, a grelha desloca-se uma linha de cada vez, com pontos ao lado a mostrar onde está.";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:150 */
@@ -3214,7 +3328,7 @@
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:120 */
 "The pointer drifts to a spot nearby. Any key or mouse move takes it back." = "O ponteiro desliza para um ponto próximo. Qualquer tecla ou movimento do rato o traz de volta.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:174 */
+/* Sources/Toolkit/App/SettingsIndex.swift:186 */
 "The right ⌘ on its own, or a shortcut." = "O ⌘ direito sozinho, ou um atalho.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:41 */
@@ -3223,22 +3337,22 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:40 */
 "The same at both ends at once, so it stays where it's centered." = "O mesmo nos dois lados ao mesmo tempo, para ficar centrada onde está.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:65 */
+/* Sources/Toolkit/App/SettingsIndex.swift:77 */
 "The same list, with only the windows of the app you're in." = "A mesma lista, só com as janelas da aplicação em que está.";
 
-/* Sources/Toolkit/App/SettingsTransfer.swift:48 */
+/* Sources/Toolkit/App/SettingsTransfer.swift:50 */
 "The settings could not be exported." = "Não foi possível exportar as definições.";
 
-/* Sources/Toolkit/App/SettingsTransfer.swift:83 */
+/* Sources/Toolkit/App/SettingsTransfer.swift:85 */
 "The settings in “%@” replace yours. Anything the file doesn't have, from tools or versions it predates, stays as it is." = "As definições em “%@” substituem as suas. O que o ficheiro não tiver, de ferramentas ou versões posteriores, fica como está.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:214 */
 "The snap grid of each display is on the Snapping tab." = "A grelha de encaixe de cada monitor está no separador Encaixe.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:142 */
+/* Sources/Toolkit/App/SettingsIndex.swift:154 */
 "The sound of other apps." = "O som das outras aplicações.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:145 */
+/* Sources/Toolkit/App/SettingsIndex.swift:157 */
 "The stop button is always there: a click stops the recording, and a right-click opens a menu to pause or discard it." = "O botão de parar está sempre lá: um clique para a gravação, e um clique com o botão direito abre um menu para a pôr em pausa ou eliminar.";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:60 */
@@ -3268,10 +3382,10 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:385 */
 "Their own settings are replaced. Their names stay." = "As definições deles são substituídas. Os nomes mantêm-se.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:90 */
+/* Sources/Toolkit/App/SettingsIndex.swift:102 */
 "Then, Until You're Done" = "Depois, até concluir";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:103 */
+/* Sources/Toolkit/App/SettingsIndex.swift:115 */
 "These apps are hidden from the mixer and always play at the main volume." = "Estas aplicações ficam ocultas no misturador e tocam sempre ao volume principal.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:23 */
@@ -3298,10 +3412,10 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:121 */
 "This output has no volume control." = "Esta saída não tem controlo de volume.";
 
-/* Sources/Toolkit/App/MainView.swift:503 */
+/* Sources/Toolkit/App/MainView.swift:523 */
 "Tight" = "Apertado";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:60 */
+/* Sources/Toolkit/App/SettingsIndex.swift:72 */
 "Tile size" = "Tamanho das pré-visualizações";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:595 */
@@ -3313,7 +3427,7 @@
 /* Sources/Toolkit/System/TweaksView.swift:35 */
 "Tips" = "Dicas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:189 */
+/* Sources/Toolkit/App/SettingsIndex.swift:201 */
 "Tips notifications" = "Notificações da aplicação Dicas";
 
 /* Sources/Toolkit/App/Permissions.swift:290 */
@@ -3337,6 +3451,9 @@
 /* Sources/Toolkit/App/Permissions.swift:305 */
 "To take screenshots and recordings." = "Para fazer capturas e gravações do ecrã.";
 
+/* Sources/Toolkit/Keyboard/KeyboardController.swift:371 */
+"To tell keyboards apart and turn their keys into the Mac's." = "Para distinguir os teclados e transformar as teclas nas do Mac.";
+
 /* Sources/Toolkit/App/PermissionsSheet.swift:26 */
 "To work fully, it needs these permissions from macOS." = "Para funcionar por completo, precisa destas permissões do macOS.";
 
@@ -3349,13 +3466,13 @@
 /* Sources/Toolkit/AIUsage/AIUsageSettingsView.swift:14 */
 "Tokens by hour and model, from its transcripts in ~/.claude/projects: only the figures are kept, never what was said. Claude Code doesn't give other apps its limits. The first read of a long history takes a while." = "Tokens por hora e modelo, a partir das transcrições em ~/.claude/projects: só se guardam os valores, nunca o que foi dito. O Claude Code não dá os seus limites a outras aplicações. A primeira leitura de um histórico longo demora algum tempo.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:121 */
+/* Sources/Toolkit/App/SettingsIndex.swift:133 */
 "Toolbar" = "Barra de ferramentas";
 
 /* Sources/Toolkit/App/MenuBarOrderView.swift:51 */
 "Toolkit menu" = "Menu do toolkit";
 
-/* Sources/Toolkit/App/MainView.swift:278 */
+/* Sources/Toolkit/App/MainView.swift:286 */
 "Tools" = "Ferramentas";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:180 */
@@ -3376,10 +3493,10 @@
 /* Sources/Toolkit/Layout/LayoutConfig.swift:30 */
 "Top right" = "Canto superior direito";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:112 */
+/* Sources/Toolkit/App/SettingsIndex.swift:124 */
 "Trackpad" = "Trackpad";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:112 */
+/* Sources/Toolkit/App/SettingsIndex.swift:124 */
 "Trackpad in Finder" = "Trackpad no Finder";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:542 */
@@ -3415,10 +3532,10 @@
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:76 */
 "Turns it on with no end, or off again." = "Ativa-o sem fim, ou volta a desativá-lo.";
 
-/* Sources/Toolkit/App/AppModel.swift:39 */
+/* Sources/Toolkit/App/AppModel.swift:40 */
 "Tweaks" = "Ajustes";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:113 */
+/* Sources/Toolkit/App/SettingsIndex.swift:125 */
 "Two fingers to the right go back, to the left go forward, as in a browser. In System Settings too." = "Dois dedos para a direita recuam, para a esquerda avançam, como num navegador. Também nas Definições do Sistema.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:26 */
@@ -3427,7 +3544,7 @@
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:178 */
 "Two lines" = "Duas linhas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:148 */
+/* Sources/Toolkit/App/SettingsIndex.swift:160 */
 "Two lines, the time above the size, take less room in the menu bar." = "Duas linhas, a duração por cima do tamanho, ocupam menos espaço na barra de menus.";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:27 */
@@ -3445,13 +3562,13 @@
 /* Sources/Toolkit/System/TweaksView.swift:74 */
 "Typing" = "Escrita";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:203 */
+/* Sources/Toolkit/App/SettingsIndex.swift:215 */
 "Typing settings" = "Definições de escrita";
 
-/* Sources/Toolkit/App/AppDelegate.swift:569 */
+/* Sources/Toolkit/App/AppDelegate.swift:593 */
 "Undo" = "Desfazer";
 
-/* Sources/Toolkit/App/MainView.swift:484 */
+/* Sources/Toolkit/App/MainView.swift:504 */
 "Unless you pick one, the app is in the first of your languages in macOS that it has." = "Com a predefinição do sistema, a aplicação usa o primeiro dos seus idiomas do macOS que tiver.";
 
 /* Sources/Toolkit/Mixer/MixerPopover.swift:647 */
@@ -3475,7 +3592,7 @@
 /* Sources/Toolkit/Stats/StatsSettingsView.swift:45 */
 "Update every" = "Período de atualização";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:108 */
+/* Sources/Toolkit/App/SettingsIndex.swift:120 */
 "Update the audio driver" = "Atualizar o driver de áudio";
 
 /* Sources/Toolkit/App/AboutView.swift:68 */
@@ -3484,7 +3601,7 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:92 */
 "Update…" = "Atualizar…";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:108 */
+/* Sources/Toolkit/App/SettingsIndex.swift:120 */
 "Updating it asks for your password, and sound stops for a moment." = "A atualização pede a sua palavra-passe, e o som para por um momento.";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:189 */
@@ -3499,7 +3616,7 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:232 */
 "Use on All Displays" = "Usar em todos os monitores";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:106 */
+/* Sources/Toolkit/App/SettingsIndex.swift:118 */
 "Use the audio driver" = "Usar o driver de áudio";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:205 */
@@ -3547,16 +3664,16 @@
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:74 */
 "Volume and percentage" = "Volume e percentagem";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:98 */
+/* Sources/Toolkit/App/SettingsIndex.swift:110 */
 "Volume for each output" = "Volume para cada saída";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:100 */
+/* Sources/Toolkit/App/SettingsIndex.swift:112 */
 "Volume Keys" = "Teclas de volume";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:100 */
+/* Sources/Toolkit/App/SettingsIndex.swift:112 */
 "Volume keys" = "Teclas de volume";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:95 */
+/* Sources/Toolkit/App/SettingsIndex.swift:107 */
 "Volume of each app" = "Volume de cada aplicação";
 
 /* Sources/Toolkit/Mixer/MixerSettingsView.swift:15 */
@@ -3592,6 +3709,9 @@
 /* Sources/Toolkit/Stats/DiskMap.swift:10 */
 "What Takes Space" = "O que ocupa espaço";
 
+/* Sources/Toolkit/App/SettingsIndex.swift:64 */
+"What the key does on this keyboard." = "O que a tecla faz neste teclado.";
+
 /* Sources/Toolkit/Stats/StatsConfig.swift:41 */
 "What the Mac draws, in watts." = "O que o Mac consome, em watts.";
 
@@ -3619,7 +3739,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:445 */
 "Wheel mode button" = "Botão do modo da roda";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:130 */
+/* Sources/Toolkit/App/SettingsIndex.swift:142 */
 "When copying, also save a file" = "Ao copiar, guardar também um ficheiro";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:103 */
@@ -3634,7 +3754,7 @@
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:103 */
 "When its time is up, or the battery stops it. Not when you turn it off." = "Quando o tempo acaba, ou a bateria o para. Não quando o desativa.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:155 */
+/* Sources/Toolkit/App/SettingsIndex.swift:167 */
 "When Keep Awake ends" = "Quando o Keep Awake termina";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:31 */
@@ -3649,43 +3769,43 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:167 */
 "When the list appears, the window you were in before is selected, like macOS's own ⌘Tab. When off, the window you're in is. A quick %@ goes back to the previous window either way." = "Quando a lista aparece, fica selecionada a janela onde estava antes, como no ⌘Tab do próprio macOS. Se desativado, fica a janela onde está. Um %@ rápido volta à janela anterior em qualquer dos casos.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:85 */
+/* Sources/Toolkit/App/SettingsIndex.swift:97 */
 "Where a stack's tabs go" = "Onde ficam os separadores de uma pilha";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:128 */
+/* Sources/Toolkit/App/SettingsIndex.swift:140 */
 "Where screenshots are saved" = "Onde as capturas de ecrã são guardadas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:74 */
+/* Sources/Toolkit/App/SettingsIndex.swift:86 */
 "Whether windows on the other displays are offered too." = "Se as janelas dos outros monitores também são sugeridas.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:66 */
+/* Sources/Toolkit/App/SettingsIndex.swift:78 */
 "Which display the list opens on." = "Em que monitor a lista abre.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:168 */
+/* Sources/Toolkit/App/SettingsIndex.swift:180 */
 "Which stats are shown" = "Que estatísticas são mostradas";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:171 */
 "While %@ Is Held" = "Enquanto %@ estiver premido";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:75 */
+/* Sources/Toolkit/App/SettingsIndex.swift:87 */
 "While dragging a window, the pointer stops where one display meets another, so the snap there is easy to hit. Moving away or along the edge lets go; keep pushing to cross. Once per drag." = "Ao arrastar uma janela, o ponteiro para onde um monitor encontra outro, para ser fácil encaixar aí. Afastar-se ou mover ao longo da margem liberta-o; continue a empurrar para passar. Uma vez por arrasto.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:183 */
+/* Sources/Toolkit/App/SettingsIndex.swift:195 */
 "While it's open" = "Com o anel aberto";
 
 /* Sources/Toolkit/Capture/CaptureSettingsView.swift:123 */
 "Wide" = "Larga";
 
-/* Sources/Toolkit/App/AppDelegate.swift:578 */
+/* Sources/Toolkit/App/AppDelegate.swift:602 */
 "Window" = "Janela";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:205 */
+/* Sources/Toolkit/App/SettingsIndex.swift:217 */
 "Window and dialog settings" = "Definições de janelas e diálogos";
 
 /* Sources/Toolkit/AIUsage/AIUsagePanel.swift:362 */
 "Window has ended" = "A janela terminou";
 
-/* Sources/Toolkit/App/AppModel.swift:28 */
+/* Sources/Toolkit/App/AppModel.swift:29 */
 "Window Layout" = "Gestor de Janelas";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:262 */
@@ -3694,25 +3814,25 @@
 /* Sources/Toolkit/System/TweaksView.swift:85 */
 "Window opening animations" = "Animações ao abrir janelas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:77 */
+/* Sources/Toolkit/App/SettingsIndex.swift:89 */
 "Window placement" = "Posição das janelas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:132 */
+/* Sources/Toolkit/App/SettingsIndex.swift:144 */
 "Window screenshot settings" = "Definições das capturas de janelas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:133 */
+/* Sources/Toolkit/App/SettingsIndex.swift:145 */
 "Window screenshot style" = "Estilo das capturas de janelas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:132 */
+/* Sources/Toolkit/App/SettingsIndex.swift:144 */
 "Window Screenshots" = "Capturas de janelas";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:82 */
+/* Sources/Toolkit/App/SettingsIndex.swift:94 */
 "Window stacks" = "Pilhas de janelas";
 
-/* Sources/Toolkit/App/AppModel.swift:27 */
+/* Sources/Toolkit/App/AppModel.swift:28 */
 "Window Switcher" = "Window Switcher";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:67 */
+/* Sources/Toolkit/App/SettingsIndex.swift:79 */
 "Windows" = "Janelas";
 
 /* Sources/Toolkit/System/TweaksView.swift:79 */
@@ -3724,14 +3844,20 @@
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:174 */
 "Windows are listed most recently used first, across all Spaces. Minimized windows, hidden apps and apps without a window come last." = "As janelas aparecem pela utilização mais recente, em todos os Spaces. As janelas minimizadas, as aplicações ocultas e as aplicações sem janela vêm no fim.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:74 */
+/* Sources/Toolkit/App/SettingsIndex.swift:86 */
 "Windows from other displays" = "Janelas de outros monitores";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:65 */
+/* Sources/Toolkit/App/SettingsIndex.swift:59 */
+"Windows key" = "Tecla Windows";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:77 */
 "Windows of the current app" = "Janelas da aplicação atual";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:67 */
+/* Sources/Toolkit/App/SettingsIndex.swift:79 */
 "Windows the switcher lists" = "Janelas que o Window Switcher lista";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:143 */
+"Windows.system" = "Windows";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:436 */
 "Wired" = "Integrada";
@@ -3745,10 +3871,10 @@
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:33 */
 "With the mouse" = "Com o rato";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:102 */
+/* Sources/Toolkit/App/SettingsIndex.swift:114 */
 "With ⇧⌥" = "Com ⇧⌥";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:130 */
+/* Sources/Toolkit/App/SettingsIndex.swift:142 */
 "With ⌃ held, the screenshot goes to the clipboard and to the folder." = "Com ⌃ premido, a captura vai para o clipboard e para a pasta.";
 
 /* Sources/Toolkit/Layout/LayoutController.swift:1135 */
@@ -3756,6 +3882,9 @@
 
 /* Sources/Toolkit/AIUsage/AIUsagePanel.swift:307 */
 "Without what's read back from the cache. Counted by the whole hour, so a figure can be up to an hour short." = "Sem o que é lido da cache. Contado por horas inteiras, por isso um valor pode ficar até uma hora abaixo.";
+
+/* Sources/Toolkit/App/SettingsIndex.swift:56 */
+"Works like a Windows keyboard" = "Funciona como um teclado Windows";
 
 /* Sources/Toolkit/Stats/StatsPanel.swift:198 */
 "Write" = "Escrita";
@@ -3769,7 +3898,7 @@
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:25 */
 "Your apps in a ring around the pointer. Point and let go to switch; further out for a window." = "As suas aplicações num anel à volta do ponteiro. Aponte e largue para mudar; mais longe para uma janela.";
 
-/* Sources/Toolkit/App/AppModel.swift:94 */
+/* Sources/Toolkit/App/AppModel.swift:98 */
 "Your apps in a ring at the pointer, and their windows." = "As suas aplicações num anel no ponteiro, e as suas janelas.";
 
 /* Sources/Toolkit/Awake/AwakeSettingsView.swift:111 */
@@ -3778,10 +3907,10 @@
 /* Sources/Toolkit/System/TweaksKeeper.swift:81 */
 "Your Tweaks are back as you set them" = "Os seus Ajustes voltaram ao que definiu";
 
-/* Sources/Toolkit/App/SettingsTransfer.swift:77 */
+/* Sources/Toolkit/App/SettingsTransfer.swift:79 */
 "“%@” is not a MacOS Toolkit settings file." = "“%@” não é um ficheiro de definições do MacOS Toolkit.";
 
-/* Sources/Toolkit/App/SettingsIndex.swift:101 */
+/* Sources/Toolkit/App/SettingsIndex.swift:113 */
 "• Fine: 32 presses from silent to full, about 3% each.\n• Round: 20 presses, 5% each, so the volume stays on round numbers.\n• Standard: 16 presses, about 6% each, as macOS's own keys.\n• Large: 10 presses, 10% each." = "• Fino: 32 toques do silêncio ao máximo, cerca de 3% cada.\n• Redondo: 20 toques, 5% cada, para o volume ficar em números redondos.\n• Normal: 16 toques, cerca de 6% cada, como as teclas do próprio macOS.\n• Grande: 10 toques, 10% cada.";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:27 */
@@ -3856,7 +3985,7 @@
 /* Sources/Toolkit/Layout/LayoutConfig.swift:236 */
 "⌘" = "⌘";
 
-/* Sources/Toolkit/App/AppModel.swift:87 */
+/* Sources/Toolkit/App/AppModel.swift:91 */
 "⌘Tab through windows instead of apps." = "⌘Tab percorre janelas em vez de aplicações.";
 
 /* Sources/Toolkit/Layout/LayoutConfig.swift:235 */

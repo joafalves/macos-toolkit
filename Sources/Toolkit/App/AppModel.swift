@@ -6,7 +6,7 @@ import ServiceManagement
 /// The pages of the main window: Overview, Settings (the app's own),
 /// Permissions, About, the tools, and System's pages, which change macOS itself.
 enum AppSection: String, CaseIterable, Identifiable {
-    case welcome, mouse, switcher, layout, mixer, finder, capture, awake, stats, dock, general, permissions, about, tweaks
+    case welcome, mouse, keyboard, switcher, layout, mixer, finder, capture, awake, stats, dock, general, permissions, about, tweaks
 
     var id: String { rawValue }
 
@@ -24,6 +24,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .welcome: return String(localized: "Overview")
         case .mouse: return String(localized: "Mouse")
+        case .keyboard: return String(localized: "Keyboard")
         case .switcher: return String(localized: "Window Switcher")
         case .layout: return String(localized: "Window Layout")
         case .mixer: return String(localized: "Audio Mixer")
@@ -45,6 +46,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .welcome: return .accentColor
         case .mouse: return .blue
+        case .keyboard: return .purple
         case .switcher: return .indigo
         case .layout: return .teal
         case .mixer: return .pink
@@ -64,6 +66,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .welcome: return "hand.wave"
         case .mouse: return "computermouse"
+        case .keyboard: return "keyboard"
         case .switcher: return "macwindow.on.rectangle"
         case .layout: return "rectangle.split.2x2"
         case .mixer: return "slider.vertical.3"
@@ -84,6 +87,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .welcome: return ""
         case .mouse: return String(localized: "Pointer, scrolling and buttons for each mouse.")
+        case .keyboard: return String(localized: "Make a keyboard work as it does on Windows.")
         case .switcher: return String(localized: "⌘Tab through windows instead of apps.")
         case .layout: return String(localized: "Snap windows to halves, quarters, thirds or a grid.")
         case .mixer: return String(localized: "A volume for each app, and an equalizer.")

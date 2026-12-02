@@ -19,6 +19,7 @@ enum Snapshot {
                                                                        simple: CommandLine.arguments.contains("simple")))
         let (finder, capture, awake) = (FinderController.preview(), CaptureController.preview(), AwakeController.preview())
         let dock = FloatingDockController.preview()
+        let keyboard = KeyboardController.preview()
         // More rows than a display has room for, to show the warning.
         if let rows = CommandLine.arguments.first(where: { $0.hasPrefix("rows=") }).flatMap({ Int($0.dropFirst(5)) }) {
             switcher.config.gridRows = rows
@@ -26,6 +27,7 @@ enum Snapshot {
         model.permissionNeeds = { section in
             switch section {
             case .mouse: return mouse.permissionNeeds
+            case .keyboard: return keyboard.permissionNeeds
             case .switcher: return switcher.permissionNeeds
             case .layout: return layout.permissionNeeds
             case .mixer: return mixer.permissionNeeds
@@ -40,7 +42,7 @@ enum Snapshot {
         // read from it. The glass sidebar and toolbar are drawn by the window
         // server, not the views, so the page draws stand-ins for them here.
         MainView.drawnChrome = true
-        let window = NSWindow(contentViewController: NSHostingController(rootView: MainView(model: model, mouse: mouse, switcher: switcher, layout: layout, mixer: mixer, finder: finder, capture: capture, awake: awake, stats: StatsController.preview(), dock: dock)))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: MainView(model: model, mouse: mouse, keyboard: keyboard, switcher: switcher, layout: layout, mixer: mixer, finder: finder, capture: capture, awake: awake, stats: StatsController.preview(), dock: dock)))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
@@ -389,7 +391,7 @@ enum Snapshot {
         stats.config.enabled = false
         capture.config.standaloneIcon = false
         awake.config.menuBarIcon = .none
-        let view = ToolkitPanelView(mouse: mouse, switcher: switcher, layout: layout, mixer: mixer, finder: finder,
+        let view = ToolkitPanelView(mouse: mouse, keyboard: KeyboardController.preview(), switcher: switcher, layout: layout, mixer: mixer, finder: finder,
                                     capture: capture, awake: awake, stats: stats, dock: FloatingDockController.preview())
         let host = NSHostingController(rootView: view.background(Color(nsColor: .windowBackgroundColor)))
         let window = NSWindow(contentViewController: host)

@@ -21,6 +21,7 @@ PAGES = {
     "Sources/Toolkit/App/PermissionsView.swift": "permissions",
     "Sources/Toolkit/App/AboutView.swift": "about",
     "Sources/Toolkit/Mouse/MouseSettingsView.swift": "mouse",
+    "Sources/Toolkit/Keyboard/KeyboardSettingsView.swift": "keyboard",
     "Sources/Toolkit/Switcher/SwitcherSettingsView.swift": "switcher",
     "Sources/Toolkit/Layout/LayoutSettingsView.swift": "layout",
     "Sources/Toolkit/Mixer/MixerSettingsView.swift": "mixer",
@@ -34,6 +35,9 @@ PAGES = {
 }
 # On the Mouse page, the rows of a mouse's own page are in these views.
 PER_MOUSE = ("struct ProfileEditor", "struct AutoscrollExceptions")
+# On the Keyboard page, a keyboard's own page; listed as `perMouse` too, a
+# device's own page either way.
+PER_KEYBOARD = ("struct KeyboardProfileEditor",)
 # Window Layout's tabs, by the view each is built in, and LayoutPage's names.
 TABS = {"var snapping": "snapping", "var keyboard": "keyboard", "var tabsPage": "tabs"}
 # A mouse's tabs, the same way, and MouseTab's names; the autoscroll rows are
@@ -63,11 +67,11 @@ def rows():
             caption = CAPTION.match(text, match.end())
             caption = caption.group(1) if caption and "\\(" not in caption.group(1) else None
             owner = max((s for s in starts if s[0] < match.start()), default=(0, ""))[1]
-            per_mouse = section == "mouse" and owner.startswith(PER_MOUSE)
+            per_mouse = (section == "mouse" and owner.startswith(PER_MOUSE)) or (section == "keyboard" and owner.startswith(PER_KEYBOARD))
             view = max((s for s in tab_starts if s[0] < match.start()), default=(0, ""))[1]
             if section == "layout":
                 tab = TABS.get(view.split(":")[0])
-            elif per_mouse:
+            elif per_mouse and section == "mouse":
                 tab = "buttons" if owner.startswith("struct AutoscrollExceptions") else MOUSE_TABS.get(view.split(":")[0])
             else:
                 tab = None

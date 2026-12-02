@@ -21,4 +21,5 @@ enum Log {
     static let stats = Logger(subsystem: subsystem, category: "stats")
     static let aiUsage = Logger(subsystem: subsystem, category: "ai-usage")
     static let dock = Logger(subsystem: subsystem, category: "dock")
+    static let keyboard = Logger(subsystem: subsystem, category: "keyboard")
 }

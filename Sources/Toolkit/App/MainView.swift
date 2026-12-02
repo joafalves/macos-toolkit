@@ -88,13 +88,16 @@ private struct SearchResults: View {
         guard let entry = hit.entry else {
             return hit.section.summary.isEmpty ? nil : hit.section.summary
         }
-        return entry.perMouse ? "\(hit.section.title) → \(String(localized: "Mouse Settings"))" : hit.section.title
+        guard entry.perMouse else { return hit.section.title }
+        let page = hit.section == .keyboard ? String(localized: "Keyboard Settings") : String(localized: "Mouse Settings")
+        return "\(hit.section.title) → \(page)"
     }
 }
 
 struct MainView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var mouse: MouseController
+    @ObservedObject var keyboard: KeyboardController
     @ObservedObject var switcher: SwitcherController
     @ObservedObject var layout: LayoutController
     @ObservedObject var mixer: MixerController
@@ -108,6 +111,7 @@ struct MainView: View {
     private func enabled(_ section: AppSection) -> Bool {
         switch section {
         case .mouse: return mouse.config.enabled
+        case .keyboard: return keyboard.config.enabled
         case .switcher: return switcher.config.enabled
         case .layout: return layout.config.enabled
         case .mixer: return mixer.config.enabled
@@ -135,6 +139,7 @@ struct MainView: View {
         let section = model.section ?? .welcome
         let inMap = section == .stats && stats.tab == .stat(.disk) && folder?.parent != nil
         return Place(section: section, mouse: section == .mouse ? mouse.openID : nil,
+                     keyboard: section == .keyboard ? keyboard.openID : nil,
                      disk: inMap ? folder.map(DiskSpace.names) : nil)
     }
 
@@ -142,6 +147,9 @@ struct MainView: View {
     /// the page is, as its card names the mouse. Only when that page is what
     /// shows: with the mouse gone, or the tool off, Mouse shows its list.
     private var title: String {
+        if let id = place.keyboard, keyboard.config.enabled, keyboard.devices.contains(where: { $0.id == id }) {
+            return String(localized: "Keyboard Settings")
+        }
         guard let id = place.mouse, mouse.config.enabled, mouse.devices.contains(where: { $0.id == id }) else {
             return place.section.title
         }
@@ -319,6 +327,7 @@ struct MainView: View {
             case .welcome: WelcomeView(model: model, enabled: enabled,
                                         switcherShortcut: switcher.config.shortcut.active?.display ?? "⌘Tab")
             case .mouse: MouseSettingsView(mouse: mouse)
+            case .keyboard: KeyboardSettingsView(keyboard: keyboard)
             case .switcher: SwitcherSettingsView(switcher: switcher, mouse: mouse)
             case .layout: LayoutSettingsView(layout: layout, mouse: mouse)
             case .mixer: MixerSettingsView(mixer: mixer)
@@ -329,7 +338,7 @@ struct MainView: View {
             case .dock: FloatingDockSettingsView(dock: dock, mouse: mouse)
             case .permissions: PermissionsView()
             case .about: AboutView(model: model)
-            case .general: GeneralView(model: model, mouse: mouse, switcher: switcher, layout: layout, mixer: mixer, finder: finder, capture: capture, awake: awake, stats: stats)
+            case .general: GeneralView(model: model, mouse: mouse, keyboard: keyboard, switcher: switcher, layout: layout, mixer: mixer, finder: finder, capture: capture, awake: awake, stats: stats)
             case .tweaks: TweaksView()
             }
         }
@@ -389,6 +398,15 @@ struct MainView: View {
                 mouse.openID = nil
             }
         }
+        // On a keyboard's own page, as for a mouse's.
+        if section == .keyboard {
+            if entry?.perMouse == true {
+                let shown = keyboard.openID.flatMap { id in keyboard.devices.first { $0.id == id } }
+                keyboard.openID = (shown ?? keyboard.devices.first(where: \.connected) ?? keyboard.devices.first)?.id
+            } else {
+                keyboard.openID = nil
+            }
+        }
         // The tab first, so the setting is on the page to go to.
         if section == .layout, let tab = entry?.tab.flatMap(LayoutPage.init(rawValue:)) { layout.page = tab }
         if section == .mouse, let tab = entry?.tab.flatMap(MouseTab.init(rawValue:)) { mouse.tab = tab }
@@ -409,6 +427,7 @@ struct MainView: View {
     /// The mouse first: the Mouse page shows whichever is open as it appears.
     private func go(to place: Place) {
         mouse.openID = place.mouse
+        keyboard.openID = place.keyboard
         // The tab first, so the folder opens as a step that's already there.
         if place.section == .stats {
             if let disk = place.disk {
@@ -425,6 +444,7 @@ struct MainView: View {
 private struct GeneralView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var mouse: MouseController
+    let keyboard: KeyboardController
     let switcher: SwitcherController
     let layout: LayoutController
     @ObservedObject var mixer: MixerController

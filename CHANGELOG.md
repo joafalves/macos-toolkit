@@ -3,6 +3,15 @@
 What each version adds, changes and fixes, newest first. The version at the top is the one being
 worked on; it gets its date when it's released.
 
+## 0.29.0 (unreleased)
+
+### Added
+
+- **Keyboard:** a new tool, with a page for each keyboard. **Works like a Windows keyboard** makes one
+  work as it does on Windows: Ctrl+C, Ctrl+V and the rest, Alt+Tab through the Window Switcher, Alt+F4,
+  the Windows key for Spotlight and with D, E, L and Tab, Home and End, and Ctrl staying Ctrl in
+  terminals, each group with a switch. Caps Lock can be another key, keyboard by keyboard.
+
 ## 0.28.0 (2026-11-08)
 
 ### Added

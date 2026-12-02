@@ -138,6 +138,7 @@ if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), CommandLine.ar
     TweaksModel.previewStillRunning = rest.contains("running")
     MixerController.previewDriver = rest.first { $0.hasPrefix("driver=") }.map { String($0.dropFirst(7)) }
     MouseController.previewOpen = rest.contains("device")
+    KeyboardController.previewOpen = rest.contains("device")
     MouseController.previewTab = rest.compactMap(MouseTab.init).first
     MainView.previewSearch = rest.first { $0.hasPrefix("search=") }.map { String($0.dropFirst(7)) } ?? ""
     LayoutController.previewPage = rest.contains("tabs") ? .tabs : rest.contains("keyboard") ? .keyboard : nil
@@ -306,6 +307,24 @@ if CommandLine.arguments.contains("--list-audio") {
 // "Publishing changes from within view updates" for each.
 if CommandLine.arguments.contains("--test-publishing") {
     PublishingProbe.run()
+    exit(0)
+}
+
+// Development aid: `--test-keyboard`, the Windows keyboard's keys through the
+// translator on made-up events; `--list-keyboards`, what the tool sees here.
+if CommandLine.arguments.contains("--test-keyboard") {
+    KeyboardSelfTest.run()
+    exit(0)
+}
+if CommandLine.arguments.contains("--list-keyboards") {
+    KeyboardController.dumpKeyboards()
+    exit(0)
+}
+// Development aid: `--log-keys <file> [seconds]`, every key event with the
+// keyboard it came from, key codes only. Run the app bundle with `open -n`.
+if let flag = CommandLine.arguments.firstIndex(of: "--log-keys"), CommandLine.arguments.count > flag + 1 {
+    let seconds = CommandLine.arguments.count > flag + 2 ? Double(CommandLine.arguments[flag + 2]) ?? 30 : 30
+    KeySender.log(into: CommandLine.arguments[flag + 1], seconds: seconds)
     exit(0)
 }
 
