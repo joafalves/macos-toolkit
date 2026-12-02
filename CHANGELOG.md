@@ -3,6 +3,13 @@
 What each version adds, changes and fixes, newest first. The version at the top is the one being
 worked on; it gets its date when it's released.
 
+## 0.29.2 (2026-12-02)
+
+### Added
+
+- **Keyboard:** a button in the toolkit panel, as Mouse has, with each connected keyboard, its charge and its
+  Windows switch; a click on one opens its page.
+
 ## 0.29.1 (2026-12-02)
 
 ### Fixed
