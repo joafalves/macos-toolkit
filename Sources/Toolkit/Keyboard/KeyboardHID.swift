@@ -161,15 +161,18 @@ enum KeyMapping {
     static let rightControl = usage(0xE4), rightAlt = usage(0xE6), rightGUI = usage(0xE7)
     static let capsLock = usage(0x39), escape = usage(0x29)
 
-    /// What the profile maps, key to key.
-    static func pairs(for profile: KeyboardProfile) -> [UInt64: UInt64] {
+    /// What the profile maps, key to key. `swap`: the Windows keyboard's Ctrl
+    /// and Windows key too, which waits for the tap when the profile needs it.
+    static func pairs(for profile: KeyboardProfile, swap: Bool = true) -> [UInt64: UInt64] {
         var pairs: [UInt64: UInt64] = [:]
-        if profile.windows {
+        if profile.windows, swap {
             // Ctrl where ⌘ is for shortcuts, the Windows key ⌃; Alt stays ⌥.
             pairs[leftControl] = leftGUI
             pairs[rightControl] = rightGUI
+            // Both to the left ⌃: the right one is kept for Caps Lock as ⌃,
+            // which pressed alone isn't the Windows key.
             pairs[leftGUI] = leftControl
-            pairs[rightGUI] = rightControl
+            pairs[rightGUI] = leftControl
         }
         switch profile.capsLock {
         case .capsLock: break

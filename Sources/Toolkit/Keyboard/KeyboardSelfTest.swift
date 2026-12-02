@@ -90,10 +90,10 @@ enum KeyboardSelfTest {
         check("Alt down passes", event(.flagsChanged, kVK_Option, alt), .pass)
         check("Alt+Tab is ⌘Tab", event(.keyDown, kVK_Tab, alt), .rewrite(code: Int64(kVK_Tab), flags: .maskCommand))
         check("its Tab up", event(.keyUp, kVK_Tab, alt), .rewrite(code: Int64(kVK_Tab), flags: .maskCommand))
-        check("Shift while switching is ⌘⇧", event(.flagsChanged, kVK_Shift, alt.union(shift)), .rewrite(code: Int64(kVK_Command), flags: [.maskCommand, .maskShift]))
+        check("Shift while switching is ⌘⇧", event(.flagsChanged, kVK_Shift, alt.union(shift)), .rewrite(code: Int64(kVK_Shift), flags: [.maskCommand, .maskShift]))
         check("Alt+Shift+Tab backwards", event(.keyDown, kVK_Tab, alt.union(shift)), .rewrite(code: Int64(kVK_Tab), flags: [.maskCommand, .maskShift]))
         _ = event(.keyUp, kVK_Tab, alt.union(shift))
-        check("Shift up", event(.flagsChanged, kVK_Shift, alt), .rewrite(code: Int64(kVK_Command), flags: .maskCommand))
+        check("Shift up", event(.flagsChanged, kVK_Shift, alt), .rewrite(code: Int64(kVK_Shift), flags: .maskCommand))
         check("Esc while switching", event(.keyDown, kVK_Escape, alt), .rewrite(code: Int64(kVK_Escape), flags: .maskCommand))
         _ = event(.keyUp, kVK_Escape, alt)
         check("Alt up lets ⌘ go", event(.flagsChanged, kVK_Option, []), .rewrite(code: Int64(kVK_Command), flags: []))
@@ -126,6 +126,32 @@ enum KeyboardSelfTest {
         var off = profile
         off.windows = false
         check("Windows keyboard off: nothing", key(kVK_Tab, cmd, profile: off, &t), .pass)
+
+        // Turned off part way through an Alt+Tab, then on again: Alt types again.
+        var u = KeyTranslator()
+        let on = KeyTranslator.Context(profile: profile, app: .other, textFocus: false, targets: KeyTargets())
+        let offContext = KeyTranslator.Context(profile: off, app: .other, textFocus: false, targets: KeyTargets())
+        _ = u.translate(.flagsChanged, code: Int64(kVK_Option), flags: alt, isRepeat: false, now: 0, on)
+        _ = u.translate(.keyDown, code: Int64(kVK_Tab), flags: alt, isRepeat: false, now: 0, on)
+        _ = u.translate(.keyDown, code: Int64(kVK_ANSI_E), flags: alt, isRepeat: false, now: 0, offContext)
+        check("Alt+Tab forgotten once it's off", u.translate(.keyDown, code: Int64(kVK_ANSI_E), flags: alt, isRepeat: false, now: 0, on), .pass)
+
+        // What the tap adds to each key: the translation, and reading which keyboard sent it.
+        let timing = KeyTranslator.Context(profile: profile, app: .other, textFocus: false, targets: KeyTargets())
+        var bench = KeyTranslator()
+        let rounds = 200_000
+        var start = DispatchTime.now().uptimeNanoseconds
+        for i in 0..<rounds {
+            let code = Int64([kVK_ANSI_C, kVK_Tab, kVK_ANSI_Y, kVK_LeftArrow][i % 4])
+            _ = bench.translate(.keyDown, code: code, flags: cmd, isRepeat: false, now: 0, timing)
+            _ = bench.translate(.keyUp, code: code, flags: cmd, isRepeat: false, now: 0, timing)
+        }
+        let translate = Double(DispatchTime.now().uptimeNanoseconds - start) / Double(rounds * 2)
+        let posted = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(kVK_ANSI_C), keyDown: true)!
+        start = DispatchTime.now().uptimeNanoseconds
+        for _ in 0..<rounds { _ = KeySender.id(of: posted) }
+        let sender = Double(DispatchTime.now().uptimeNanoseconds - start) / Double(rounds)
+        print(String(format: "cost per key event: translation %.2f µs, sender lookup %.2f µs (a made-up event, with no HID event behind it)", translate / 1000, sender / 1000))
 
         print(failures == 0 ? "ok: every key as on Windows" : "FAIL: \(failures)")
     }

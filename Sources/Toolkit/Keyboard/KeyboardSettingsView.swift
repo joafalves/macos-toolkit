@@ -17,6 +17,11 @@ struct KeyboardSettingsView: View {
                     ToolHeader(section: .keyboard, subtitle: "Make a keyboard work as it does on Windows, and more for each keyboard.",
                                enabled: $keyboard.config.enabled)
 
+                    if keyboard.config.enabled, !permissions.isGranted(.accessibility) {
+                        Banner(text: "The keyboard's settings are not active yet. They need the Accessibility permission.",
+                               button: "Grant Access…") { keyboard.requestAccessibility() }
+                    }
+
                     WhenEnabled(enabled: keyboard.config.enabled && permissions.ready(keyboard.permissionNeeds)) {
                         KeyboardList(keyboard: keyboard)
 
@@ -261,30 +266,32 @@ private struct KeyboardProfileEditor: View {
             // What Windows does differently from that swap, each its own choice;
             // only while it's on, since they're all about it.
             if profile.wrappedValue.windows {
-                RowDivider()
-                ToggleRow(title: "Ctrl+Tab, Ctrl+Y and Ctrl+F4",
-                          caption: "Ctrl+Tab goes between tabs, Ctrl+Y redoes, Ctrl+F4 closes a tab.",
-                          isOn: profile.ctrlShortcuts)
-                RowDivider()
-                ToggleRow(title: "Alt keys",
-                          caption: "Alt+Tab goes between windows, with the Window Switcher if it's on. Alt+F4 closes the window, Alt+← and → go back and forward, and Alt alone goes to the menu bar. AltGr still types.",
-                          isOn: profile.altKeys)
-                RowDivider()
-                ToggleRow(title: "Windows key",
-                          caption: "Alone it opens Spotlight. With D it shows the desktop, E a Finder window, L locks the Mac, Tab opens Mission Control, Shift+S captures an area, and the arrows snap the window with Window Layout on. With any other key it's ⌃.",
-                          isOn: profile.windowsKey)
-                RowDivider()
-                ToggleRow(title: "Home, End and Ctrl with the arrows",
-                          caption: "Home and End go to the start and end of the line. Ctrl with the arrows moves by word, Ctrl+Backspace deletes one, and Ctrl+Home and End go to the top and bottom.",
-                          isOn: profile.navigation)
-                RowDivider()
-                ToggleRow(title: "Finder keys",
-                          caption: "Enter opens, F2 renames, and Delete moves to the Bin.",
-                          isOn: profile.finderKeys)
-                RowDivider()
-                ToggleRow(title: "Except in terminals",
-                          caption: "In the apps listed on the Keyboard page, Ctrl stays Ctrl, so Ctrl+C stops what's running. Ctrl+Shift+C and Ctrl+Shift+V copy and paste there.",
-                          isOn: profile.terminalCtrl)
+                ChildRows {
+                    RowDivider()
+                    ToggleRow(title: "Ctrl+Tab, Ctrl+Y and Ctrl+F4",
+                              caption: "Ctrl+Tab goes between tabs, Ctrl+Y redoes, Ctrl+F4 closes a tab.",
+                              isOn: profile.ctrlShortcuts)
+                    RowDivider()
+                    ToggleRow(title: "Alt keys",
+                              caption: "Alt+Tab goes between windows, with the Window Switcher if it's on. Alt+F4 closes the window, Alt+← and → go back and forward, and Alt alone goes to the menu bar. AltGr still types.",
+                              isOn: profile.altKeys)
+                    RowDivider()
+                    ToggleRow(title: "Windows key",
+                              caption: "Alone it opens Spotlight. With D it shows the desktop, E a Finder window, L locks the Mac, Tab opens Mission Control, Shift+S captures an area, and the arrows snap the window with Window Layout on. With any other key it's ⌃.",
+                              isOn: profile.windowsKey)
+                    RowDivider()
+                    ToggleRow(title: "Home, End and Ctrl with the arrows",
+                              caption: "Home and End go to the start and end of the line. Ctrl with the arrows moves by word, Ctrl+Backspace deletes one, and Ctrl+Home and End go to the top and bottom.",
+                              isOn: profile.navigation)
+                    RowDivider()
+                    ToggleRow(title: "Finder keys",
+                              caption: "Enter opens, F2 renames, and Delete moves to the Bin.",
+                              isOn: profile.finderKeys)
+                    RowDivider()
+                    ToggleRow(title: "Except in terminals",
+                              caption: "In the apps listed on the Keyboard page, Ctrl stays Ctrl, so Ctrl+C stops what's running. Ctrl+Shift+C and Ctrl+Shift+V copy and paste there. With Secure Keyboard Entry on, macOS hides a terminal's keys and Ctrl+C copies: the Windows key with C stops it.",
+                              isOn: profile.terminalCtrl)
+                }
             }
         }
 

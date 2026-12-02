@@ -1427,7 +1427,7 @@
 "Import…" = "Importar…";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:62 */
-"In the apps listed on the Keyboard page, Ctrl stays Ctrl, so Ctrl+C stops what's running. Ctrl+Shift+C and Ctrl+Shift+V copy and paste there." = "Nas aplicações da lista na página Teclado, Ctrl continua a ser Ctrl, para que Ctrl+C pare o que está a correr. Aí, Ctrl+Shift+C e Ctrl+Shift+V copiam e colam.";
+"In the apps listed on the Keyboard page, Ctrl stays Ctrl, so Ctrl+C stops what's running. Ctrl+Shift+C and Ctrl+Shift+V copy and paste there. With Secure Keyboard Entry on, macOS hides a terminal's keys and Ctrl+C copies: the Windows key with C stops it." = "Nas aplicações da lista na página Teclado, Ctrl continua a ser Ctrl, para que Ctrl+C pare o que está a correr. Aí, Ctrl+Shift+C e Ctrl+Shift+V copiam e colam. Com a Entrada de teclado segura ativa, o macOS esconde as teclas de um terminal e Ctrl+C copia: a tecla Windows com C para o que está a correr.";
 
 /* Sources/Toolkit/Dock/FloatingDockSettingsView.swift:108 */
 "In the Dock's order: change it in the Dock. Folders need your own list." = "Pela ordem da Dock: mude-a na Dock. As pastas precisam da sua própria lista.";

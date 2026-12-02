@@ -96,6 +96,20 @@ struct RowDivider: View {
     }
 }
 
+/// Rows that belong to the row above them, set in under it, as System
+/// Settings sets in a setting's own options. Their dividers are set in with
+/// them, so the group reads as one.
+struct ChildRows<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            content()
+        }
+        .padding(.leading, 22)
+    }
+}
+
 /// Title and caption on the left, a control on the right, and optional
 /// extra controls underneath. A link to another setting shows as a badge
 /// under the caption, and when this one is held, its control is locked.

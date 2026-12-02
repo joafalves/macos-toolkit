@@ -67,9 +67,11 @@ struct FinderSettingsView: View {
                               caption: "Opens a terminal in the folder you're in, or in the folder you clicked.",
                               isOn: $finder.config.openInTerminal)
                     if finder.config.openInTerminal {
-                        RowDivider()
-                        OptionRow(title: "Terminal", caption: "Automatic picks the first installed of Ghostty, iTerm and Terminal.",
-                                  selection: $finder.config.terminal, options: terminalOptions, menu: true)
+                        ChildRows {
+                            RowDivider()
+                            OptionRow(title: "Terminal", caption: "Automatic picks the first installed of Ghostty, iTerm and Terminal.",
+                                      selection: $finder.config.terminal, options: terminalOptions, menu: true)
+                        }
                     }
                 }
             }

@@ -12,6 +12,12 @@ worked on; it gets its date when it's released.
   the Windows key for Spotlight and with D, E, L and Tab, Home and End, and Ctrl staying Ctrl in
   terminals, each group with a switch. Caps Lock can be another key, keyboard by keyboard.
 
+### Changed
+
+- **Settings:** options that only apply while the setting above them is on are set in under it, as in
+  System Settings: the Window Switcher's picture options, Screen Capture's text, backdrop and microphone,
+  Keep Awake's Stay available, and others.
+
 ### Fixed
 
 - **Audio Mixer:** pressing Caps Lock no longer quits the toolkit while the mixer has the volume keys.

@@ -16,8 +16,6 @@ struct KeyTargets: Equatable {
     var restore: Shortcut?
     /// Screen Capture's area; nil for macOS's to the clipboard.
     var captureArea: Shortcut?
-    /// macOS's Spotlight shortcut, as set in System Settings.
-    var spotlight = Shortcut(keyCode: kVK_Space, flags: [.command])
 }
 
 /// What kind of app is in front, for the keys that depend on it.
@@ -79,12 +77,16 @@ struct KeyTranslator {
     mutating func translate(_ type: CGEventType, code: Int64, flags: CGEventFlags, isRepeat: Bool,
                             now: TimeInterval, _ context: Context) -> KeyOutput {
         let profile = context.profile
-        guard profile.windows else { return .pass }
+        guard profile.windows else {
+            switching = nil
+            lone = nil
+            return .pass
+        }
 
         if let switching {
             if flags.contains(.maskAlternate) {
                 var out = Self.with(flags, flags.subtracting(.maskAlternate).intersection(.maskShift).union(switching.held))
-                if type == .flagsChanged { return .rewrite(code: Int64(kVK_Command), flags: out) }
+                if type == .flagsChanged { return .rewrite(code: code, flags: out) }
                 // Tab again moves on; ⇧, Esc and the arrows go to the switcher as they are.
                 let key = code == Int64(kVK_Tab) ? switching.code : code
                 if type == .keyUp { out = Self.with(flags, switching.held) }

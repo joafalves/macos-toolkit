@@ -106,11 +106,13 @@ struct LayoutSettingsView: View {
                       selection: $layout.config.suggest,
                       options: SuggestStyle.allCases.map { ($0, $0.title) })
             if layout.config.suggest != .off {
-                RowDivider()
-                OptionRow(title: "Windows from other displays",
-                          caption: "Whether windows on the other displays are offered too.",
-                          selection: $layout.config.suggestFrom,
-                          options: SuggestFrom.allCases.map { ($0, $0.title) }, menu: true)
+                ChildRows {
+                    RowDivider()
+                    OptionRow(title: "Windows from other displays",
+                              caption: "Whether windows on the other displays are offered too.",
+                              selection: $layout.config.suggestFrom,
+                              options: SuggestFrom.allCases.map { ($0, $0.title) }, menu: true)
+                }
             }
             RowDivider()
             ToggleRow(title: "Stop at the edge between displays",
@@ -170,15 +172,17 @@ struct LayoutSettingsView: View {
                           layout.config = config
                       }))
             if config.tabsJoin != .off {
-                RowDivider()
-                OptionRow(title: "Key", caption: "Hold it while dragging a window: the windows you can stack it with are outlined. Let go over one.",
-                          selection: dragKey(\.tabsKey), options: DragModifier.allCases.filter { $0 != .none }.map { ($0, $0.title) })
-                // RowDivider()
-                // OptionRow(title: "Look", caption: "Tabs with titles, in a band of their own, or a small pill of app icons over the window.",
-                //           selection: $layout.config.tabsStyle, options: TabsStyle.allCases.map { ($0, $0.title) })
-                RowDivider()
-                OptionRow(title: "Place", caption: "Along the slot's bottom edge, or its top.",
-                          selection: $layout.config.tabsPosition, options: TabsPosition.allCases.map { ($0, $0.title) })
+                ChildRows {
+                    RowDivider()
+                    OptionRow(title: "Key", caption: "Hold it while dragging a window: the windows you can stack it with are outlined. Let go over one.",
+                              selection: dragKey(\.tabsKey), options: DragModifier.allCases.filter { $0 != .none }.map { ($0, $0.title) })
+                    // RowDivider()
+                    // OptionRow(title: "Look", caption: "Tabs with titles, in a band of their own, or a small pill of app icons over the window.",
+                    //           selection: $layout.config.tabsStyle, options: TabsStyle.allCases.map { ($0, $0.title) })
+                    RowDivider()
+                    OptionRow(title: "Place", caption: "Along the slot's bottom edge, or its top.",
+                              selection: $layout.config.tabsPosition, options: TabsPosition.allCases.map { ($0, $0.title) })
+                }
             }
         }
 

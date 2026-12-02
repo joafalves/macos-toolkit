@@ -85,7 +85,6 @@ final class KeyboardController: ObservableObject {
         Self.shared = self
         terminals.value = Set(config.terminals.keys)
         KeyCharacters.start()
-        targets.spotlight = Self.spotlightShortcut()
         targetsLocked.value = targets
         watch()
         // The mapping goes back to macOS's on a reconnect, and an app or
@@ -126,7 +125,9 @@ final class KeyboardController: ObservableObject {
         // Granted since, or the tap turned down while it wasn't.
         guard config.enabled else { return }
         applyMappings()
-        updateTap()
+        // The Windows swap waits for the tap that puts right what it gets
+        // wrong (Ctrl+Tab would be ⌘Tab), so it's set again once the tap is up.
+        if updateTap() { applyMappings() }
     }
 
     func refresh() {
@@ -153,7 +154,9 @@ final class KeyboardController: ObservableObject {
         let levels = MouseController.batteryLevels()
         if levels != batteries { batteries = levels }
         applyMappings()
-        updateTap()
+        // The Windows swap waits for the tap that puts right what it gets
+        // wrong (Ctrl+Tab would be ⌘Tab), so it's set again once the tap is up.
+        if updateTap() { applyMappings() }
     }
 
     /// Each keyboard's mapping: ours on top of macOS's while its profile wants
@@ -175,7 +178,8 @@ final class KeyboardController: ObservableObject {
                 }
                 continue
             }
-            let wanted = system.merging(KeyMapping.pairs(for: profile)) { _, ours in ours }
+            let swap = !profile.needsTap || tap != nil
+            let wanted = system.merging(KeyMapping.pairs(for: profile, swap: swap)) { _, ours in ours }
             if KeyMapping.set(wanted, on: service) {
                 Log.keyboard.notice("mapping set for \(identity.key, privacy: .public): \(wanted.count) keys")
             }
@@ -202,7 +206,10 @@ final class KeyboardController: ObservableObject {
 
     // MARK: - The tap
 
-    private func updateTap() {
+    /// Whether the tap came or went.
+    @discardableResult
+    private func updateTap() -> Bool {
+        let had = tap != nil
         let profiles = active.value
         let wanted = config.enabled && !profiles.isEmpty
         if wanted, tap == nil, AXIsProcessTrusted() {
@@ -219,6 +226,7 @@ final class KeyboardController: ObservableObject {
         }
         let needsFocus = wanted && profiles.values.contains { $0.navigation || $0.finderKeys }
         if needsFocus { focus.start() } else { focus.stop() }
+        return had != (tap != nil)
     }
 
     /// On the tap's thread.
@@ -234,6 +242,8 @@ final class KeyboardController: ObservableObject {
         default: break
         }
         guard event.getIntegerValueField(.eventSourceUserData) != Self.marker else { return pass }
+        // A shortcut is being typed into the settings: as pressed, as the other tools' taps let it be.
+        if ShortcutRecording.active { return pass }
         guard let sender = KeySender.id(of: event), let profile = active.value[sender] else {
             // A key on another keyboard: Alt or Win alone no longer is.
             if type == .keyDown { tapState.translator.interrupted() }
@@ -276,7 +286,8 @@ final class KeyboardController: ObservableObject {
             guard let app = NSWorkspace.shared.frontmostApplication else { return }
             AppNavigation.go(back: action == .back, method: AppNavigation.method(for: app.bundleIdentifier ?? ""), pid: app.processIdentifier)
         case .spotlight:
-            let spotlight = targetsLocked.value.spotlight
+            // Read now, so a shortcut changed in System Settings counts at once.
+            guard let spotlight = Self.spotlightShortcut() else { return }
             Self.post(code: spotlight.keyCode, flags: KeyTranslator.cgFlags(spotlight.flags))
         case .menuBar:
             // macOS's "Move focus to the menu bar".
@@ -294,9 +305,10 @@ final class KeyboardController: ObservableObject {
             let element = AXUIElementCreateApplication(pid)
             AXUIElementSetMessagingTimeout(element, 0.3)
             var value: CFTypeRef?
+            // Not known (the app didn't answer in time): close, never quit.
             let windows = AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &value) == .success
-                ? (value as? [AXUIElement])?.count ?? 0 : 1
-            let quit = windows <= 1 && !isFinder
+                ? (value as? [AXUIElement])?.count : nil
+            let quit = windows.map { $0 <= 1 } == true && !isFinder
             Self.post(code: quit ? kVK_ANSI_Q : kVK_ANSI_W, flags: .maskCommand)
         }
     }
@@ -311,11 +323,13 @@ final class KeyboardController: ObservableObject {
         }
     }
 
-    /// macOS's Spotlight shortcut, as System Settings has it; ⌘Space otherwise.
-    static func spotlightShortcut() -> Shortcut {
+    /// macOS's Spotlight shortcut, as System Settings has it: ⌘Space when it
+    /// was never changed, nil when it's turned off.
+    static func spotlightShortcut() -> Shortcut? {
         let all = CFPreferencesCopyAppValue("AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString) as? [String: Any]
-        guard let entry = all?["64"] as? [String: Any],
-              let value = entry["value"] as? [String: Any],
+        guard let entry = all?["64"] as? [String: Any] else { return Shortcut(keyCode: kVK_Space, flags: [.command]) }
+        if (entry["enabled"] as? Bool) == false { return nil }
+        guard let value = entry["value"] as? [String: Any],
               let parameters = value["parameters"] as? [Int], parameters.count == 3
         else { return Shortcut(keyCode: kVK_Space, flags: [.command]) }
         return Shortcut(keyCode: parameters[1], flags: NSEvent.ModifierFlags(rawValue: UInt(parameters[2])))
@@ -391,7 +405,7 @@ final class KeyboardController: ObservableObject {
             print("\(service.name) [\(id.transport)] keyboard=\(service.looksLikeKeyboard) lights=\(service.hasLights) builtIn=\(service.builtIn) key=\(id.key) registry=\(service.registryID) mapping=\(KeyMapping.current(service)) macOS=\(system)")
         }
         print("sender IDs readable: \(KeySender.available)")
-        print("spotlight: \(spotlightShortcut().key) \(spotlightShortcut().modifiers)")
+        print("spotlight: \(spotlightShortcut().map { "\($0.key) \($0.modifiers)" } ?? "off")")
         print("saved: " + KeyboardConfig.load().profiles.keys.sorted().joined(separator: ", "))
     }
     #endif

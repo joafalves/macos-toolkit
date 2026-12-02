@@ -666,7 +666,7 @@ toolkit keeps settings for while they're away. Click one for its own page; its *
 resets or forgets it. Settings are per keyboard, by its Bluetooth address or serial number, so two of
 the same model each have their own. Nothing changes for a keyboard until you turn something on for it.
 
-**Works like a Windows keyboard** makes its Ctrl work as ⌘ and its Windows key as ⌃, so Ctrl+C,
+**Works like a Windows keyboard** makes its Ctrl work as ⌘ and its Windows key as ⌃ (once Accessibility lets the toolkit put right what that swap gets wrong), so Ctrl+C,
 Ctrl+V, Ctrl+Z, Ctrl+click and the rest do what they do on Windows. If the keyboard has a Windows mode
 of its own, use that one, so its keys are where their labels say. While it's on, what Windows does
 differently from that is listed under it, each with a switch:
@@ -678,7 +678,7 @@ differently from that is listed under it, each with a switch:
 | Windows key | Alone it opens Spotlight. Win+D shows the desktop, Win+E opens a Finder window, Win+L locks the Mac, Win+Tab opens Mission Control, Win+Shift+S captures an area, Win+. opens the emoji, and with Window Layout on Win+← → ↑ ↓ snap the window left, right, maximized and back. Win with any other key is ⌃ |
 | Home, End and Ctrl with the arrows | Home and End go to the start and end of the line in a text field. Ctrl+← and → move by word, Ctrl+Backspace and Delete delete one, Ctrl+Home and End go to the top and bottom |
 | Finder keys | Enter opens, F2 renames, Delete moves to the Bin |
-| Except in terminals | In the apps under **Apps where Ctrl stays Ctrl** (the known terminals to start with), Ctrl+C stops what's running and Ctrl+Shift+C and V copy and paste |
+| Except in terminals | In the apps under **Apps where Ctrl stays Ctrl** (the known terminals to start with), Ctrl+C stops what's running and Ctrl+Shift+C and V copy and paste. A terminal with **Secure Keyboard Entry** on hides its keys from the toolkit, so Ctrl+C copies there; the Windows key with C stops what's running |
 
 A Windows key that belongs to another tool sends that tool's own shortcut, as you've set it (the Window
 Switcher's, Window Layout's Show the desktop and halves, Screen Capture's area), so the other tools stay as

@@ -67,10 +67,12 @@ struct AwakeSettingsView: View {
                     }
                     // The small pill shows no time to count with.
                     if awake.config.look != .smallPill {
-                        RowDivider()
-                        ToggleRow(title: "Count up with no end",
-                                  caption: "When it's on until you turn it off, the menu bar shows how long it's been on.",
-                                  isOn: $awake.config.showElapsed)
+                        ChildRows {
+                            RowDivider()
+                            ToggleRow(title: "Count up with no end",
+                                      caption: "When it's on until you turn it off, the menu bar shows how long it's been on.",
+                                      isOn: $awake.config.showElapsed)
+                        }
                     }
                     RowDivider()
                     ShortcutRow(title: "Shortcut", caption: "Turns it on with no end, or off again.",
@@ -113,21 +115,23 @@ struct AwakeSettingsView: View {
                               link: awake.config.stayAvailable ? .holds("Keeps the display on", anchor: Anchor.keepDisplayOn) : nil)
                         .settingAnchor(Anchor.stayAvailable)
                     if awake.config.stayAvailable {
-                        RowDivider()
-                        OptionRow(title: "Method",
-                                  caption: awake.config.stayAvailableMethod == .signal
-                                      ? "Nothing on screen changes."
-                                      : "The pointer drifts to a spot nearby. Any key or mouse move takes it back.",
-                                  selection: $awake.config.stayAvailableMethod,
-                                  options: [(.signal, "Signal only"), (.mouseMove, "Mouse move")])
-                        RowDivider()
-                        SettingRow(title: "Every", caption: "Only after this long without a key or mouse move.") {
-                            Picker("Every", selection: $awake.config.stayAvailableEvery) {
-                                ForEach([60.0, 120, 180, 240, 300], id: \.self) { Text("\(Int($0 / 60)) min").tag($0) }
+                        ChildRows {
+                            RowDivider()
+                            OptionRow(title: "Method",
+                                      caption: awake.config.stayAvailableMethod == .signal
+                                          ? "Nothing on screen changes."
+                                          : "The pointer drifts to a spot nearby. Any key or mouse move takes it back.",
+                                      selection: $awake.config.stayAvailableMethod,
+                                      options: [(.signal, "Signal only"), (.mouseMove, "Mouse move")])
+                            RowDivider()
+                            SettingRow(title: "Every", caption: "Only after this long without a key or mouse move.") {
+                                Picker("Every", selection: $awake.config.stayAvailableEvery) {
+                                    ForEach([60.0, 120, 180, 240, 300], id: \.self) { Text("\(Int($0 / 60)) min").tag($0) }
+                                }
+                                .pickerStyle(.menu)
+                                .labelsHidden()
+                                .fixedSize()
                             }
-                            .pickerStyle(.menu)
-                            .labelsHidden()
-                            .fixedSize()
                         }
                     }
                 }

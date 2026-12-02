@@ -83,24 +83,27 @@ struct SwitcherSettingsView: View {
                     OptionRow(title: "Style", caption: "A list of rows, or a grid with a picture of each window.",
                               selection: $switcher.config.style,
                               options: [(.list, "List"), (.previews, "Previews")])
+                    // The picture's own options first, under Style, then what holds for both.
+                    if switcher.config.style == .previews {
+                        ChildRows {
+                            RowDivider()
+                            OptionRow(title: "Layout", caption: "Rows of pictures, or one row that slides along as you go, with dots below for where you are in it.",
+                                      selection: $switcher.config.previewLayout,
+                                      options: PreviewLayout.allCases.map { ($0, $0.title) })
+                            RowDivider()
+                            OptionRow(title: "App icons", caption: "Small and medium icons sit in the bar, beside the app's name. Large ones are in the top right corner of the picture, with the app's badge.",
+                                      selection: $switcher.config.previewIcons,
+                                      options: [(.small, "Small"), (.medium, "Medium"), (.large, "Large")])
+                            RowDivider()
+                            OptionRow(title: "Pictures", caption: freshnessCaption,
+                                      selection: $switcher.config.previewFreshness,
+                                      options: PreviewFreshness.allCases.map { ($0, $0.title) })
+                        }
+                    }
                     RowDivider()
                     ToggleRow(title: "App colours",
                               caption: "A flat colour for each app, here and in Window Layout's suggestions. Apps open together get colours that look different, and an app keeps its colour wherever it can.",
                               isOn: $switcher.config.appColors)
-                    if switcher.config.style == .previews {
-                        RowDivider()
-                        OptionRow(title: "Layout", caption: "Rows of pictures, or one row that slides along as you go, with dots below for where you are in it.",
-                                  selection: $switcher.config.previewLayout,
-                                  options: PreviewLayout.allCases.map { ($0, $0.title) })
-                        RowDivider()
-                        OptionRow(title: "App icons", caption: "Small and medium icons sit in the bar, beside the app's name. Large ones are in the top right corner of the picture, with the app's badge.",
-                                  selection: $switcher.config.previewIcons,
-                                  options: [(.small, "Small"), (.medium, "Medium"), (.large, "Large")])
-                        RowDivider()
-                        OptionRow(title: "Pictures", caption: freshnessCaption,
-                                  selection: $switcher.config.previewFreshness,
-                                  options: PreviewFreshness.allCases.map { ($0, $0.title) })
-                    }
                 }
 
                 if switcher.config.style == .previews {

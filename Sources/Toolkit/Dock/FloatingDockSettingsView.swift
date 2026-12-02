@@ -47,14 +47,18 @@ struct FloatingDockSettingsView: View {
                               : "As the key or button goes up, until a pick or a second press.",
                               selection: $dock.config.opening, options: [(.press, "Press"), (.toggle, "Toggle")])
                     if dock.config.trigger == .shortcut {
-                        RowDivider()
-                        ShortcutRow(title: "Shortcut", shortcut: $dock.config.shortcut,
-                                    defaultValue: FloatingDockConfig().shortcut, optional: false)
+                        ChildRows {
+                            RowDivider()
+                            ShortcutRow(title: "Shortcut", shortcut: $dock.config.shortcut,
+                                        defaultValue: FloatingDockConfig().shortcut, optional: false)
+                        }
                     } else if dock.config.opening == .toggle {
-                        RowDivider()
-                        ToggleRow(title: "Right ⌘ and an app's letter",
-                                  caption: "Brings that app forward at once, without the ring; with ⌥ too, a new window of it. Other keys with the right ⌘ are ⌘ shortcuts as ever.",
-                                  isOn: $dock.config.quickLetters)
+                        ChildRows {
+                            RowDivider()
+                            ToggleRow(title: "Right ⌘ and an app's letter",
+                                      caption: "Brings that app forward at once, without the ring; with ⌥ too, a new window of it. Other keys with the right ⌘ are ⌘ shortcuts as ever.",
+                                      isOn: $dock.config.quickLetters)
+                        }
                     }
                     RowDivider()
                     SettingRow(title: "Mouse button", caption: "Give one of the mouse's buttons the Floating Dock action on the Mouse page.") {

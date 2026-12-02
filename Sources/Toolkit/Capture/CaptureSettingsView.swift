@@ -81,10 +81,12 @@ struct CaptureSettingsView: View {
                               caption: "Copies the text in an area or a window, or what a QR code holds. It takes a little more memory, only while it reads.",
                               isOn: $capture.config.textEnabled)
                     if capture.config.textEnabled {
-                        RowDivider()
-                        ShortcutRow(title: "Text from an area", caption: "Space switches to clicking a window, and T to a screenshot.",
-                                    shortcut: $capture.config.textShortcut, defaultValue: CaptureConfig.defaultTextShortcut,
-                                    taken: others(than: capture.config.textShortcut))
+                        ChildRows {
+                            RowDivider()
+                            ShortcutRow(title: "Text from an area", caption: "Space switches to clicking a window, and T to a screenshot.",
+                                        shortcut: $capture.config.textShortcut, defaultValue: CaptureConfig.defaultTextShortcut,
+                                        taken: others(than: capture.config.textShortcut))
+                        }
                     }
                 }
 
@@ -107,24 +109,26 @@ struct CaptureSettingsView: View {
                     OptionRow(title: "Style", selection: $capture.config.windowStyle,
                               options: [(.content, "Content Only"), (.plain, "Plain"), (.nice, "With Backdrop")])
                     if capture.config.windowStyle == .nice {
-                        RowDivider()
-                        OptionRow(title: "Backdrop", caption: "A blurred piece of your desktop picture, or a solid color.",
-                                  selection: $capture.config.backdrop,
-                                  options: [(.wallpaper, "Wallpaper"), (.color, "Color")]) {
-                            if capture.config.backdrop == .color {
-                                ColorPicker("Color", selection: Binding(
-                                    get: { Color(nsColor: capture.config.backdropNSColor) },
-                                    set: { capture.config.backdropColor = NSColor($0).hexString }
-                                ), supportsOpacity: false)
+                        ChildRows {
+                            RowDivider()
+                            OptionRow(title: "Backdrop", caption: "A blurred piece of your desktop picture, or a solid color.",
+                                      selection: $capture.config.backdrop,
+                                      options: [(.wallpaper, "Wallpaper"), (.color, "Color")]) {
+                                if capture.config.backdrop == .color {
+                                    ColorPicker("Color", selection: Binding(
+                                        get: { Color(nsColor: capture.config.backdropNSColor) },
+                                        set: { capture.config.backdropColor = NSColor($0).hexString }
+                                    ), supportsOpacity: false)
+                                }
                             }
-                        }
-                        RowDivider()
-                        SettingRow(title: "Padding") { EmptyView() } extra: {
-                            ValueSlider(value: $capture.config.padding, range: 0...120, step: 4, low: "None", high: "Wide") { "\(Int($0)) pt" }
-                        }
-                        RowDivider()
-                        SettingRow(title: "Shadow") { EmptyView() } extra: {
-                            ValueSlider(value: $capture.config.shadow, range: 0...1, step: 0.05, low: "None", high: "Deep") { "\(Int(($0 * 100).rounded()))%" }
+                            RowDivider()
+                            SettingRow(title: "Padding") { EmptyView() } extra: {
+                                ValueSlider(value: $capture.config.padding, range: 0...120, step: 4, low: "None", high: "Wide") { "\(Int($0)) pt" }
+                            }
+                            RowDivider()
+                            SettingRow(title: "Shadow") { EmptyView() } extra: {
+                                ValueSlider(value: $capture.config.shadow, range: 0...1, step: 0.05, low: "None", high: "Deep") { "\(Int(($0 * 100).rounded()))%" }
+                            }
                         }
                     }
                 }
@@ -152,16 +156,18 @@ struct CaptureSettingsView: View {
                                   : "With system audio on too, both are mixed into one track.",
                               isOn: Binding(get: { capture.config.microphone }, set: { capture.setMicrophone($0) }))
                     if capture.config.microphone {
-                        RowDivider()
-                        SettingRow(title: "Input") {
-                            Picker("Input", selection: $capture.config.microphoneID) {
-                                Text("Default").tag("")
-                                if !capture.isPreview {
-                                    ForEach(Microphones.all(), id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
+                        ChildRows {
+                            RowDivider()
+                            SettingRow(title: "Input") {
+                                Picker("Input", selection: $capture.config.microphoneID) {
+                                    Text("Default").tag("")
+                                    if !capture.isPreview {
+                                        ForEach(Microphones.all(), id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
+                                    }
                                 }
+                                .labelsHidden()
+                                .fixedSize()
                             }
-                            .labelsHidden()
-                            .fixedSize()
                         }
                     }
                 }

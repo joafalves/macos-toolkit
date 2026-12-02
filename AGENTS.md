@@ -189,6 +189,8 @@ tool; keep it in step with the code.
   `menuBar: MenuBarSwitch(...)` to `ToolHeader`, which puts "Show in the menu bar" under the
   Enabled switch, smaller, as the one place to turn it on. Its panel there is built like the others
   (header, rows, `PanelFooter`) and shown through `MenuBarPopover`, never a system menu.
+  Rows that only show or count while the row above them is on (a switch's own options) go in
+  `ChildRows`, set in under it as System Settings does, with nothing unrelated between them.
 - **The settings window** is laid out as System Settings: a `NavigationSplitView` in an
   `NSHostingController` with the toolbar and title bridged from SwiftUI (`MainWindow.make`), and one
   history for the whole window (`Navigator`): every change of place, from the sidebar, a link, a
