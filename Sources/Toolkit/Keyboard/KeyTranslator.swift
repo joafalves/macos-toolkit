@@ -59,7 +59,8 @@ struct KeyTranslator {
     }
 
     /// Alt+Tab going on: Alt stands for the switcher's modifiers until let go.
-    private var switching: (held: CGEventFlags, code: Int64)?
+    /// With the key code of the modifier that holds it, for its release.
+    private var switching: (held: CGEventFlags, code: Int64, release: Int64)?
     /// What each key down became, so its key up matches.
     private var downs: [Int64: KeyOutput] = [:]
     /// Alt or the Windows key pressed with nothing else since, and when.
@@ -108,7 +109,7 @@ struct KeyTranslator {
             }
             self.switching = nil
             // Alt let go: the switcher's modifiers go up with it.
-            if type == .flagsChanged { return .rewrite(code: Int64(kVK_Command), flags: Self.with(flags, flags.intersection(.maskShift))) }
+            if type == .flagsChanged { return .rewrite(code: switching.release, flags: Self.with(flags, flags.intersection(.maskShift))) }
         }
 
         switch type {
@@ -175,7 +176,8 @@ struct KeyTranslator {
                 let target = context.targets.switcher ?? .commandTab
                 let mods = Self.cgFlags(target.flags)
                 // ⇧ goes backwards, as Alt+Shift+Tab does.
-                switching = (mods.subtracting(.maskShift), Int64(target.keyCode))
+                let release = mods.contains(.maskCommand) ? kVK_Command : mods.contains(.maskControl) ? kVK_Control : kVK_Option
+                switching = (mods.subtracting(.maskShift), Int64(target.keyCode), Int64(release))
                 return to(target, plus: shift)
             case kVK_F4: return .action(.closeWindow)
             case kVK_LeftArrow where shift.isEmpty: return .action(.back)
@@ -390,6 +392,12 @@ enum KeyCharacters {
         letters.value = data.map(lettersOf) ?? .qwerty
     }
 
+    /// The letters of an input source, by its key data.
+    static func letters(of source: TISInputSource) -> KeyLetters? {
+        guard let raw = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        return lettersOf(Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data)
+    }
+
     /// The letters each key types with nothing held, by the ⌘ map apps read
     /// shortcuts from; QWERTY where a layout has no Latin letters.
     private static func lettersOf(_ data: Data) -> KeyLetters {
@@ -408,12 +416,20 @@ enum KeyCharacters {
         return pairs.count >= 26 ? KeyLetters(pairs) : .qwerty
     }
 
-    private static let special: [Int: UInt16] = [
-        kVK_LeftArrow: 0xF702, kVK_RightArrow: 0xF703, kVK_UpArrow: 0xF700, kVK_DownArrow: 0xF701,
-        kVK_Home: 0xF729, kVK_End: 0xF72B, kVK_ForwardDelete: 0xF728, kVK_Delete: 0x7F,
-        kVK_Return: 0x0D, kVK_Tab: 0x09, kVK_Space: 0x20, kVK_Escape: 0x1B,
-        kVK_F2: 0xF705, kVK_F4: 0xF707, kVK_F11: 0xF70E,
-    ]
+    /// What AppKit gives the keys that type no character: its function-key
+    /// characters, not the layout's control codes.
+    private static let special: [Int: UInt16] = {
+        var keys: [Int: UInt16] = [
+            kVK_LeftArrow: 0xF702, kVK_RightArrow: 0xF703, kVK_UpArrow: 0xF700, kVK_DownArrow: 0xF701,
+            kVK_Home: 0xF729, kVK_End: 0xF72B, kVK_PageUp: 0xF72C, kVK_PageDown: 0xF72D,
+            kVK_ForwardDelete: 0xF728, kVK_Help: 0xF746, kVK_Delete: 0x7F,
+            kVK_Return: 0x0D, kVK_Tab: 0x09, kVK_Space: 0x20, kVK_Escape: 0x1B,
+        ]
+        let functionKeys = [kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F5, kVK_F6, kVK_F7, kVK_F8, kVK_F9, kVK_F10,
+                            kVK_F11, kVK_F12, kVK_F13, kVK_F14, kVK_F15, kVK_F16, kVK_F17, kVK_F18, kVK_F19, kVK_F20]
+        for (index, code) in functionKeys.enumerated() { keys[code] = UInt16(0xF704 + index) }
+        return keys
+    }()
 
     /// `deadKeys`: an accent key types nothing yet, as a real press of it does,
     /// rather than the accent alone.

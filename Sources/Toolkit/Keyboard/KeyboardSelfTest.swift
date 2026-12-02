@@ -129,7 +129,6 @@ enum KeyboardSelfTest {
             guard case .rewrite(let code, let flags) = out else { return out }
             return .rewrite(code: code, flags: flags.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift, .maskSecondaryFn, .maskNumericPad]))
         }
-        targets.captureToolbar = nil
         check("Print Screen (F13, with Fn) is ⇧⌘5 with no Fn", full(key(kVK_F13, fn, &t)), .rewrite(code: Int64(kVK_ANSI_5), flags: [.maskShift, .maskCommand]))
         check("Home (Fn) in a text field is ⌘← with Fn and keypad", full(key(kVK_Home, fn, text: true, &t)),
               .rewrite(code: Int64(kVK_LeftArrow), flags: [.maskCommand, .maskSecondaryFn, .maskNumericPad]))
@@ -171,8 +170,7 @@ enum KeyboardSelfTest {
               .rewrite(code: Int64(kVK_Control), flags: .maskControl))
 
         // AZERTY puts A and Q, Z and W where QWERTY swaps them; QWERTZ swaps Y and Z.
-        var azerty = KeyLetters.qwerty
-        azerty = KeyLetters([(kVK_ANSI_Q, "a"), (kVK_ANSI_A, "q"), (kVK_ANSI_W, "z"), (kVK_ANSI_Z, "w"), (kVK_ANSI_Y, "y"), (kVK_ANSI_L, "l")])
+        let azerty = KeyLetters([(kVK_ANSI_Q, "a"), (kVK_ANSI_A, "q"), (kVK_ANSI_W, "z"), (kVK_ANSI_Z, "w"), (kVK_ANSI_Y, "y"), (kVK_ANSI_L, "l")])
         let qwertz = KeyLetters([(kVK_ANSI_Y, "z"), (kVK_ANSI_Z, "y"), (kVK_ANSI_W, "w"), (kVK_ANSI_Q, "q"), (kVK_ANSI_L, "l")])
         func on(_ letters: KeyLetters, _ code: Int, _ flags: CGEventFlags) -> KeyOutput {
             var u = KeyTranslator()

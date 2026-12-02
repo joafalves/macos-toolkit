@@ -12,6 +12,10 @@ final class KeyboardController: ObservableObject {
         didSet {
             guard config != oldValue, !isPreview else { return }
             config.save()
+            // Settings changed: worth asking macOS again for a layout it refused.
+            // Not on a keyboard reconnecting, which would ask at every wake.
+            layouts.update { $0.refused = [] }
+            if !refusedLayouts.isEmpty { refusedLayouts = [] }
             terminals.value = Set(config.terminals.keys)
             rawApps.value = Set(config.rawApps.keys)
             refresh()
@@ -42,6 +46,13 @@ final class KeyboardController: ObservableObject {
     /// come from any of them.
     private var services: [KeyboardService] = []
     private var listed: Set<String> = []
+    /// Keyboards whose mapping the toolkit set, kept in the defaults so a
+    /// crash's are given back at the next launch, and no other keyboard's.
+    private var changed = Set(UserDefaults.standard.stringArray(forKey: "keyboardChanged") ?? []) {
+        didSet { if changed != oldValue { UserDefaults.standard.set(Array(changed), forKey: "keyboardChanged") } }
+    }
+    /// Layout choices that didn't resolve, not looked for again until a rescan.
+    private var unresolved: Set<String> = []
     private var builtIn: [KeyboardService] = []
     /// Registry IDs whose mapping we set, to give back.
     private var mapped: [UInt64: KeyboardService] = [:]
@@ -165,18 +176,20 @@ final class KeyboardController: ObservableObject {
             if levels != batteries { batteries = levels }
         }
         // Granted since, or the tap turned down while it wasn't.
+        applyAll()
+    }
+
+    /// The mappings, then the tap; and the mappings again if the tap came or
+    /// went, as the Windows swap and the Mac's own keyboard held back wait for it.
+    private func applyAll() {
         applyMappings()
-        // The Windows swap waits for the tap that puts right what it gets
-        // wrong (Ctrl+Tab would be ⌘Tab), so it's set again once the tap is up.
         if updateTap() { applyMappings() }
     }
 
     func refresh() {
         guard !isPreview else { return }
         resolved = [:]
-        // Settings or keyboards changed: worth asking macOS again.
-        layouts.update { $0.refused = [] }
-        if !refusedLayouts.isEmpty { refusedLayouts = [] }
+        unresolved = []
         let all = KeyboardService.all()
         builtIn = all.filter(\.builtIn)
         if hasBuiltIn == builtIn.isEmpty { hasBuiltIn = !builtIn.isEmpty }
@@ -201,10 +214,7 @@ final class KeyboardController: ObservableObject {
         if let openID, !list.contains(where: { $0.id == openID }) { self.openID = nil }
         let levels = MouseController.batteryLevels()
         if levels != batteries { batteries = levels }
-        applyMappings()
-        // The Windows swap waits for the tap that puts right what it gets
-        // wrong (Ctrl+Tab would be ⌘Tab), so it's set again once the tap is up.
-        if updateTap() { applyMappings() }
+        applyAll()
     }
 
     /// Each keyboard's mapping: ours on top of macOS's while its profile wants
@@ -215,18 +225,21 @@ final class KeyboardController: ObservableObject {
         for service in services {
             present.insert(service.registryID)
             let identity = service.identity
-            let system = KeyMapping.system(vendor: identity.vendorID, product: identity.productID)
             // A device saved before it was known not to be a keyboard (a security key) is given back too.
             guard config.enabled, listed.contains(identity.key), let profile = config.profiles[identity.key], !profile.isAllMacOS else {
-                // Only a keyboard we've changed is given back: the others are macOS's to keep.
-                if mapped.removeValue(forKey: service.registryID) != nil || config.profiles[identity.key] != nil {
+                // Only a keyboard we've changed is given back, once (this run, or
+                // the last if it crashed): the others are macOS's, or another app's, to keep.
+                if mapped.removeValue(forKey: service.registryID) != nil || changed.contains(identity.key) {
                     KeyMapping.setRepeat(interval: nil, delay: nil, on: service)
-                    if KeyMapping.set(system, on: service) {
+                    if KeyMapping.set(KeyMapping.system(vendor: identity.vendorID, product: identity.productID), on: service) {
                         Log.keyboard.notice("mapping given back to macOS for \(identity.key, privacy: .public)")
                     }
+                    changed.remove(identity.key)
                 }
                 continue
             }
+            let system = KeyMapping.system(vendor: identity.vendorID, product: identity.productID)
+            changed.insert(identity.key)
             let swap = !profile.windowsNeedsTap || tap != nil
             let wanted = system.merging(KeyMapping.pairs(for: profile, swap: swap)) { _, ours in ours }
             if KeyMapping.set(wanted, on: service) {
@@ -246,7 +259,9 @@ final class KeyboardController: ObservableObject {
         active.value = profiles
         updateLayouts(profiles)
         // Only while that keyboard is here: gone, and the Mac's own types again.
-        let holdBack = profiles.values.contains(where: \.turnsOffBuiltIn)
+        // Only with the tap that drops its other keys: muted modifiers alone
+        // would leave its letters typing without ⇧.
+        let holdBack = profiles.values.contains(where: \.turnsOffBuiltIn) && tap != nil
         heldBack.value = holdBack ? Set(builtIn.map(\.registryID)) : []
         holdBackBuiltIn(holdBack)
     }
@@ -257,7 +272,8 @@ final class KeyboardController: ObservableObject {
     /// whose presses the tap drops. Its mapping as it was is kept in the
     /// defaults, and given back, at the next launch too after a crash.
     private func holdBackBuiltIn(_ holdBack: Bool) {
-        var saved = UserDefaults.standard.dictionary(forKey: Self.builtInMappingKey) as? [String: [String: UInt64]] ?? [:]
+        let before = UserDefaults.standard.dictionary(forKey: Self.builtInMappingKey) as? [String: [String: UInt64]] ?? [:]
+        var saved = before
         for service in builtIn {
             let key = service.identity.key
             if holdBack {
@@ -270,6 +286,7 @@ final class KeyboardController: ObservableObject {
                 KeyMapping.set(Dictionary(uniqueKeysWithValues: own.compactMap { k, v in UInt64(k).map { ($0, v) } }), on: service)
             }
         }
+        guard saved != before else { return }
         if saved.isEmpty {
             UserDefaults.standard.removeObject(forKey: Self.builtInMappingKey)
         } else {
@@ -278,12 +295,14 @@ final class KeyboardController: ObservableObject {
     }
     private static let builtInMappingKey = "keyboardBuiltInMapping"
 
-    /// Every changed keyboard back to macOS's mapping: on quit, and when the tool goes off.
+    /// Every changed keyboard back to macOS's mapping, on quit. Turned off,
+    /// the tool does the same through `applyMappings`.
     func stop() {
         for service in mapped.values {
             let system = KeyMapping.system(vendor: service.identity.vendorID, product: service.identity.productID)
             KeyMapping.set(system, on: service)
             KeyMapping.setRepeat(interval: nil, delay: nil, on: service)
+            changed.remove(service.identity.key)
         }
         mapped = [:]
         active.value = [:]
@@ -315,6 +334,9 @@ final class KeyboardController: ObservableObject {
         let profiles = active.value
         let wanted = config.enabled && !profiles.isEmpty
         if wanted, tap == nil, AXIsProcessTrusted() {
+            // No tap thread yet: the translator starts from nothing held.
+            tapState.translator.reset()
+            tapState.lastSender = nil
             tap = EventTap(name: "keyboard", events: [.keyDown, .keyUp, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown],
                            location: .cghidEventTap) { [weak self] type, event in
                 guard let self else { return Unmanaged.passUnretained(event) }
@@ -361,8 +383,12 @@ final class KeyboardController: ObservableObject {
             }
             let id = FrontApp.bundleID ?? ""
             let app: KeyApp = rawApps.value.contains(id) ? .raw : id == "com.apple.finder" ? .finder : terminals.value.contains(id) ? .terminal : .other
+            // The letters of the layout this key will be typed in: the keyboard's
+            // own when a switch to it is coming, so the first shortcut after one is right.
+            let state = layouts.value
+            let letters = (state.bySender[sender] ?? state.home).flatMap { state.letters[$0] } ?? KeyCharacters.letters.value
             let context = KeyTranslator.Context(profile: profile, app: app, textFocus: focus.isText.value, targets: targetsLocked.value,
-                                                letters: KeyCharacters.letters.value)
+                                                letters: letters)
             let code = event.getIntegerValueField(.keyboardEventKeycode)
             let out = tapState.translator.translate(type, code: code, flags: event.flags, isRepeat: isRepeat,
                                                     now: ProcessInfo.processInfo.systemUptime, context)
@@ -396,18 +422,21 @@ final class KeyboardController: ObservableObject {
         let now = ProcessInfo.processInfo.systemUptime
         var lateBatch: Int?
         if held.update({ held -> Bool in
-            guard held.pending, let copy = event.copy() else { return false }
-            guard now - held.since < 1 else {
+            guard held.pending else { return false }
+            // Never more than a moment: a switch that hasn't come lets what was
+            // held go, in order, and this key after it. Once only: a batch being
+            // sent takes what arrives meanwhile.
+            if !held.sending, now - held.since >= 1 {
+                held.sending = true
                 lateBatch = held.generation
                 return false
             }
+            guard let copy = event.copy() else { return false }
             held.events.append(copy)
             return true
         }) { return nil }
-        // Never more than a moment: a switch that hasn't come lets what was
-        // held go, in order, and this key after it.
-        if let lateBatch, let copy = event.copy() {
-            flushHeld(lateBatch, then: copy)
+        if let lateBatch {
+            flushHeld(lateBatch, then: event.copy(), claimed: true)
             return nil
         }
         guard type == .keyDown, !isRepeat else { return pass }
@@ -434,8 +463,12 @@ final class KeyboardController: ObservableObject {
         var bySender: [UInt64: String] = [:]
         for (sender, profile) in profiles {
             guard let choice = profile.layout else { continue }
-            if resolved[choice] == nil, let source = TypingLayouts.resolve(choice) {
-                resolved[choice] = TypingLayouts.string(source, kTISPropertyInputSourceID)
+            if resolved[choice] == nil, !unresolved.contains(choice) {
+                if let source = TypingLayouts.resolve(choice) {
+                    resolved[choice] = TypingLayouts.string(source, kTISPropertyInputSourceID)
+                } else {
+                    unresolved.insert(choice)
+                }
             }
             if let id = resolved[choice] { bySender[sender] = id }
         }
@@ -449,7 +482,11 @@ final class KeyboardController: ObservableObject {
                 .compactMap { TypingLayouts.string($0, kTISPropertyInputSourceID) }
                 .first { !targets.contains($0) && !TypingLayouts.isToolkits($0) }
             let was = layouts.value
-            layouts.update { $0.bySender = bySender; $0.home = home }
+            var letters: [String: KeyLetters] = [:]
+            for id in targets.union(home.map { [$0] } ?? []) {
+                if let source = TypingLayouts.source(id: id) { letters[id] = KeyCharacters.letters(of: source) }
+            }
+            layouts.update { $0.bySender = bySender; $0.home = home; $0.letters = letters }
             // No keyboard types in the one selected any more (the tool went off, or the
             // layout was changed): back to the user's own, rather than left in it.
             if let current = was.current, Set(was.bySender.values).contains(current), !targets.contains(current), let home {
@@ -459,6 +496,13 @@ final class KeyboardController: ObservableObject {
         let inUse = config.enabled ? Set(config.profiles.values.compactMap(\.layout)) : []
         if inUse != tidiedFor {
             tidiedFor = inUse
+            // Left in one of the toolkit's (it crashed with it selected, and the
+            // tool is off now): back to the user's own first, so it can go.
+            let state = layouts.value
+            if let current = state.current, TypingLayouts.isToolkits(current), !Set(state.bySender.values).contains(current),
+               let home = state.home {
+                selectHome(home)
+            }
             TypingLayouts.tidy(keeping: inUse)
         }
     }
@@ -468,11 +512,18 @@ final class KeyboardController: ObservableObject {
     /// doesn't happen, so a later pick of it by them still counts.
     private func selectHome(_ home: String) {
         selecting = home
-        TypingLayouts.select(home)
+        // Only if it's still in the input menu: put back, it would be taken for the toolkit's.
+        TypingLayouts.select(home, enable: false)
         if TypingLayouts.currentID != home { selecting = nil }
     }
 
     private func switchLayout(to id: String, batch: Int) {
+        // The tool went off, or the keyboard's layout changed, since: only the keys go.
+        let state = layouts.value
+        guard held.value.pending, held.value.generation == batch,
+              Set(state.bySender.values).contains(id) || state.home == id else {
+            return flushHeld(batch)
+        }
         selecting = id
         TypingLayouts.select(id)
         KeyCharacters.refresh()
@@ -492,12 +543,26 @@ final class KeyboardController: ObservableObject {
 
     /// The held keys sent again, in order, and holding stopped: from the main
     /// thread once the input source has switched, or the tap's when it hasn't
-    /// in time. Only the batch it's for, and posted before anything else can
-    /// get past: a key arriving meanwhile waits for the lock, then follows.
-    private func flushHeld(_ batch: Int, then extra: CGEvent? = nil) {
-        held.update { held in
-            guard held.pending, held.generation == batch else { return }
-            for event in held.events + (extra.map { [$0] } ?? []) {
+    /// in time. Only the batch it's for. Taken out of the queue while it's
+    /// still holding, so a key arriving meanwhile joins it rather than getting
+    /// ahead, and posted outside the lock, which the tap mustn't wait on.
+    /// `claimed`: the caller already marked the batch as being sent, as the tap does when it's late.
+    private func flushHeld(_ batch: Int, then extra: CGEvent? = nil, claimed: Bool = false) {
+        var first = true
+        while true {
+            let events = held.update { held -> [CGEvent]? in
+                guard held.pending, held.generation == batch, !first || claimed || !held.sending else { return nil }
+                held.sending = true
+                var events = held.events
+                if first, let extra { events.append(extra) }
+                held.events = []
+                // Nothing came while the last ones went: holding ends here.
+                if events.isEmpty { held.pending = false }
+                return events
+            }
+            first = false
+            guard let events, !events.isEmpty else { return }
+            for event in events {
                 event.setIntegerValueField(.eventSourceUserData, value: Self.marker)
                 if event.type == .keyDown || event.type == .keyUp {
                     // In the layout now in use, an accent key's own way.
@@ -505,8 +570,6 @@ final class KeyboardController: ObservableObject {
                 }
                 event.post(tap: .cghidEventTap)
             }
-            held.pending = false
-            held.events = []
         }
     }
 
@@ -677,8 +740,7 @@ final class KeyboardController: ObservableObject {
 
     /// Back to macOS and nothing kept. A connected one stays in the list.
     func forget(_ device: KeyboardDevice) {
-        guard config.profiles[device.id] != nil else { return }
-        config.profiles[device.id]?.resetToMacOS()
+        // Its mapping goes back to macOS's as it leaves the profiles.
         config.profiles[device.id] = nil
     }
 
@@ -773,6 +835,8 @@ private struct LayoutState {
     /// A keyboard the user picked another input source on, by hand.
     var manual: UInt64?
     var refused: Set<String> = []
+    /// Which key types which letter, in each of those input sources.
+    var letters: [String: KeyLetters] = [:]
 }
 
 private struct HeldKeys {
@@ -781,6 +845,8 @@ private struct HeldKeys {
     var events: [CGEvent] = []
     /// Which hold this is, so a late send belongs to its own.
     var generation = 0
+    /// Being sent, by the main thread or the tap's: the other leaves it.
+    var sending = false
 }
 
 /// Whether what has the keyboard focus in the front app takes text, for Home

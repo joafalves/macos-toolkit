@@ -4,7 +4,7 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:403 */
 "%@ (in use)" = "%@ (em uso)";
 
-/* Sources/Toolkit/Keyboard/KeyboardController.swift:581 */
+/* Sources/Toolkit/Keyboard/KeyboardController.swift:734 */
 "%@ (not on this Mac)" = "%@ (não está neste Mac)";
 
 /* Sources/Toolkit/App/Updater.swift:264 */
@@ -96,6 +96,9 @@
 
 /* Sources/Toolkit/Awake/AwakeController.swift:32 */
 "%lld Minutes" = "%lld minutos";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:325 */
+"%lld ms" = "%lld ms";
 
 /* Sources/Toolkit/Dock/DockRingPanel.swift:695 */
 "%lld of %lld" = "%lld de %lld";
@@ -334,7 +337,7 @@
 /* Sources/Toolkit/AIUsage/AIUsageSettingsView.swift:10 */
 "AI Usage" = "Utilização de IA";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:293 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:296 */
 "All Layouts" = "Todas as disposições";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:29 */
@@ -353,7 +356,7 @@
 "Almost maximize" = "Quase maximizar";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:67 */
-"Alone it opens Spotlight. With D it shows the desktop, E a Finder window, L locks the Mac, Tab opens Mission Control, Shift+S captures an area, and the arrows snap the window with Window Layout on. With any other key it's ⌃." = "Sozinha abre o Spotlight. Com D mostra a secretária, com E uma janela do Finder, com L bloqueia o Mac, com Tab abre o Mission Control, com Shift+S captura uma área e, com o Gestor de Janelas ligado, as setas encaixam a janela. Com qualquer outra tecla é ⌃.";
+"Alone it opens Spotlight. With D it shows the desktop, E a Finder window, L locks the Mac, Tab opens Mission Control, Shift+S captures an area, the full stop opens the emoji, and the arrows snap the window with Window Layout on. With any other key it's ⌃." = "Sozinha abre o Spotlight. Com D mostra a secretária, com E uma janela do Finder, com L bloqueia o Mac, com Tab abre o Mission Control, com Shift+S captura uma área, com o ponto final abre os emojis e, com o Gestor de Janelas ligado, as setas encaixam a janela. Com qualquer outra tecla é ⌃.";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:104 */
 "Along the slot's bottom edge, or its top." = "Ao longo da margem inferior da zona, ou da superior.";
@@ -691,7 +694,7 @@
 /* Sources/Toolkit/Capture/CaptureToolbar.swift:95 */
 "Click the window to capture it" = "Clique na janela para a capturar";
 
-/* Sources/Toolkit/Capture/SelectionOverlay.swift:540 */
+/* Sources/Toolkit/Capture/SelectionOverlay.swift:542 */
 "Click to capture this display" = "Clique para capturar este ecrã";
 
 /* Sources/Toolkit/UI/Shortcut.swift:174 */
@@ -895,7 +898,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:753 */
 "Does nothing, in every app." = "Não faz nada, em todas as aplicações.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:288 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:291 */
 "Don't change" = "Não alterar";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:43 */
@@ -1160,9 +1163,9 @@
 "For %@ and %@. Apart from the grids above: finer, and only where the edges of windows land." = "Para %@ e %@. À parte das grelhas acima: mais fina, e só para onde vão os lados das janelas.";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:63 */
-"For a keyboard laid over the laptop's, so the keys underneath aren't pressed. It types again as soon as this one disconnects." = "Para um teclado pousado sobre o do portátil, para que as teclas por baixo não sejam premidas. Volta a escrever assim que este se desliga.";
+"For a keyboard laid over the laptop's, so the keys underneath aren't pressed. It types again as soon as this one disconnects. macOS still lets it type into password fields." = "Para um teclado pousado sobre o do portátil, para que as teclas por baixo não sejam premidas. Volta a escrever assim que este se desliga. O macOS continua a deixá-lo escrever em campos de palavra-passe.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:313 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:316 */
 "For a Windows keyboard used the Mac way: ⌘ goes next to the space bar, where a Mac has it." = "Para um teclado Windows usado à maneira do Mac: a ⌘ fica junto à barra de espaço, onde o Mac a tem.";
 
 /* Sources/Toolkit/App/Permissions.swift:299 */
@@ -1207,7 +1210,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:273 */
 "Forget %@?" = "Esquecer %@?";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:244 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:247 */
 "Forget This Keyboard…" = "Esquecer este teclado…";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:329 */
@@ -1765,7 +1768,7 @@
 /* Sources/Toolkit/System/TweaksKeeper.swift:82 */
 "macOS had changed some of them. A background task that's running stops at the next restart." = "O macOS tinha alterado alguns. Uma tarefa em segundo plano que esteja a correr para no próximo reinício.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:277 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:280 */
 "macOS hasn't let the toolkit switch to %@ yet. Allow it if macOS asks, or add it in Keyboard settings, under Input Sources: the keyboard types in it as soon as it's selected." = "O macOS ainda não deixou o toolkit mudar para %@. Permita-o se o macOS perguntar, ou adicione-o nas definições de Teclado, em Tipos de teclado: o teclado passa a escrever com ele assim que estiver selecionado.";
 
 /* Sources/Toolkit/Stats/DiskMap.swift:89 */
@@ -2041,7 +2044,7 @@
 /* Sources/Toolkit/Dock/DockRingPanel.swift:725 */
 "Not open" = "Fechada";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:312 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:315 */
 "Not while it works like a Windows keyboard, which gives these keys their Windows jobs." = "Não enquanto funciona como um teclado Windows, que dá a estas teclas as funções do Windows.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:457 */
@@ -2167,7 +2170,7 @@
 /* Sources/Toolkit/Finder/FinderSettingsView.swift:66 */
 "Open in %@" = "Abrir no %@";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:278 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:281 */
 "Open Keyboard Settings…" = "Abrir definições de Teclado…";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:87 */
@@ -2578,7 +2581,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:338 */
 "Rename, copy, reset or forget this mouse" = "Mudar o nome, copiar, repor ou esquecer este rato";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:253 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:256 */
 "Rename, reset or forget this keyboard" = "Mudar o nome, repor ou esquecer este teclado";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:320 */
@@ -3133,7 +3136,7 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:93 */
 "Suggest windows from other displays" = "Sugerir janelas de outros monitores";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:290 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:293 */
 "Suggested" = "Sugeridas";
 
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:281 */
@@ -3217,7 +3220,7 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:143 */
 "Text from the screen" = "Texto do ecrã";
 
-/* Sources/Toolkit/Capture/SelectionOverlay.swift:609 */
+/* Sources/Toolkit/Capture/SelectionOverlay.swift:611 */
 "Text · %@" = "Texto · %@";
 
 /* Sources/Toolkit/Switcher/SwitcherSettingsView.swift:163 */
@@ -3511,7 +3514,7 @@
 /* Sources/Toolkit/App/Permissions.swift:305 */
 "To take screenshots and recordings." = "Para fazer capturas e gravações do ecrã.";
 
-/* Sources/Toolkit/Keyboard/KeyboardController.swift:620 */
+/* Sources/Toolkit/Keyboard/KeyboardController.swift:772 */
 "To tell keyboards apart and turn their keys into the Mac's." = "Para distinguir os teclados e transformar as teclas nas do Mac.";
 
 /* Sources/Toolkit/App/PermissionsSheet.swift:26 */
@@ -3787,7 +3790,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:751 */
 "What the mouse does with it on its own." = "O que o rato faz com ele sozinho.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:374 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:377 */
 "What Windows does differently, each with its own switch:" = "O que o Windows faz de outra forma, cada um com o seu interruptor:";
 
 /* Sources/Toolkit/App/AboutView.swift:86 */

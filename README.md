@@ -124,7 +124,7 @@ section in the sidebar and (where it makes sense) an entry in the menu bar.
 | 🪟 **[Window Switcher](#window-switcher)** | ⌘Tab lists *windows*, not apps, across all Spaces. |
 | 🔲 **[Window Layout](#window-layout)** | Shortcuts for halves, quarters and thirds, a grid you place windows on with two keys, a finer grid of dots to line any window up on, snapping by dragging, and stacks of windows sharing a slot (a preview). |
 | 🖱️ **[Mouse](#mouse)** | Pointer, scrolling and buttons per mouse: a scroll distance that's the same in most apps, autoscroll on the wheel button, an action for any button (even one the mouse keeps to itself), plus battery level. |
-| ⌨️ **[Keyboard](#keyboard)** | Makes a keyboard work as it does on Windows: Ctrl for shortcuts, Alt+Tab for windows (with the Window Switcher), the Windows key; and Caps Lock as another key, for each keyboard. |
+| ⌨️ **[Keyboard](#keyboard)** | Makes a keyboard work as it does on Windows: Ctrl for shortcuts, Alt+Tab for windows (with the Window Switcher), the Windows key, Print Screen, and a typing layout of its own (with a Portuguese – Windows one). Caps Lock, ⌥/⌘ and key repeat for each keyboard. |
 | 📁 **[Finder](#finder)** | ⌘X to cut files, two-finger swipes back and forward, and New Text File and Open in Terminal in the right-click menu. |
 | 📸 **[Screen Capture](#screen-capture)** | ⇧⌘3/4/5 screenshots and screen recordings, with window backdrops and small H.264 files, and ⇧⌘2 to copy the text on screen. |
 | 📊 **[System Stats](#system-stats)** | CPU, memory, network, disk, GPU, power and AI usage in the menu bar, with a memory figure that leaves out what macOS only caches, and a map of what takes space on the disk. |
@@ -705,7 +705,7 @@ Each keyboard can also have:
 | Caps Lock | Caps Lock, ⌃, ⎋, ⌥ or ⌘ |
 | Swap ⌥ and ⌘ | ⌘ next to the space bar, for a Windows keyboard used the Mac way (not with Works like a Windows keyboard) |
 | Key repeat | A repeat speed and a delay of its own; macOS's are for every keyboard |
-| Turn off the Mac's own keyboard | While this one is connected, for a keyboard laid over a laptop's. It types again as soon as this one disconnects |
+| Turn off the Mac's own keyboard | While this one is connected, for a keyboard laid over a laptop's: its keys, modifiers, Caps Lock and Fn alike. It types again as soon as this one disconnects. macOS still lets it type into password fields, which no tap sees |
 
 It works in two layers. The keyboard's own key mapping, where macOS's **Modifier Keys** setting goes,
 makes its Ctrl ⌘ and its Windows key ⌃, **Caps Lock** another key, and holds its key repeat: only that keyboard, below every

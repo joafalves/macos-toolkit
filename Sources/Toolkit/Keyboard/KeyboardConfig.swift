@@ -91,10 +91,9 @@ struct KeyboardProfile: Codable, Equatable {
             && !turnsOffBuiltIn && layout == nil
     }
 
-    /// The Windows keys that need the event tap, not only the key mapping.
-    var windowsNeedsTap: Bool {
-        windows && (ctrlShortcuts || altKeys || windowsKey || navigation || finderKeys || terminalCtrl || extraKeys)
-    }
+    /// The Windows keys need the event tap, whatever groups are on: it also
+    /// gives virtual machines and remote desktops the keys as they are.
+    var windowsNeedsTap: Bool { windows }
 
     /// Needs the event tap: the Windows keys, a typing layout to switch to
     /// as it's typed on, or the Mac's own keyboard to hold back.

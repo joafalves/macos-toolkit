@@ -40,7 +40,7 @@ tool; keep it in step with the code.
   (which app owns the window under a point, for tools that act on it), `Navigator` (the settings
   window: `MainWindow.make`, its history, `WindowTitle`, `SwipeNavigation`), `MenuBarPopover` (the
   panels that hang from the menu bar item), and `SettingsSearch`/`SettingsIndex` (see Search).
-- `Sources/Toolkit/Mouse`, `Switcher`, `Layout`, `Mixer`, `Finder`, `Capture`, `Awake`, `Stats`, `AIUsage`, `Dock`: one folder per tool. Screen
+- `Sources/Toolkit/Mouse`, `Keyboard`, `Switcher`, `Layout`, `Mixer`, `Finder`, `Capture`, `Awake`, `Stats`, `AIUsage`, `Dock`: one folder per tool. Screen
   Capture uses ScreenCaptureKit for stills and recordings (AVAssetWriter, H.264), Carbon hotkeys for
   ⇧⌘2/3/4/5, Vision for the text in an area (`TextReader`), and non-activating panels (`CapturePanel`) so the app being captured keeps focus.
   The Audio Mixer sends all sound through Core Audio process taps while it's on (`MixerController.applyTaps`):
@@ -85,6 +85,18 @@ tool; keep it in step with the code.
   reading (`ClaudeTranscripts`) picks the figures out of each line's bytes (`TranscriptLine`) into a buffer from
   `ReadPages`: decoding lines whole took 280 MB on a first read, and malloc kept the large blocks it freed. A
   response's lines are counted once, at its last figure.
+- The Keyboard tool (`Sources/Toolkit/Keyboard`): settings for each keyboard, by `MouseIdentity` as mice are,
+  in two layers. Its key mapping (`UserKeyMapping` on that keyboard's own HID service, `KeyMapping`) swaps keys
+  below every app, password fields included, merged with and given back to macOS's own Modifier Keys mapping.
+  An event tap at the HID level (`KeyTranslator`, pure, `--test-keyboard`) puts right what Windows does
+  differently, for keys from that keyboard alone: each key event's HID event names its sender
+  (`KeySender`, through `dlsym`). Shortcuts go by the letter the layout in use types (`KeyLetters`), not
+  QWERTY key codes; other tools' shortcuts and macOS's screenshot keys go by key code, as macOS matches them.
+  A Windows key that belongs to another tool sends that tool's own shortcut (`KeyTargets`), so the tools
+  stay as they are. Typing layouts switch the input source as each keyboard is typed on, holding the keys
+  in batches until the main thread has; the bundled Portuguese – Windows layout is generated in
+  `TypingLayouts.swift` (`--test-keyboard-layout`) and numbers the keys left of 1 and beside the left ⇧ per
+  keyboard type, as macOS swaps them on ISO ones.
 - The Floating Dock (`Sources/Toolkit/Dock`): a ring of apps at the pointer, opened by the right ⌘, a
   shortcut or a mouse button with its action, and picked by direction. `DockOpening`: `.toggle` opens as
   the key goes up (the right ⌘ held waits for a letter or a ⌘ shortcut, never shows the ring), `.press`

@@ -170,8 +170,12 @@ enum KeyMapping {
 
     /// Every modifier and Caps Lock to F18, which no one uses: for the Mac's
     /// own keyboard while it's turned off.
+    /// Fn (Globe) too, which would switch the input source or open the emoji.
+    /// Not the other keys: muted here, they'd stay muted if the toolkit
+    /// crashed, until the Mac restarts; the tap drops those, and stops with it.
     static let mutedModifiers: [UInt64: UInt64] = Dictionary(uniqueKeysWithValues:
-        [leftControl, leftShift, leftAlt, leftGUI, rightControl, usage(0xE5), rightAlt, rightGUI, capsLock].map { ($0, usage(0x6D)) })
+        [leftControl, leftShift, leftAlt, leftGUI, rightControl, usage(0xE5), rightAlt, rightGUI, capsLock, 0xFF_0000_0003]
+            .map { ($0, usage(0x6D)) })
 
     /// What the profile maps, key to key. `swap`: the Windows keyboard's Ctrl
     /// and Windows key too, which waits for the tap when the profile needs it.
@@ -256,7 +260,7 @@ extension KeySender {
         var lines = ["functions found: \(available)"]
         let services = KeyboardService.all()
         for service in services {
-            let mapping = IOHIDServiceClientCopyProperty(service.client, "UserKeyMapping" as CFString)
+            let mapping = IOHIDServiceClientCopyProperty(service.client, KeyMapping.property)
             lines.append("service \(service.registryID) \(service.name) key=\(service.identity.key) builtIn=\(service.builtIn) mapping=\(mapping.map { "\($0)" } ?? "none")")
         }
         let names = Dictionary(services.map { ($0.registryID, $0.name) }, uniquingKeysWith: { a, _ in a })

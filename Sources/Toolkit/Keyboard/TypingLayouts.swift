@@ -81,9 +81,18 @@ enum BundledLayout: String, CaseIterable {
         return keys
     }()
 
-    /// The layout as macOS reads it (a `.keylayout` file). Maps: 0 plain, 1 ⇧,
-    /// 2 Caps Lock, 3 ⌥ (AltGr), 4 ⇧⌥, 5 ⌘ (shortcuts read the plain keys), 6 ⌃.
+    /// The layout as macOS reads it (a `.keylayout` file), made once.
     var keylayout: String {
+        if let made = Self.made.value[self] { return made }
+        let text = makeKeylayout()
+        Self.made.update { $0[self] = text }
+        return text
+    }
+    private static let made = Locked<[BundledLayout: String]>([:])
+
+    /// Maps: 0 plain, 1 ⇧, 2 Caps Lock, 3 ⌥ (AltGr), 4 ⇧⌥, 5 ⌘ (shortcuts read
+    /// the plain keys), 6 ⌃.
+    private func makeKeylayout() -> String {
         let keys = keys
         func escape(_ text: String) -> String {
             text.unicodeScalars.map { scalar in
@@ -360,10 +369,11 @@ enum TypingLayouts {
     /// Makes it the one typed in, putting it in the input menu first if it
     /// isn't. Returns its ID, as notices of the change name it.
     @discardableResult
-    static func select(_ choice: String) -> String? {
+    static func select(_ choice: String, enable: Bool = true) -> String? {
         guard let source = resolve(choice) else { return nil }
         let id = string(source, kTISPropertyInputSourceID)
         if !bool(source, kTISPropertyInputSourceIsEnabled) {
+            guard enable else { return nil }
             let status = TISEnableInputSource(source)
             Log.keyboard.notice("input source \(id ?? "?", privacy: .public) enabled: \(status)")
             remember(enabled: id)
@@ -397,7 +407,8 @@ enum TypingLayouts {
         let current = currentID
         var ids = Set(UserDefaults.standard.stringArray(forKey: enabledKey) ?? [])
         for id in ids where !resolved.contains(id) {
-            // Never the one being typed in: it goes once something else is.
+            // Never the one being typed in: the toolkit switches back to the
+            // user's own first, and it goes at the next tidy.
             guard id != current, let source = source(id: id) else { continue }
             TISDisableInputSource(source)
             ids.remove(id)
@@ -418,6 +429,8 @@ extension TypingLayouts {
     /// out again unless `keep`.
     static func selfTest(keep: Bool) {
         let layout = BundledLayout.portugueseWindows
+        // As it was found: a keyboard using it keeps it, and macOS doesn't ask again.
+        let wasThere = installed(layout) != nil
         let xml = layout.keylayout
         print("keyboard type \(LMGetKbdType()), layout file \(xml.count) characters")
         if CommandLine.arguments.contains("dump") {
@@ -468,7 +481,7 @@ extension TypingLayouts {
                 print("\(got == want ? "ok  " : "FAIL") \(name), keyboard type \(iso): \(got)" + (got == want ? "" : ", want \(want)"))
             }
         }
-        if !keep { remove(layout) }
+        if !keep, !wasThere { remove(layout) }
         print(failures == 0 ? "ok: types as the Windows Portuguese keyboard prints" : "FAIL: \(failures)")
     }
 }

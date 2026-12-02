@@ -322,20 +322,20 @@ private struct KeyboardProfileEditor: View {
             OptionRow(title: "Repeat speed",
                       caption: "The time between repeats while a key is held.",
                       selection: profile.repeatInterval,
-                      options: [(nil, String(localized: "macOS"))] + [30, 45, 60, 90, 120, 180].map { (Optional($0), "\($0) ms") },
+                      options: [(nil, String(localized: "macOS"))] + [30, 45, 60, 90, 120, 180].map { (Optional($0), String(localized: "\($0) ms")) },
                       menu: true)
             RowDivider()
             OptionRow(title: "Delay until repeat",
                       caption: "How long a key is held before it repeats.",
                       selection: profile.repeatDelay,
-                      options: [(nil, String(localized: "macOS"))] + [150, 225, 300, 375, 500, 750, 1000].map { (Optional($0), "\($0) ms") },
+                      options: [(nil, String(localized: "macOS"))] + [150, 225, 300, 375, 500, 750, 1000].map { (Optional($0), String(localized: "\($0) ms")) },
                       menu: true)
         }
 
         if keyboard.hasBuiltIn {
             Card(title: "The Mac's Own Keyboard") {
                 ToggleRow(title: "Turn it off while this keyboard is connected",
-                          caption: "For a keyboard laid over the laptop's, so the keys underneath aren't pressed. It types again as soon as this one disconnects.",
+                          caption: "For a keyboard laid over the laptop's, so the keys underneath aren't pressed. It types again as soon as this one disconnects. macOS still lets it type into password fields.",
                           isOn: profile.turnsOffBuiltIn)
             }
         }
@@ -389,7 +389,7 @@ private struct WindowsIsland: View {
                               isOn: $profile.altKeys)
                     RowDivider()
                     ToggleRow(title: "Windows key",
-                              caption: "Alone it opens Spotlight. With D it shows the desktop, E a Finder window, L locks the Mac, Tab opens Mission Control, Shift+S captures an area, and the arrows snap the window with Window Layout on. With any other key it's ⌃.",
+                              caption: "Alone it opens Spotlight. With D it shows the desktop, E a Finder window, L locks the Mac, Tab opens Mission Control, Shift+S captures an area, the full stop opens the emoji, and the arrows snap the window with Window Layout on. With any other key it's ⌃.",
                               isOn: $profile.windowsKey)
                     RowDivider()
                     ToggleRow(title: "Print Screen and the menu key",

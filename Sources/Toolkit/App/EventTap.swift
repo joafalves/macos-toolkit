@@ -140,6 +140,7 @@ final class Locked<Value> {
     }
 }
 
+#if TOOLKIT_DEV
 extension EventTap {
     /// `--test-taps`: a tap keeps up while the main thread is stuck. It posts
     /// scroll events of zero distance (harmless wherever they land) while
@@ -178,3 +179,4 @@ extension EventTap {
         print(ok ? "ok: the tap kept up while the main thread was stuck" : "FAIL")
     }
 }
+#endif
