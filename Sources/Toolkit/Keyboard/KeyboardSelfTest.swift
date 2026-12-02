@@ -149,6 +149,14 @@ enum KeyboardSelfTest {
         var noExtras = profile
         noExtras.extraKeys = false
         check("Print Screen, its switch off: F13", key(kVK_F13, [], profile: noExtras, &t), .pass)
+        targets.captureArea = nil
+        check("⇧ Print Screen: an area (⇧⌘4)", full(key(kVK_F13, shift.union(fn), &t)), .rewrite(code: Int64(kVK_ANSI_4), flags: [.maskShift, .maskCommand]))
+        check("Ctrl+Print Screen: an area to the clipboard (⌃⇧⌘4)", full(key(kVK_F13, cmd.union(fn), &t)),
+              .rewrite(code: Int64(kVK_ANSI_4), flags: [.maskControl, .maskShift, .maskCommand]))
+        targets.captureArea = Shortcut(keyCode: kVK_ANSI_7, flags: [.shift, .command])
+        check("Ctrl+Print Screen, Capture on: its area with ⌃", full(key(kVK_F13, cmd.union(fn), &t)),
+              .rewrite(code: Int64(kVK_ANSI_7), flags: [.maskControl, .maskShift, .maskCommand]))
+        targets.captureArea = nil
 
         // A virtual machine or remote desktop: the keys as the keyboard has them.
         let leftCmd = CGEventFlags(rawValue: CGEventFlags.maskCommand.rawValue | 0x08)

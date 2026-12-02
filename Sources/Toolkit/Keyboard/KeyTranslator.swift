@@ -195,6 +195,16 @@ struct KeyTranslator {
             }
         }
 
+        // A PC keyboard's Print Screen reaches the Mac as F13: the toolbar; with
+        // ⇧ an area; with Ctrl (⌘ by then) an area to the clipboard, as the
+        // capture shortcuts with ⌃ are.
+        if key == kVK_F13, profile.extraKeys, alt == false, win == false {
+            let area = context.targets.captureArea ?? Shortcut(keyCode: kVK_ANSI_4, flags: [.shift, .command])
+            if held.contains(.maskCommand) { return to(area, plus: .maskControl) }
+            if !shift.isEmpty { return to(area) }
+            if none { return to(context.targets.captureToolbar ?? Shortcut(keyCode: kVK_ANSI_5, flags: [.shift, .command])) }
+        }
+
         if ctrl {
             let navigationKeys = [kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow, kVK_Delete, kVK_ForwardDelete, kVK_Home, kVK_End]
             if profile.navigation, navigationKeys.contains(key) {
@@ -220,14 +230,7 @@ struct KeyTranslator {
             return .pass
         }
 
-        if none, profile.extraKeys {
-            switch key {
-            // A PC keyboard's Print Screen reaches the Mac as F13, its menu key as 110.
-            case kVK_F13: return to(context.targets.captureToolbar ?? Shortcut(keyCode: kVK_ANSI_5, flags: [.shift, .command]))
-            case Self.menuKey: return .action(.contextMenu)
-            default: break
-            }
-        }
+        if none, profile.extraKeys, key == Self.menuKey { return .action(.contextMenu) }
 
         if none {
             if profile.navigation, context.textFocus, context.app != .terminal {

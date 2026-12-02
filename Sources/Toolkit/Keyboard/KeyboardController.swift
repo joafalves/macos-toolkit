@@ -69,6 +69,11 @@ final class KeyboardController: ObservableObject {
     private var sourceObserver: NSObjectProtocol?
     private let targetsLocked = Locked(KeyTargets())
 
+    /// A Windows keyboard's Ctrl is down. The key mapping makes it ⌘, so where
+    /// ⌃ held means something as it's read (Screen Capture copies to the
+    /// clipboard), that keyboard's Ctrl counts as well.
+    static let windowsCtrlDown = Locked(false)
+
     /// Marks the keys we post, which the tap lets through as they are.
     static let marker: Int64 = 0x4B45_5953  // "KEYS"
 
@@ -249,6 +254,7 @@ final class KeyboardController: ObservableObject {
         mapped = [:]
         active.value = [:]
         heldBack.value = []
+        Self.windowsCtrlDown.value = false
         // Back to the input source the other keyboards type in, and anything
         // the toolkit put in the input menu taken out.
         let state = layouts.value
@@ -295,6 +301,7 @@ final class KeyboardController: ObservableObject {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             tapState.translator.reset()
+            Self.windowsCtrlDown.value = false
             return pass
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             tapState.translator.interrupted()
@@ -308,6 +315,7 @@ final class KeyboardController: ObservableObject {
         if heldBack.value.contains(sender) { return nil }
         let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
         if let profile = active.value[sender] {
+            if type == .flagsChanged, profile.windows { Self.windowsCtrlDown.value = event.flags.contains(.maskCommand) }
             let id = FrontApp.bundleID ?? ""
             let app: KeyApp = rawApps.value.contains(id) ? .raw : id == "com.apple.finder" ? .finder : terminals.value.contains(id) ? .terminal : .other
             let context = KeyTranslator.Context(profile: profile, app: app, textFocus: focus.isText.value, targets: targetsLocked.value)
@@ -634,6 +642,12 @@ final class KeyboardController: ObservableObject {
             print("\(service.name) [\(id.transport)] keyboard=\(service.looksLikeKeyboard) lights=\(service.hasLights) builtIn=\(service.builtIn) key=\(id.key) registry=\(service.registryID) mapping=\(KeyMapping.current(service)) macOS=\(system)")
         }
         print("sender IDs readable: \(KeySender.available)")
+        let choices = TypingLayouts.choices()
+        print("typing layouts suggested: " + choices.suggested.map { "\($0.name) [\($0.id)]" }.joined(separator: ", "))
+        print("then all \(choices.all.count): " + choices.all.prefix(12).map(\.name).joined(separator: ", ") + ", …")
+        for source in TypingLayouts.sources(enabledOnly: true) {
+            print("  enabled: \(TypingLayouts.string(source, kTISPropertyInputSourceID) ?? "?") type=\(TypingLayouts.string(source, kTISPropertyInputSourceType) ?? "?") selectable=\(TypingLayouts.bool(source, kTISPropertyInputSourceIsSelectCapable))")
+        }
         print("spotlight: \(spotlightShortcut().map { "\($0.key) \($0.modifiers)" } ?? "off")")
         print("saved: " + KeyboardConfig.load().profiles.keys.sorted().joined(separator: ", "))
     }

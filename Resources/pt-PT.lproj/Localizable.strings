@@ -4,7 +4,7 @@
 /* Sources/Toolkit/Mixer/MixerPopover.swift:403 */
 "%@ (in use)" = "%@ (em uso)";
 
-/* Sources/Toolkit/Keyboard/KeyboardController.swift:575 */
+/* Sources/Toolkit/Keyboard/KeyboardController.swift:581 */
 "%@ (not on this Mac)" = "%@ (não está neste Mac)";
 
 /* Sources/Toolkit/App/Updater.swift:264 */
@@ -333,6 +333,9 @@
 
 /* Sources/Toolkit/AIUsage/AIUsageSettingsView.swift:10 */
 "AI Usage" = "Utilização de IA";
+
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:293 */
+"All Layouts" = "Todas as disposições";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:29 */
 "All Mice" = "Todos os ratos";
@@ -1159,7 +1162,7 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:63 */
 "For a keyboard laid over the laptop's, so the keys underneath aren't pressed. It types again as soon as this one disconnects." = "Para um teclado pousado sobre o do portátil, para que as teclas por baixo não sejam premidas. Volta a escrever assim que este se desliga.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:308 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:313 */
 "For a Windows keyboard used the Mac way: ⌘ goes next to the space bar, where a Mac has it." = "Para um teclado Windows usado à maneira do Mac: a ⌘ fica junto à barra de espaço, onde o Mac a tem.";
 
 /* Sources/Toolkit/App/Permissions.swift:299 */
@@ -2038,7 +2041,7 @@
 /* Sources/Toolkit/Dock/DockRingPanel.swift:725 */
 "Not open" = "Fechada";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:307 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:312 */
 "Not while it works like a Windows keyboard, which gives these keys their Windows jobs." = "Não enquanto funciona como um teclado Windows, que dá a estas teclas as funções do Windows.";
 
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:457 */
@@ -2414,7 +2417,7 @@
 "Print Screen and the menu key" = "Print Screen e a tecla de menu";
 
 /* Sources/Toolkit/App/SettingsIndex.swift:68 */
-"Print Screen opens Screen Capture's toolbar, or macOS's if it's off. The menu key opens the right-click menu of what you're in." = "Print Screen abre a barra da Captura de Ecrã, ou a do macOS se estiver desligada. A tecla de menu abre o menu de atalhos do que está a usar.";
+"Print Screen opens Screen Capture's toolbar, or macOS's if it's off. With ⇧ it captures an area, and with Ctrl an area to the clipboard; Ctrl held as a capture ends copies it too. The menu key opens the right-click menu of what you're in." = "Print Screen abre a barra da Captura de Ecrã, ou a do macOS se estiver desligada. Com ⇧ captura uma área, e com Ctrl uma área para o clipboard; Ctrl premida quando uma captura acaba também a copia. A tecla de menu abre o menu de atalhos do que está a usar.";
 
 /* Sources/Toolkit/Stats/TopApps.swift:147 */
 "Process %d" = "Processo %d";
@@ -3130,6 +3133,9 @@
 /* Sources/Toolkit/App/SettingsIndex.swift:93 */
 "Suggest windows from other displays" = "Sugerir janelas de outros monitores";
 
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:290 */
+"Suggested" = "Sugeridas";
+
 /* Sources/Toolkit/Layout/LayoutSettingsView.swift:281 */
 "Suggestions show pictures of your windows with the Screen Recording permission. Until then they show the list." = "As sugestões mostram imagens das suas janelas com a permissão de Gravação do ecrã. Até lá, mostram a lista.";
 
@@ -3505,7 +3511,7 @@
 /* Sources/Toolkit/App/Permissions.swift:305 */
 "To take screenshots and recordings." = "Para fazer capturas e gravações do ecrã.";
 
-/* Sources/Toolkit/Keyboard/KeyboardController.swift:614 */
+/* Sources/Toolkit/Keyboard/KeyboardController.swift:620 */
 "To tell keyboards apart and turn their keys into the Mac's." = "Para distinguir os teclados e transformar as teclas nas do Mac.";
 
 /* Sources/Toolkit/App/PermissionsSheet.swift:26 */
@@ -3781,7 +3787,7 @@
 /* Sources/Toolkit/Mouse/MouseSettingsView.swift:751 */
 "What the mouse does with it on its own." = "O que o rato faz com ele sozinho.";
 
-/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:366 */
+/* Sources/Toolkit/Keyboard/KeyboardSettingsView.swift:374 */
 "What Windows does differently, each with its own switch:" = "O que o Windows faz de outra forma, cada um com o seu interruptor:";
 
 /* Sources/Toolkit/App/AboutView.swift:86 */

@@ -21,6 +21,13 @@ enum BundledLayout: String, CaseIterable {
 
     var fileName: String { "MacOS Toolkit \(rawValue).keylayout" }
 
+    /// The language it's for, as macOS names languages, to suggest it.
+    var language: String {
+        switch self {
+        case .portugueseWindows: return "pt"
+        }
+    }
+
     /// The keys, by the Mac's key code: plain, with ⇧, with AltGr (⌥). A
     /// character in `dead` starts an accent instead of typing.
     fileprivate var keys: [Int: (String, String, String?)] {
@@ -276,22 +283,62 @@ enum TypingLayouts {
         return pc[id]
     }
 
-    /// What the picker offers: the bundled layouts, those in the input menu,
-    /// and the Windows versions of those. By ID (or token) with their names.
-    static func choices() -> [(id: String, name: String)] {
-        var list = BundledLayout.allCases.map { ($0.token, $0.name) }
-        let enabled = sources(enabledOnly: true).filter { bool($0, kTISPropertyInputSourceIsSelectCapable) }
-        var seen = Set(list.map(\.0))
-        for source in enabled {
-            guard let id = string(source, kTISPropertyInputSourceID), seen.insert(id).inserted else { continue }
-            list.append((id, string(source, kTISPropertyLocalizedName) ?? id))
+    /// What the picker offers, by ID (or token) with their names. Suggested:
+    /// the layouts in the input menu, their Windows versions, and the other
+    /// layouts for the same languages. Then every keyboard layout macOS has.
+    static func choices() -> (suggested: [(id: String, name: String)], all: [(id: String, name: String)]) {
+        func base(_ language: String) -> String { String(language.prefix { $0 != "-" && $0 != "_" }) }
+        func languages(_ source: TISInputSource) -> [String] {
+            guard let value = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages) else { return [] }
+            return (Unmanaged<CFArray>.fromOpaque(value).takeUnretainedValue() as? [String]) ?? []
         }
-        for source in enabled {
-            guard let id = string(source, kTISPropertyInputSourceID), let pc = windowsVersion(of: id),
-                  seen.insert(pc).inserted, let other = self.source(id: pc) else { continue }
-            list.append((pc, string(other, kTISPropertyLocalizedName) ?? pc))
+        let bundledNames = Set(BundledLayout.allCases.map(\.name))
+        let installed = sources(enabledOnly: false).filter {
+            string($0, kTISPropertyInputSourceType) == kTISTypeKeyboardLayout as String
+                && !bundledNames.contains(string($0, kTISPropertyLocalizedName) ?? "")
         }
-        return list
+        // macOS counts some input modes as enabled that aren't in the input
+        // menu (Japanese, Ainu): a mode counts only when the menu lists it.
+        let menuModes = Set((CFPreferencesCopyAppValue("AppleEnabledInputSources" as CFString, "com.apple.HIToolbox" as CFString)
+            as? [[String: Any]] ?? []).compactMap { $0["Input Mode"] as? String })
+        let enabled = sources(enabledOnly: true).filter { source in
+            guard bool(source, kTISPropertyInputSourceIsSelectCapable),
+                  !bundledNames.contains(string(source, kTISPropertyLocalizedName) ?? "") else { return false }
+            guard string(source, kTISPropertyInputSourceType) == kTISTypeKeyboardInputMode as String else { return true }
+            return string(source, kTISPropertyInputModeID).map(menuModes.contains) ?? false
+        }
+        // The language each is for, by its first: a layout's main one.
+        let used = Set(enabled.compactMap { languages($0).first.map(base) })
+
+        var suggested: [(id: String, name: String)] = []
+        var seen = Set<String>()
+        func add(_ id: String, _ name: String) { if seen.insert(id).inserted { suggested.append((id, name)) } }
+        for source in enabled {
+            guard let id = string(source, kTISPropertyInputSourceID) else { continue }
+            add(id, string(source, kTISPropertyLocalizedName) ?? id)
+            // Its Windows version right after it.
+            if let pc = windowsVersion(of: id) {
+                if let bundled = BundledLayout.from(token: pc) {
+                    add(pc, bundled.name)
+                } else if let other = self.source(id: pc) {
+                    add(pc, string(other, kTISPropertyLocalizedName) ?? pc)
+                }
+            }
+        }
+        for layout in BundledLayout.allCases where used.contains(layout.language) { add(layout.token, layout.name) }
+        let sameLanguage = installed
+            .filter { languages($0).first.map(base).map(used.contains) == true }
+            .compactMap { source in string(source, kTISPropertyInputSourceID).map { ($0, string(source, kTISPropertyLocalizedName) ?? $0) } }
+            .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+        for (id, name) in sameLanguage { add(id, name) }
+
+        var all = BundledLayout.allCases.filter { !seen.contains($0.token) }.map { ($0.token, $0.name) }
+        for source in installed {
+            guard let id = string(source, kTISPropertyInputSourceID), !seen.contains(id) else { continue }
+            all.append((id, string(source, kTISPropertyLocalizedName) ?? id))
+        }
+        all.sort { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+        return (suggested, all)
     }
 
     /// Makes it the one typed in, putting it in the input menu first if it

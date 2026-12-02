@@ -264,7 +264,7 @@ private struct KeyboardProfileEditor: View {
     @ObservedObject var keyboard: KeyboardController
     let device: KeyboardDevice
     /// The input sources to pick from, read once the page shows.
-    @StateObject private var layouts = ViewState<[(id: String, name: String)]>([])
+    @StateObject private var layouts = ViewState<(suggested: [(id: String, name: String)], all: [(id: String, name: String)])>(([], []))
 
     private var profile: Binding<KeyboardProfile> {
         Binding(get: { keyboard.profile(for: device) }, set: { keyboard.setProfile($0, for: device) })
@@ -284,10 +284,15 @@ private struct KeyboardProfileEditor: View {
             SettingRow(title: "Typing layout",
                        caption: "macOS switches to it as you type on this keyboard, and back as you type on another. Portuguese – Windows types the symbols where a Windows keyboard prints them, AltGr+7 for { among them.") {
                 Picker("Typing layout", selection: Binding(get: { profile.wrappedValue.typingLayout ?? "" },
-                                                           set: { profile.wrappedValue.typingLayout = $0 })) {
+                                                           set: { profile.wrappedValue.typingLayout = $0 }).afterUpdate) {
                     Text("Don't change").tag("")
-                    Divider()
-                    ForEach(layoutChoices, id: \.id) { Text(verbatim: $0.name).tag($0.id) }
+                    let choices = layoutChoices
+                    Section("Suggested") {
+                        ForEach(choices.suggested, id: \.id) { Text(verbatim: $0.name).tag($0.id) }
+                    }
+                    Section("All Layouts") {
+                        ForEach(choices.all, id: \.id) { Text(verbatim: $0.name).tag($0.id) }
+                    }
                 }
                 .pickerStyle(.menu)
                 .labelsHidden()
@@ -334,12 +339,15 @@ private struct KeyboardProfileEditor: View {
     }
 
     /// The input sources, and the stored one if it's no longer among them.
-    private var layoutChoices: [(id: String, name: String)] {
-        var list = keyboard.isPreview ? BundledLayout.allCases.map { ($0.token, $0.name) } : layouts.value
-        if let current = profile.wrappedValue.layout, !list.contains(where: { $0.id == current }) {
-            list.append((current, KeyboardController.layoutName(current)))
+    private var layoutChoices: (suggested: [(id: String, name: String)], all: [(id: String, name: String)]) {
+        var suggested: [(id: String, name: String)] = layouts.value.suggested
+        let all: [(id: String, name: String)] = layouts.value.all
+        if keyboard.isPreview { suggested = BundledLayout.allCases.map { (id: $0.token, name: $0.name) } }
+        if let current = profile.wrappedValue.layout,
+           !suggested.contains(where: { $0.id == current }), !all.contains(where: { $0.id == current }) {
+            suggested.append((id: current, name: KeyboardController.layoutName(current)))
         }
-        return list
+        return (suggested, all)
     }
 }
 
@@ -382,7 +390,7 @@ private struct WindowsIsland: View {
                               isOn: $profile.windowsKey)
                     RowDivider()
                     ToggleRow(title: "Print Screen and the menu key",
-                              caption: "Print Screen opens Screen Capture's toolbar, or macOS's if it's off. The menu key opens the right-click menu of what you're in.",
+                              caption: "Print Screen opens Screen Capture's toolbar, or macOS's if it's off. With ⇧ it captures an area, and with Ctrl an area to the clipboard; Ctrl held as a capture ends copies it too. The menu key opens the right-click menu of what you're in.",
                               isOn: $profile.extraKeys)
                     RowDivider()
                     ToggleRow(title: "Home, End and Ctrl with the arrows",

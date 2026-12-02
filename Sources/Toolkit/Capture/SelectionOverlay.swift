@@ -253,9 +253,11 @@ final class SelectionOverlay {
     /// Whether ⌃ is down: from the event itself, or from the window server's
     /// keyboard state. `NSEvent.modifierFlags` isn't kept up to date for an
     /// app in the background, which is what the toolkit is while capturing.
+    /// A Windows keyboard's Ctrl counts too: its key mapping makes it ⌘.
     static func controlDown(_ event: NSEvent? = nil) -> Bool {
         event?.modifierFlags.contains(.control) == true
             || CGEventSource.flagsState(.combinedSessionState).contains(.maskControl)
+            || KeyboardController.windowsCtrlDown.value
     }
 
     fileprivate func mouseDown(at point: NSPoint, on screen: NSScreen) {
