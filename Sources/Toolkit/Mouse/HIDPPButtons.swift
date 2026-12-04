@@ -29,12 +29,37 @@ final class HIDPPButtons {
         }
     }
 
+    /// A mouse's channel as it arrived, kept to open it again.
+    private final class Candidate {
+        let key: String
+        let transport: HIDPPTransport
+        /// Tries so far that came to nothing for a passing reason.
+        var attempts = 0
+        /// Open, but the mouse hasn't answered yet: asked again on it, never
+        /// opened and registered a second time on the same device.
+        var channel: HIDPPChannel?
+        init(key: String, transport: HIDPPTransport) { self.key = key; self.transport = transport }
+    }
+
+    typealias DeviceID = UnsafeMutableRawPointer
+
     private var thread: Thread?
     private var runLoop: CFRunLoop?
     private var manager: IOHIDManager?
-    private var mice: [UnsafeMutableRawPointer: Mouse] = [:]
-    /// Devices macOS wouldn't open, tried again on the next `set`.
-    private var refused: [UnsafeMutableRawPointer: IOHIDDevice] = [:]
+    private var mice: [DeviceID: Mouse] = [:]
+    /// Devices macOS wouldn't open for good (no permission), tried again on the next `set`.
+    private var refused: [DeviceID: Candidate] = [:]
+    /// Devices not ready yet (macOS said `kIOReturnNotReady`, as during a wake,
+    /// or the mouse didn't answer), tried again on a timer of their own until
+    /// they are, or go. Only while they're connected.
+    private var waiting: [DeviceID: Candidate] = [:]
+    /// The first wait before trying a device again, doubled each time up to `retryLimit`.
+    var retryBase: TimeInterval = 0.5
+    var retryLimit: TimeInterval = 30
+    /// A mouse that opens but never answers stops being asked after this many tries.
+    static let silentTries = 4
+    /// Devices set aside until they go: no HID++ 2.0 answer, or no buttons to take.
+    private var ignored: Set<DeviceID> = []
     private var desired: [String: Set<UInt16>] = [:]
     /// While a button is being chosen on the page: every control offered is
     /// asked for, so a press of one says which it is.
@@ -43,11 +68,14 @@ final class HIDPPButtons {
 
     var isRunning: Bool { thread != nil }
 
-    func start() {
+    /// `watching` false leaves out macOS's devices, for `--test-hidpp`, which
+    /// hands in made-up ones through `attach`.
+    func start(watching: Bool = true) {
         guard thread == nil else { return }
         let ready = DispatchSemaphore(value: 0)
         let thread = Thread { [self] in
             runLoop = CFRunLoopGetCurrent()
+            if watching {
             let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
             IOHIDManagerSetDeviceMatchingMultiple(manager, HIDPPChannel.matching as CFArray)
             let context = Unmanaged.passUnretained(self).toOpaque()
@@ -61,6 +89,7 @@ final class HIDPPButtons {
             }, context)
             IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue)
             self.manager = manager
+            }
             ready.signal()
             // A port to keep the loop running until stop() ends it.
             RunLoop.current.add(NSMachPort(), forMode: .default)
@@ -80,9 +109,14 @@ final class HIDPPButtons {
         guard let thread else { return }
         let done = DispatchSemaphore(value: 0)
         perform { [self] in
-            for mouse in mice.values { for cid in mouse.diverted { mouse.channel.setDiverted(cid, false, feature: mouse.feature) } }
+            for mouse in mice.values {
+                for cid in mouse.diverted { mouse.channel.setDiverted(cid, false, feature: mouse.feature) }
+                mouse.channel.close()
+            }
             mice.removeAll()
             refused.removeAll()
+            waiting.removeAll()
+            ignored.removeAll()
             if let manager { IOHIDManagerUnscheduleFromRunLoop(manager, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue) }
             manager = nil
             done.signal()
@@ -109,7 +143,7 @@ final class HIDPPButtons {
     func set(_ wanted: [String: Set<UInt16>]) {
         perform { [self] in
             desired = wanted
-            for (id, device) in refused { refused[id] = nil; added(device) }
+            for (id, candidate) in refused { refused[id] = nil; attach(id, candidate) }
             for mouse in mice.values { apply(mouse) }
         }
     }
@@ -132,21 +166,60 @@ final class HIDPPButtons {
 
     private func added(_ device: IOHIDDevice) {
         let id = Unmanaged.passUnretained(device).toOpaque()
-        guard mice[id] == nil else { return }
+        guard mice[id] == nil, waiting[id] == nil, refused[id] == nil, !ignored.contains(id) else { return }
         func prop(_ key: String) -> Any? { IOHIDDeviceGetProperty(device, key as CFString) }
         // Only a mouse connected directly: through a receiver the channel is the
         // receiver's, and which mouse it means isn't known here.
         let pairs = prop(kIOHIDDeviceUsagePairsKey) as? [[String: Int]] ?? []
         guard pairs.contains(where: { $0[kIOHIDDeviceUsagePageKey] == kHIDPage_GenericDesktop && $0[kIOHIDDeviceUsageKey] == kHIDUsage_GD_Mouse }),
               let identity = MouseIdentity(prop, entry: IOHIDDeviceGetService(device)) else { return }
-        guard let channel = HIDPPChannel(device) else {
-            refused[id] = device
+        attach(id, Candidate(key: identity.key, transport: IOHIDDeviceTransport(device)))
+    }
+
+    /// Opens a mouse's channel and asks for its controls. One macOS won't open
+    /// yet is opened again later; one that opens but doesn't answer keeps its
+    /// channel and is asked again on it.
+    private func attach(_ id: DeviceID, _ candidate: Candidate) {
+        guard mice[id] == nil else { return }
+        waiting[id] = nil
+        let channel: HIDPPChannel
+        if let open = candidate.channel {
+            channel = open
+        } else {
+            switch HIDPPChannel.open(candidate.transport) {
+            case .success(let c):
+                channel = c
+            case .failure(let e) where Self.passing(e.status):
+                let status = String(format: "0x%08X", UInt32(bitPattern: e.status))
+                if candidate.attempts == 0 { Log.mouse.notice("hid++ channel not ready: \(status, privacy: .public), trying again") }
+                else { Log.mouse.debug("hid++ channel still not ready: \(status, privacy: .public)") }
+                return retry(id, candidate)
+            case .failure(let e):
+                Log.mouse.error("hid++ channel refused: \(String(format: "0x%08X", UInt32(bitPattern: e.status)), privacy: .public)")
+                refused[id] = candidate
+                return
+            }
+        }
+        candidate.channel = nil
+        // A mouse just woken, or still connecting, may not answer yet.
+        guard channel.findIndex() else {
+            guard candidate.attempts < Self.silentTries else {
+                channel.close()
+                ignored.insert(id)
+                return Log.mouse.error("hid++ channel never answered: left until it reconnects")
+            }
+            Log.mouse.notice("hid++ channel didn't answer, trying again")
+            candidate.channel = channel
+            return retry(id, candidate)
+        }
+        guard let feature = channel.featureIndex(HIDPPChannel.reprogControls) else {
+            channel.close()
+            ignored.insert(id)
             return
         }
-        guard channel.findIndex(), let feature = channel.featureIndex(HIDPPChannel.reprogControls) else { return }
         // A DPI switch is marked a mouse button too: what tells it apart is that macOS never sees it.
         let controls = (channel.controls() ?? []).filter(\.offered)
-        let mouse = Mouse(key: identity.key, channel: channel, feature: feature, controls: controls)
+        let mouse = Mouse(key: candidate.key, channel: channel, feature: feature, controls: controls)
         channel.onNotification = { [weak self, weak mouse] bytes in
             guard let self, let mouse else { return }
             self.notified(mouse, bytes)
@@ -157,10 +230,36 @@ final class HIDPPButtons {
         publish()
     }
 
+    /// What macOS answers while a device is on its way up or busy for a moment.
+    static func passing(_ status: IOReturn) -> Bool {
+        [kIOReturnNotReady, kIOReturnBusy, kIOReturnNotResponding, kIOReturnTimeout, kIOReturnExclusiveAccess].contains(status)
+    }
+
+    private func retry(_ id: DeviceID, _ candidate: Candidate) {
+        candidate.attempts += 1
+        waiting[id] = candidate
+        let delay = min(retryLimit, retryBase * pow(2, Double(min(candidate.attempts - 1, 16))))
+        let timer = CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + delay, 0, 0, 0) { [weak self, weak candidate] _ in
+            // Gone meanwhile, or stopped: the device's removal or `stop` took it out.
+            guard let self, let candidate, self.waiting[id] === candidate else { return }
+            self.later { [weak self] in
+                guard let self, self.waiting[id] === candidate else { return }
+                self.attach(id, candidate)
+            }
+        }
+        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
+    }
+
     private func removed(_ device: IOHIDDevice) {
-        let id = Unmanaged.passUnretained(device).toOpaque()
+        detach(Unmanaged.passUnretained(device).toOpaque())
+    }
+
+    private func detach(_ id: DeviceID) {
         refused[id] = nil
+        waiting.removeValue(forKey: id)?.channel?.close()
+        ignored.remove(id)
         guard let mouse = mice.removeValue(forKey: id) else { return }
+        mouse.channel.close()
         // Released buttons it can no longer report.
         for cid in mouse.pressed { press(mouse.key, cid, false) }
         publish()
@@ -203,3 +302,13 @@ final class HIDPPButtons {
         DispatchQueue.main.async { [weak self] in self?.onControls(list) }
     }
 }
+
+#if TOOLKIT_DEV
+extension HIDPPButtons {
+    /// For `--test-hidpp`: a made-up device arriving and going, as macOS's would.
+    func testAttach(_ id: DeviceID, key: String, _ transport: HIDPPTransport) {
+        perform { [self] in attach(id, Candidate(key: key, transport: transport)) }
+    }
+    func testDetach(_ id: DeviceID) { perform { [self] in detach(id) } }
+}
+#endif

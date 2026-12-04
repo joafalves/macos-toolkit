@@ -8,15 +8,21 @@ import IOKit.hid
 /// page 0xFF43); through a receiver it is page 0xFF00, and the mouse is one of
 /// the receiver's numbered devices.
 final class HIDPPChannel {
-    let device: IOHIDDevice
+    let transport: HIDPPTransport
     /// 0xFF for a mouse connected directly; 1...6 for one behind a receiver.
     private(set) var index: UInt8 = 0xFF
     private var replies: [[UInt8]] = []
     /// What the mouse sends of its own accord (software ID 0): a diverted
     /// control pressed or let go, on the channel's run loop.
     var onNotification: (([UInt8]) -> Void)?
-    private let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 64)
-    private let runLoop: CFRunLoop = CFRunLoopGetCurrent()!
+    /// Where the device copies each input report. Its only owner is this
+    /// channel, and it is let go of after `deinit`'s body, once `close` has
+    /// unregistered the callback and unscheduled the device, so nothing can
+    /// still write into it.
+    private let buffer = ReportBuffer(capacity: 64)
+    private let runLoop: CFRunLoop
+    /// What setting up got through, so closing undoes only that, and once.
+    private var opened = false, registered = false, scheduled = false
     /// A request is waiting for its reply on this thread, running the loop:
     /// what else the loop runs meanwhile must not start another (`HIDPPButtons.later`).
     static var waiting = 0
@@ -28,30 +34,56 @@ final class HIDPPChannel {
         [kIOHIDDeviceUsagePageKey: 0xFF00, kIOHIDDeviceUsageKey: 0x0002],
     ]
 
-    init?(_ device: IOHIDDevice) {
-        self.device = device
-        guard IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone)) == kIOReturnSuccess else {
-            buffer.deallocate()
-            return nil
-        }
-        IOHIDDeviceRegisterInputReportCallback(device, buffer, 64, { context, _, _, _, reportID, report, length in
+    private init(_ transport: HIDPPTransport, runLoop: CFRunLoop) {
+        self.transport = transport
+        self.runLoop = runLoop
+    }
+
+    /// Opens the device and listens to it on the current thread's run loop.
+    /// A refusal is macOS's answer as it is: `kIOReturnNotReady` while the
+    /// device is still coming up (as on a wake), which is worth trying again.
+    static func open(_ transport: HIDPPTransport) -> Result<HIDPPChannel, OpenError> {
+        let channel = HIDPPChannel(transport, runLoop: CFRunLoopGetCurrent())
+        let status = transport.open()
+        guard status == kIOReturnSuccess else { return .failure(OpenError(status: status)) }
+        channel.opened = true
+        transport.registerInputReportCallback(channel.buffer.pointer, channel.buffer.capacity, { context, _, _, _, reportID, report, length in
             guard let context else { return }
             var bytes = Array(UnsafeBufferPointer(start: report, count: length))
             // Some transports hand the report without its ID, some with it.
             if bytes.first != UInt8(truncatingIfNeeded: reportID) { bytes.insert(UInt8(truncatingIfNeeded: reportID), at: 0) }
             let channel = Unmanaged<HIDPPChannel>.fromOpaque(context).takeUnretainedValue()
             if bytes.count >= 4, bytes[2] != 0xFF, bytes[3] & 0x0F == 0 { channel.onNotification?(bytes) } else { channel.replies.append(bytes) }
-        }, Unmanaged.passUnretained(self).toOpaque())
-        IOHIDDeviceScheduleWithRunLoop(device, runLoop, CFRunLoopMode.defaultMode.rawValue)
+        }, Unmanaged.passUnretained(channel).toOpaque())
+        channel.registered = true
+        transport.schedule(with: channel.runLoop)
+        channel.scheduled = true
+        return .success(channel)
     }
 
-    deinit {
-        IOHIDDeviceUnscheduleFromRunLoop(device, runLoop, CFRunLoopMode.defaultMode.rawValue)
-        IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone))
-        buffer.deallocate()
+    /// Stops listening and closes the device, undoing only what `open` did,
+    /// in reverse: the callback first, so no report reaches a channel or a
+    /// buffer on its way out. Safe to call again, and from `deinit`. On the
+    /// channel's own thread, where the callback runs.
+    ///
+    /// IOKit keeps a device's report callbacks in a set and takes one out by
+    /// its context alone, so it's unregistered with the same context. Its
+    /// low-level copy into the buffer isn't undone by anything but releasing
+    /// the device: a device is opened again only after an open that failed,
+    /// never after one that registered (`HIDPPButtons` keeps the channel).
+    func close() {
+        if registered { transport.registerInputReportCallback(buffer.pointer, buffer.capacity, nil, Unmanaged.passUnretained(self).toOpaque()); registered = false }
+        if scheduled { transport.unschedule(from: runLoop); scheduled = false }
+        if opened { transport.close(); opened = false }
+        onNotification = nil
     }
+
+    var isOpen: Bool { opened }
+
+    deinit { close() }
 
     enum Failure: Error { case send(IOReturn), refused(UInt8), timeout }
+    struct OpenError: Error { let status: IOReturn }
 
     /// One request and its reply's parameters, waiting on this run loop.
     func request(feature: UInt8, function: UInt8, _ params: [UInt8] = [], timeout: TimeInterval = 1) -> Result<[UInt8], Failure> {
@@ -59,7 +91,8 @@ final class HIDPPChannel {
         message[0] = Self.longReport; message[1] = index; message[2] = feature; message[3] = (function << 4) | Self.software
         for (i, p) in params.prefix(16).enumerated() { message[4 + i] = p }
         replies.removeAll()
-        let sent = IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, CFIndex(Self.longReport), message, message.count)
+        guard opened else { return .failure(.send(kIOReturnNotOpen)) }
+        let sent = transport.send(message)
         guard sent == kIOReturnSuccess else { return .failure(.send(sent)) }
         let end = Date().addingTimeInterval(timeout)
         Self.waiting += 1
@@ -138,6 +171,62 @@ final class HIDPPChannel {
     ]
 }
 
+/// A report buffer with one owner: allocated with it and freed once, by ARC,
+/// when it goes. Never freed by hand.
+final class ReportBuffer {
+    let pointer: UnsafeMutablePointer<UInt8>
+    let capacity: Int
+    #if TOOLKIT_DEV
+    /// How many exist, for `--test-hidpp`.
+    static let live = Locked(0)
+    #endif
+
+    init(capacity: Int) {
+        self.capacity = capacity
+        pointer = .allocate(capacity: capacity)
+        pointer.initialize(repeating: 0, count: capacity)
+        #if TOOLKIT_DEV
+        Self.live.value += 1
+        #endif
+    }
+
+    deinit {
+        pointer.deallocate()
+        #if TOOLKIT_DEV
+        Self.live.value -= 1
+        #endif
+    }
+}
+
+/// What a channel needs of a device: IOKit's calls, behind a protocol so
+/// `--test-hidpp` can stand a made-up mouse in for a real one.
+protocol HIDPPTransport: AnyObject {
+    func open() -> IOReturn
+    func close()
+    /// A nil callback unregisters the one registered with that context.
+    func registerInputReportCallback(_ buffer: UnsafeMutablePointer<UInt8>, _ length: Int, _ callback: IOHIDReportCallback?, _ context: UnsafeMutableRawPointer?)
+    func schedule(with runLoop: CFRunLoop)
+    func unschedule(from runLoop: CFRunLoop)
+    /// A long HID++ report, its ID first.
+    func send(_ report: [UInt8]) -> IOReturn
+}
+
+final class IOHIDDeviceTransport: HIDPPTransport {
+    let device: IOHIDDevice
+    init(_ device: IOHIDDevice) { self.device = device }
+
+    func open() -> IOReturn { IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone)) }
+    func close() { IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone)) }
+    func registerInputReportCallback(_ buffer: UnsafeMutablePointer<UInt8>, _ length: Int, _ callback: IOHIDReportCallback?, _ context: UnsafeMutableRawPointer?) {
+        IOHIDDeviceRegisterInputReportCallback(device, buffer, length, callback, context)
+    }
+    func schedule(with runLoop: CFRunLoop) { IOHIDDeviceScheduleWithRunLoop(device, runLoop, CFRunLoopMode.defaultMode.rawValue) }
+    func unschedule(from runLoop: CFRunLoop) { IOHIDDeviceUnscheduleFromRunLoop(device, runLoop, CFRunLoopMode.defaultMode.rawValue) }
+    func send(_ report: [UInt8]) -> IOReturn {
+        IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, CFIndex(report[0]), report, report.count)
+    }
+}
+
 #if TOOLKIT_DEV
 extension HIDPPChannel {
     /// `--list-mouse-controls [file]`: every mouse's HID++ features and controls,
@@ -153,7 +242,11 @@ extension HIDPPChannel {
             let name = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String ?? "?"
             let transport = IOHIDDeviceGetProperty(device, kIOHIDTransportKey as CFString) as? String ?? "?"
             out += "\(name) [\(transport)]\n"
-            guard let channel = HIDPPChannel(device) else { out += "  could not open it (Input Monitoring, which comes with Accessibility?)\n"; continue }
+            let channel: HIDPPChannel
+            switch HIDPPChannel.open(IOHIDDeviceTransport(device)) {
+            case .success(let c): channel = c
+            case .failure(let e): out += String(format: "  could not open it: 0x%08X (Input Monitoring, which comes with Accessibility?)\n", UInt32(bitPattern: e.status)); continue
+            }
             guard channel.findIndex() else { out += "  no HID++ 2.0 reply\n"; continue }
             out += String(format: "  device index 0x%02X\n", channel.index)
             if let fs = channel.featureIndex(0x0001), case .success(let n) = channel.request(feature: fs, function: 0) {

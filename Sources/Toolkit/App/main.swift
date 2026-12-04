@@ -520,6 +520,9 @@ if CommandLine.arguments.contains("--test-glide") {
     Glide.selfTest()
     exit(0)
 }
+if CommandLine.arguments.contains("--test-hidpp") {
+    HIDPPSelfTest.run()
+}
 if CommandLine.arguments.contains("--test-navigation") {
     WheelEngine.navigationSelfTest()
     exit(0)

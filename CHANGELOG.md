@@ -3,6 +3,14 @@
 What each version adds, changes and fixes, newest first. The version at the top is the one being
 worked on; it gets its date when it's released.
 
+## 0.29.3 (unreleased)
+
+### Fixed
+
+- **Mouse:** the toolkit no longer quits when macOS can't open a mouse's buttons for a moment, as it
+  sometimes can't while the Mac wakes from sleep. The buttons given an action come back by themselves
+  once the mouse is ready, without reconnecting it.
+
 ## 0.29.2 (2026-12-02)
 
 ### Added
