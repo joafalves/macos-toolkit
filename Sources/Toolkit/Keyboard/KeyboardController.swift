@@ -789,6 +789,10 @@ final class KeyboardController: ObservableObject {
         let choices = TypingLayouts.choices()
         print("typing layouts suggested: " + choices.suggested.map { "\($0.name) [\($0.id)]" }.joined(separator: ", "))
         print("then all \(choices.all.count): " + choices.all.prefix(12).map(\.name).joined(separator: ", ") + ", …")
+        // The picker tells its rows apart by ID: one twice shows or picks the wrong row.
+        let ids = (choices.suggested + choices.all).map(\.id)
+        let listed = Dictionary(grouping: TypingLayouts.sources(enabledOnly: false).compactMap { TypingLayouts.string($0, kTISPropertyInputSourceID) }, by: { $0 }).filter { $0.value.count > 1 }.keys.sorted()
+        print("IDs in the picker twice: \(ids.count - Set(ids).count); listed twice by macOS: \(listed.joined(separator: ", "))")
         for source in TypingLayouts.sources(enabledOnly: true) {
             print("  enabled: \(TypingLayouts.string(source, kTISPropertyInputSourceID) ?? "?") type=\(TypingLayouts.string(source, kTISPropertyInputSourceType) ?? "?") selectable=\(TypingLayouts.bool(source, kTISPropertyInputSourceIsSelectCapable))")
         }

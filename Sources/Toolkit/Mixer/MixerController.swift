@@ -1005,17 +1005,19 @@ final class MixerController: ObservableObject {
             """)
     }
 
-    /// What has sound open, and what's playing, each time that changes.
+    /// What has sound open, and what's playing, each time that changes. At
+    /// info, kept in memory only: a short sound from a new process changes
+    /// both, twice, and on disk that came to thousands of lines a day.
     private func logProcesses() {
         let processes = groups.values.map { "\($0.app.bundleIdentifier ?? "?") \($0.objects.sorted())" }.sorted().joined(separator: ", ")
         if processes != loggedProcesses {
             loggedProcesses = processes
-            Log.mixer.notice("apps with sound open: \(processes, privacy: .public)")
+            Log.mixer.info("apps with sound open: \(processes, privacy: .public)")
         }
         let playing = Set(groups.values.flatMap(\.playing))
         if playing != loggedPlaying {
             loggedPlaying = playing
-            Log.mixer.notice("output running: \(playing.sorted().map(self.describe), privacy: .public)")
+            Log.mixer.info("output running: \(playing.sorted().map(self.describe), privacy: .public)")
         }
     }
 

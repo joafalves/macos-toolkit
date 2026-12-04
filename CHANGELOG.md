@@ -10,6 +10,8 @@ worked on; it gets its date when it's released.
 - **Mouse:** the toolkit no longer quits when macOS can't open a mouse's buttons for a moment, as it
   sometimes can't while the Mac wakes from sleep. The buttons given an action come back by themselves
   once the mouse is ready, without reconnecting it.
+- **Keyboard:** the list of every typing layout shows each one once. macOS lists a few twice (Wubihua,
+  for one), and the list could then show or pick the wrong row.
 
 ## 0.29.2 (2026-12-02)
 

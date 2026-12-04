@@ -373,8 +373,10 @@ enum TypingLayouts {
         for (id, name) in sameLanguage { add(id, name) }
 
         var all = BundledLayout.allCases.filter { !seen.contains($0.token) }.map { ($0.token, $0.name) }
+        // macOS lists some layouts twice (Wubihua, for one): each once, as the
+        // picker tells its rows apart by ID.
         for source in installed {
-            guard let id = string(source, kTISPropertyInputSourceID), !seen.contains(id) else { continue }
+            guard let id = string(source, kTISPropertyInputSourceID), seen.insert(id).inserted else { continue }
             all.append((id, string(source, kTISPropertyLocalizedName) ?? id))
         }
         all.sort { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
