@@ -3,6 +3,14 @@
 What each version adds, changes and fixes, newest first. The version at the top is the one being
 worked on; it gets its date when it's released.
 
+## 0.29.4 (2026-12-10)
+
+### Fixed
+
+- **Keyboard:** a keyboard's typing layout no longer stops switching after the Mac sleeps or locks, until the
+  toolkit restarted. macOS switches input sources by itself around a lock, a wake and a change of app, and
+  those were taken for a layout picked by hand.
+
 ## 0.29.3 (2026-12-04)
 
 ### Fixed
