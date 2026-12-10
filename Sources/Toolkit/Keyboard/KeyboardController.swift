@@ -78,6 +78,11 @@ final class KeyboardController: ObservableObject {
     /// The input source the toolkit just picked, so its notice isn't taken for one the user picked.
     private var selecting: String?
     private var sourceObserver: NSObjectProtocol?
+    private var sleepObservers: [NSObjectProtocol] = []
+    /// Between macOS's notices that the screen locked and unlocked.
+    private var screenLocked = false
+    /// Until then (uptime), an input source change is macOS's, after a wake or unlock.
+    private var quietUntil: TimeInterval = 0
     private let targetsLocked = Locked(KeyTargets())
 
     /// A Windows keyboard's Ctrl is down. The key mapping makes it ⌘, so where
@@ -137,6 +142,7 @@ final class KeyboardController: ObservableObject {
             forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main) { [weak self] _ in
             self?.sourceChanged()
         }
+        watchSleepAndLock()
         watch()
         // The mapping goes back to macOS's on a reconnect, and an app or
         // System Settings can set its own; seen to, slowly.
@@ -177,6 +183,11 @@ final class KeyboardController: ObservableObject {
         }
         // Granted since, or the tap turned down while it wasn't.
         applyAll()
+        // A notice of a change missed (asleep), and the tool would think the
+        // keyboard's layout already in use: read again, as a fact, not a pick.
+        if selecting == nil, layouts.value.bySender.isEmpty == false, let id = TypingLayouts.currentID, id != layouts.value.current {
+            layouts.update { $0.current = id }
+        }
     }
 
     /// The mappings, then the tap; and the mappings again if the tap came or
@@ -585,17 +596,45 @@ final class KeyboardController: ObservableObject {
             return
         }
         guard let id else { return }
-        // Allowed after all, and in use: carry on with it.
-        if state.refused.contains(id) {
-            layouts.update { $0.refused.remove(id) }
-            refusedLayouts.remove(id)
-            return
+        let byMacOS = screenLocked || ProcessInfo.processInfo.systemUptime < quietUntil
+        layouts.update { $0.changed(to: id, byMacOS: byMacOS) }
+        if state.refused.contains(id) { refusedLayouts.remove(id) }
+        if !byMacOS, let last = state.lastSender, state.bySender[last] != nil {
+            Log.keyboard.notice("input source \(id, privacy: .public) picked by hand on a keyboard with its own")
         }
-        if let last = state.lastSender, state.bySender[last] != nil {
-            layouts.update { $0.manual = last }
-        } else if !Set(state.bySender.values).contains(id) {
-            layouts.update { $0.home = id }
-        }
+    }
+
+    /// The screen locked or unlocked, or the Mac woke: macOS switches input
+    /// sources by itself around these, so for a moment after, a change isn't
+    /// taken for the user's, and what went stale meanwhile is let go.
+    private func watchSleepAndLock() {
+        let workspace = NSWorkspace.shared.notificationCenter
+        let distributed = DistributedNotificationCenter.default()
+        sleepObservers = [
+            distributed.addObserver(forName: NSNotification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
+                self?.screenLocked = true
+            },
+            distributed.addObserver(forName: NSNotification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
+                self?.screenLocked = false
+                self?.resumed()
+            },
+            workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.resumed() },
+            workspace.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.resumed() },
+            workspace.addObserver(forName: NSWorkspace.sessionDidBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.resumed() },
+            // With "Automatically switch to a document's input source" on, macOS
+            // switches as apps come to the front: that's macOS's too.
+            workspace.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.quietUntil = max(self.quietUntil, ProcessInfo.processInfo.systemUptime + 1)
+            },
+        ]
+    }
+
+    private func resumed() {
+        quietUntil = ProcessInfo.processInfo.systemUptime + 5
+        layouts.update { $0.resumed(current: TypingLayouts.currentID) }
+        if !refusedLayouts.isEmpty { refusedLayouts = [] }
+        Log.keyboard.notice("resumed: layouts switch again as each keyboard is typed on")
     }
 
     // MARK: - Actions
@@ -830,7 +869,7 @@ private final class TapState {
 }
 
 /// Which input source each keyboard types in, kept by the main thread for the tap's.
-private struct LayoutState {
+struct LayoutState {
     var bySender: [UInt64: String] = [:]
     /// What the other keyboards type in: the user's own pick.
     var home: String?
@@ -841,6 +880,31 @@ private struct LayoutState {
     var refused: Set<String> = []
     /// Which key types which letter, in each of those input sources.
     var letters: [String: KeyLetters] = [:]
+
+    /// The input source changed, not by the toolkit. `byMacOS`: while the
+    /// screen is locked, or just after a wake or an unlock, when macOS
+    /// switches to the login screen's and back by itself; only the user's
+    /// own pick says anything about which they want.
+    mutating func changed(to id: String, byMacOS: Bool) {
+        current = id
+        // Allowed after all, and in use: carry on with it.
+        if refused.remove(id) != nil { return }
+        guard !byMacOS else { return }
+        if let lastSender, bySender[lastSender] != nil {
+            manual = lastSender
+        } else if !Set(bySender.values).contains(id) {
+            home = id
+        }
+    }
+
+    /// After a wake or an unlock: a pick by hand, a switch macOS turned
+    /// down while it was waking, and what was current are all from before,
+    /// and kept, they'd leave a keyboard in the wrong layout until a restart.
+    mutating func resumed(current id: String?) {
+        manual = nil
+        refused = []
+        current = id
+    }
 }
 
 private struct HeldKeys {

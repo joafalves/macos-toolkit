@@ -213,6 +213,34 @@ enum KeyboardSelfTest {
         let sender = Double(DispatchTime.now().uptimeNanoseconds - start) / Double(rounds)
         print(String(format: "cost per key event: translation %.2f µs, sender lookup %.2f µs (a made-up event, with no HID event behind it)", translate / 1000, sender / 1000))
 
+        // Typing layouts around a lock or a wake: macOS switches by itself then,
+        // and only the user's own pick should stop a keyboard switching.
+        func layoutState() -> LayoutState {
+            var state = LayoutState()
+            state.bySender = [1: "pc"]
+            state.home = "pt"
+            state.current = "pc"
+            state.lastSender = 1
+            return state
+        }
+        var state = layoutState()
+        state.changed(to: "pt", byMacOS: true)
+        check("lock screen: macOS's switch isn't a pick by hand", state.manual == nil && state.current == "pt" ? .pass : .action(.menuBar), .pass)
+        state = layoutState()
+        state.lastSender = nil
+        state.changed(to: "us", byMacOS: true)
+        check("lock screen: its layout isn't the one to go back to", state.home == "pt" ? .pass : .action(.menuBar), .pass)
+        state = layoutState()
+        state.changed(to: "pt", byMacOS: false)
+        check("a pick by hand on the keyboard still counts", state.manual == 1 ? .pass : .action(.menuBar), .pass)
+        state.refused = ["pc"]
+        state.resumed(current: "pt")
+        check("a wake lets the pick and a refusal go", state.manual == nil && state.refused.isEmpty && state.current == "pt" ? .pass : .action(.menuBar), .pass)
+        state = layoutState()
+        state.refused = ["pc"]
+        state.changed(to: "pc", byMacOS: true)
+        check("a refused layout selected after all is used", state.refused.isEmpty ? .pass : .action(.menuBar), .pass)
+
         print(failures == 0 ? "ok: every key as on Windows" : "FAIL: \(failures)")
     }
 }
