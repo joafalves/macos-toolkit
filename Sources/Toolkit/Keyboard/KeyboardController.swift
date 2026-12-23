@@ -12,9 +12,10 @@ final class KeyboardController: ObservableObject {
         didSet {
             guard config != oldValue, !isPreview else { return }
             config.save()
-            // Settings changed: worth asking macOS again for a layout it refused.
-            // Not on a keyboard reconnecting, which would ask at every wake.
-            layouts.update { $0.refused = [] }
+            // Settings changed: let go of any manual override or refusal, and
+            // re-read macOS's current layout so a switch takes effect at once.
+            selecting = nil
+            layouts.update { $0.resumed(current: TypingLayouts.currentID) }
             if !refusedLayouts.isEmpty { refusedLayouts = [] }
             terminals.value = Set(config.terminals.keys)
             rawApps.value = Set(config.rawApps.keys)
@@ -75,8 +76,9 @@ final class KeyboardController: ObservableObject {
     private let held = Locked(HeldKeys())
     /// What each stored layout choice is as macOS names it, found once.
     private var resolved: [String: String] = [:]
-    /// The input source the toolkit just picked, so its notice isn't taken for one the user picked.
-    private var selecting: String?
+    /// The input source the toolkit just picked, and until when (uptime) to
+    /// treat its notice as ours, so a missed notice never leaves it stuck.
+    private var selecting: (id: String, until: TimeInterval)?
     private var sourceObserver: NSObjectProtocol?
     private var sleepObservers: [NSObjectProtocol] = []
     /// Between macOS's notices that the screen locked and unlocked.
@@ -137,7 +139,11 @@ final class KeyboardController: ObservableObject {
         rawApps.value = Set(config.rawApps.keys)
         KeyCharacters.start()
         targetsLocked.value = targets
-        layouts.update { $0.current = TypingLayouts.currentID; $0.home = $0.current }
+        layouts.update {
+            $0.current = TypingLayouts.currentID
+            $0.home = $0.current
+            if let id = $0.current { $0.allowed.insert(id) }
+        }
         sourceObserver = DistributedNotificationCenter.default().addObserver(
             forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil, queue: .main) { [weak self] _ in
             self?.sourceChanged()
@@ -185,8 +191,12 @@ final class KeyboardController: ObservableObject {
         applyAll()
         // A notice of a change missed (asleep), and the tool would think the
         // keyboard's layout already in use: read again, as a fact, not a pick.
-        if selecting == nil, layouts.value.bySender.isEmpty == false, let id = TypingLayouts.currentID, id != layouts.value.current {
-            layouts.update { $0.current = id }
+        let selectingActive = selecting.map { ProcessInfo.processInfo.systemUptime < $0.until } ?? false
+        if !selectingActive {
+            selecting = nil
+            if layouts.value.bySender.isEmpty == false, let id = TypingLayouts.currentID, id != layouts.value.current {
+                layouts.update { $0.current = id }
+            }
         }
     }
 
@@ -371,6 +381,14 @@ final class KeyboardController: ObservableObject {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             tapState.translator.reset()
             Self.windowsCtrlDown.value = false
+            // Password fields (Secure Input) disable the tap with UserInput and
+            // switch away from custom layouts; treat changes around then as macOS's.
+            if type == .tapDisabledByUserInput {
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    self.quietUntil = max(self.quietUntil, ProcessInfo.processInfo.systemUptime + 2)
+                }
+            }
             return pass
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             tapState.translator.interrupted()
@@ -457,7 +475,8 @@ final class KeyboardController: ObservableObject {
         }
         // The user picked another input source while typing on this keyboard: theirs, until another is typed on.
         if state.manual == sender { return pass }
-        guard let wanted = state.bySender[sender] ?? state.home, wanted != state.current, !state.refused.contains(wanted),
+        guard let wanted = state.bySender[sender] ?? state.home, wanted != state.current,
+              !state.refused.contains(wanted), now >= (state.retryAfter[wanted] ?? 0),
               let copy = event.copy() else { return pass }
         let batch = held.update { held -> Int in
             held = HeldKeys(pending: true, since: now, events: [copy], generation: held.generation + 1)
@@ -522,7 +541,8 @@ final class KeyboardController: ObservableObject {
     /// Back to the user's own input source. Not taken for theirs when it
     /// doesn't happen, so a later pick of it by them still counts.
     private func selectHome(_ home: String) {
-        selecting = home
+        guard TypingLayouts.currentID != home else { return }
+        selecting = (home, ProcessInfo.processInfo.systemUptime + 1)
         // Only if it's still in the input menu: put back, it would be taken for the toolkit's.
         TypingLayouts.select(home, enable: false)
         if TypingLayouts.currentID != home { selecting = nil }
@@ -535,18 +555,20 @@ final class KeyboardController: ObservableObject {
               Set(state.bySender.values).contains(id) || state.home == id else {
             return flushHeld(batch)
         }
-        selecting = id
-        TypingLayouts.select(id)
+        let now = ProcessInfo.processInfo.systemUptime
+        if TypingLayouts.currentID != id {
+            selecting = (id, now + 1)
+            TypingLayouts.select(id)
+        }
         KeyCharacters.refresh()
         let current = TypingLayouts.currentID
-        layouts.update { $0.current = current }
-        if current != id {
-            // Not allowed yet (macOS asks before a layout from outside Apple is
-            // used), or gone: noted, so the keys aren't held for it again.
-            selecting = nil
-            layouts.update { $0.refused.insert(id) }
+        if current != id { selecting = nil }
+        let refused = layouts.update { $0.switched(to: id, current: current, now: now, secureInput: IsSecureEventInputEnabled()) }
+        if refused {
             refusedLayouts.insert(id)
             Log.keyboard.notice("input source \(id, privacy: .public) wasn't switched to")
+        } else if current != id {
+            Log.keyboard.notice("input source \(id, privacy: .public) didn't switch now, will retry")
         }
         // A moment for the app in front to take the change before the keys.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in self?.flushHeld(batch) }
@@ -591,15 +613,16 @@ final class KeyboardController: ObservableObject {
         let id = TypingLayouts.currentID
         let state = layouts.value
         layouts.update { $0.current = id }
-        if let selecting, selecting == id {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let selecting {
             self.selecting = nil
-            return
+            if now < selecting.until, selecting.id == id { return }
         }
         guard let id else { return }
-        let byMacOS = screenLocked || ProcessInfo.processInfo.systemUptime < quietUntil
+        let byMacOS = screenLocked || IsSecureEventInputEnabled() || now < quietUntil
         layouts.update { $0.changed(to: id, byMacOS: byMacOS) }
         if state.refused.contains(id) { refusedLayouts.remove(id) }
-        if !byMacOS, let last = state.lastSender, state.bySender[last] != nil {
+        if !byMacOS, let last = state.lastSender, let wanted = state.bySender[last], id != wanted {
             Log.keyboard.notice("input source \(id, privacy: .public) picked by hand on a keyboard with its own")
         }
     }
@@ -618,6 +641,14 @@ final class KeyboardController: ObservableObject {
                 self?.screenLocked = false
                 self?.resumed()
             },
+            workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.quietUntil = max(self.quietUntil, ProcessInfo.processInfo.systemUptime + 10)
+            },
+            workspace.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let self else { return }
+                self.quietUntil = max(self.quietUntil, ProcessInfo.processInfo.systemUptime + 5)
+            },
             workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.resumed() },
             workspace.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.resumed() },
             workspace.addObserver(forName: NSWorkspace.sessionDidBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.resumed() },
@@ -631,6 +662,7 @@ final class KeyboardController: ObservableObject {
     }
 
     private func resumed() {
+        selecting = nil
         quietUntil = ProcessInfo.processInfo.systemUptime + 5
         layouts.update { $0.resumed(current: TypingLayouts.currentID) }
         if !refusedLayouts.isEmpty { refusedLayouts = [] }
@@ -878,32 +910,59 @@ struct LayoutState {
     /// A keyboard the user picked another input source on, by hand.
     var manual: UInt64?
     var refused: Set<String> = []
+    /// Input sources that have been active before, so a later failed switch is
+    /// transient (wake, a dialog) rather than macOS waiting for approval.
+    var allowed: Set<String> = []
+    /// Brief backoff after a transient switch failure, by input source ID (uptime).
+    var retryAfter: [String: TimeInterval] = [:]
     /// Which key types which letter, in each of those input sources.
     var letters: [String: KeyLetters] = [:]
 
     /// The input source changed, not by the toolkit. `byMacOS`: while the
-    /// screen is locked, or just after a wake or an unlock, when macOS
-    /// switches to the login screen's and back by itself; only the user's
-    /// own pick says anything about which they want.
+    /// screen is locked, in a password field, or just after a sleep, wake or
+    /// unlock, when macOS switches by itself; only the user's own pick says
+    /// anything about which they want.
     mutating func changed(to id: String, byMacOS: Bool) {
         current = id
+        allowed.insert(id)
+        retryAfter[id] = nil
         // Allowed after all, and in use: carry on with it.
         if refused.remove(id) != nil { return }
         guard !byMacOS else { return }
-        if let lastSender, bySender[lastSender] != nil {
-            manual = lastSender
+        if let lastSender, let wanted = bySender[lastSender] {
+            manual = id == wanted ? nil : lastSender
         } else if !Set(bySender.values).contains(id) {
             home = id
         }
     }
 
-    /// After a wake or an unlock: a pick by hand, a switch macOS turned
-    /// down while it was waking, and what was current are all from before,
-    /// and kept, they'd leave a keyboard in the wrong layout until a restart.
+    /// The toolkit tried to switch to `id`; returns whether macOS refused an
+    /// input source that has never been active yet.
+    @discardableResult
+    mutating func switched(to id: String, current: String?, now: TimeInterval, secureInput: Bool) -> Bool {
+        self.current = current
+        if let current { allowed.insert(current) }
+        if current == id {
+            retryAfter[id] = nil
+            return false
+        }
+        if allowed.contains(id) || secureInput {
+            retryAfter[id] = now + 2
+            return false
+        }
+        refused.insert(id)
+        return true
+    }
+
+    /// After a wake, unlock or settings change: a pick by hand, a switch macOS
+    /// turned down, and what was current are all from before, and kept, they'd
+    /// leave a keyboard in the wrong layout until a restart.
     mutating func resumed(current id: String?) {
         manual = nil
         refused = []
+        retryAfter = [:]
         current = id
+        if let id { allowed.insert(id) }
     }
 }
 

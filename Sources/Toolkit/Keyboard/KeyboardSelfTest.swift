@@ -240,6 +240,20 @@ enum KeyboardSelfTest {
         state.refused = ["pc"]
         state.changed(to: "pc", byMacOS: true)
         check("a refused layout selected after all is used", state.refused.isEmpty ? .pass : .action(.menuBar), .pass)
+        state = layoutState()
+        state.changed(to: "pt", byMacOS: false)
+        state.changed(to: "pc", byMacOS: false)
+        check("picking the keyboard's own layout clears the manual override", state.manual == nil ? .pass : .action(.menuBar), .pass)
+        state = layoutState()
+        check("never-used layout failing switch is refused",
+              state.switched(to: "pc", current: "pt", now: 10, secureInput: false) && state.refused.contains("pc") ? .pass : .action(.menuBar), .pass)
+        state = layoutState()
+        state.allowed.insert("pc")
+        check("already-used layout failing switch backs off instead of refusing",
+              !state.switched(to: "pc", current: "pt", now: 10, secureInput: false) && state.refused.isEmpty && state.retryAfter["pc"] == 12 ? .pass : .action(.menuBar), .pass)
+        state = layoutState()
+        check("switch failing during secure input backs off instead of refusing",
+              !state.switched(to: "pc", current: "pt", now: 10, secureInput: true) && state.refused.isEmpty && state.retryAfter["pc"] == 12 ? .pass : .action(.menuBar), .pass)
 
         print(failures == 0 ? "ok: every key as on Windows" : "FAIL: \(failures)")
     }
