@@ -3,6 +3,14 @@
 What each version adds, changes and fixes, newest first. The version at the top is the one being
 worked on; it gets its date when it's released.
 
+## 0.29.5 (2026-12-23)
+
+### Fixed
+
+- **Keyboard:** a keyboard's typing layout no longer gets stuck on macOS's layout after password fields,
+  going to sleep or a momentary switch failure, and changing a keyboard's settings resets any override
+  without restarting the app.
+
 ## 0.29.4 (2026-12-10)
 
 ### Fixed
